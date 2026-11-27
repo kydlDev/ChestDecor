@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using ChestDecor.Core;
+using KydlCore.Common;
 
 namespace ChestDecor;
 
@@ -48,13 +50,14 @@ internal static class LightSources
     /// </summary>
     public static bool IsLightItem(GameObject item, ItemDrop.ItemData.SharedData shared, string shownName)
     {
-        if (item == null || shared == null) return false;
+        if (RuleLog.IsOn()) ModLog.Every("LightSources.IsLightItem", 2d, $"LightSources.IsLightItem(item={item}, shared={shared}, shownName={shownName})");
+        if (item == null || shared == null) { if (RuleLog.IsOn()) ModLog.Every("LightSources.IsLightItem:54", 2d, $"LightSources.IsLightItem: returns false (line 54) - inputs (item={item}, shared={shared}, shownName={shownName})"); return false; }
 
-        if (NameIsLight(item.name, shownName)) return true;
+        if (NameIsLight(item.name, shownName)) { if (RuleLog.IsOn()) ModLog.Every("LightSources.IsLightItem:56", 2d, $"LightSources.IsLightItem: returns true (line 56) - inputs (item={item}, shared={shared}, shownName={shownName})"); return true; }
 
         var type = shared.m_itemType.ToString();
-        if (type == "Torch") return true;   // the torch item type is only ever used for torches
-        return CarriedTypes.Contains(type) && HasLight(item);
+        if (type == "Torch") { if (RuleLog.IsOn()) ModLog.Every("LightSources.IsLightItem:59", 2d, $"LightSources.IsLightItem: returns true (line 59) - inputs (item={item}, shared={shared}, shownName={shownName})"); return true; }   // the torch item type is only ever used for torches
+        { var returnedAt60 = CarriedTypes.Contains(type) && HasLight(item); if (RuleLog.IsOn()) ModLog.Every("LightSources.IsLightItem:60", 2d, $"LightSources.IsLightItem: returns {returnedAt60} (line 60)"); return returnedAt60; }
     }
 
     /// <summary>
@@ -62,29 +65,32 @@ internal static class LightSources
     /// </summary>
     public static bool IsLightPiece(GameObject piece, string shownName)
     {
-        if (piece == null) return false;
+        if (RuleLog.IsOn()) ModLog.Every("LightSources.IsLightPiece", 2d, $"LightSources.IsLightPiece(piece={piece}, shownName={shownName})");
+        if (piece == null) { if (RuleLog.IsOn()) ModLog.Every("LightSources.IsLightPiece:69", 2d, $"LightSources.IsLightPiece: returns false (line 69) - inputs (piece={piece}, shownName={shownName})"); return false; }
 
         var gives = NameIsLight(piece.name, shownName) ||
                     piece.GetComponentInChildren<Fireplace>(true) != null ||
                     HasLight(piece);
-        return gives && !IsMachine(piece);
+        { var returnedAt74 = gives && !IsMachine(piece); if (RuleLog.IsOn()) ModLog.Every("LightSources.IsLightPiece:74", 2d, $"LightSources.IsLightPiece: returns {returnedAt74} (line 74)"); return returnedAt74; }
     }
 
     /// <summary>True when the prefab (switched on or off) has a point or spot light that reaches somewhere.</summary>
     private static bool HasLight(GameObject go)
     {
+        if (RuleLog.IsOn()) ModLog.Every("LightSources.HasLight", 2d, $"LightSources.HasLight(go={go})");
         foreach (var light in go.GetComponentsInChildren<Light>(true))
         {
             if (light == null) continue;
             if (light.type != LightType.Point && light.type != LightType.Spot) continue;
-            if (light.range > 0f) return true;
+            if (light.range > 0f) { if (RuleLog.IsOn()) ModLog.Every("LightSources.HasLight:85", 2d, $"LightSources.HasLight: returns true (line 85) - inputs (go={go})"); return true; }
         }
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Every("LightSources.HasLight:87", 2d, $"LightSources.HasLight: returns false (line 87) - inputs (go={go})"); return false; }
     }
 
     /// <summary>Things that glow while they work but are not light sources (and containers, which are never attached).</summary>
     private static bool IsMachine(GameObject go)
     {
+        if (RuleLog.IsOn()) ModLog.Every("LightSources.IsMachine", 2d, $"LightSources.IsMachine(go={go})");
         return go.GetComponentInChildren<CraftingStation>(true) != null ||
                go.GetComponentInChildren<Smelter>(true) != null ||
                go.GetComponentInChildren<CookingStation>(true) != null ||
@@ -103,6 +109,7 @@ internal static class LightSources
 
     private static bool NameIsLight(string prefabName, string shownName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("LightSources.NameIsLight", 2d, $"LightSources.NameIsLight(prefabName={prefabName}, shownName={shownName})");
         if (_wikiTokens == null)
         {
             var tokens = new HashSet<string>();
@@ -113,12 +120,12 @@ internal static class LightSources
         var prefab = AttachCatalog.Normalize(prefabName);
         var shown = AttachCatalog.Normalize(shownName);
 
-        if (shown.Length > 0 && _wikiTokens.Contains(shown)) return true;
-        if (prefab.Length > 0 && _wikiTokens.Contains(prefab)) return true;
+        if (shown.Length > 0 && _wikiTokens.Contains(shown)) { if (RuleLog.IsOn()) ModLog.Every("LightSources.NameIsLight:123", 2d, $"LightSources.NameIsLight: returns true (line 123) - inputs (prefabName={prefabName}, shownName={shownName})"); return true; }
+        if (prefab.Length > 0 && _wikiTokens.Contains(prefab)) { if (RuleLog.IsOn()) ModLog.Every("LightSources.NameIsLight:124", 2d, $"LightSources.NameIsLight: returns true (line 124) - inputs (prefabName={prefabName}, shownName={shownName})"); return true; }
 
         foreach (var word in NameWords)
-            if (prefab.Contains(word) || shown.Contains(word)) return true;
-        return false;
+            if (prefab.Contains(word) || shown.Contains(word)) { if (RuleLog.IsOn()) ModLog.Every("LightSources.NameIsLight:127", 2d, $"LightSources.NameIsLight: returns true (line 127) - inputs (prefabName={prefabName}, shownName={shownName})"); return true; }
+        { if (RuleLog.IsOn()) ModLog.Every("LightSources.NameIsLight:128", 2d, $"LightSources.NameIsLight: returns false (line 128) - inputs (prefabName={prefabName}, shownName={shownName})"); return false; }
     }
 
 }

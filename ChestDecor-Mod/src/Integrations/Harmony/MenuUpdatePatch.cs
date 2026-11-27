@@ -4,6 +4,8 @@ using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
 using UnityEngine;
+using ChestDecor.Core;
+using KydlCore.Common;
 
 namespace ChestDecor;
 
@@ -23,6 +25,7 @@ internal static class MenuUpdatePatch
 
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
+        if (RuleLog.IsOn()) ModLog.Every("MenuUpdatePatch.Transpiler", 2d, $"MenuUpdatePatch.Transpiler(instructions={instructions})");
         if (Show == null || GuardedShow == null)
             throw new InvalidOperationException("Menu.Show (or the guard) could not be found.");
 
@@ -49,7 +52,8 @@ internal static class MenuUpdatePatch
     /// <summary>The game's "open the pause menu" step, skipped while the editor is open or has just closed.</summary>
     internal static void ShowUnlessEditing(Menu menu)
     {
-        if (ChestDecorUI.BlocksMenu) return;
+        if (RuleLog.IsOn()) ModLog.Verbose($"MenuUpdatePatch.ShowUnlessEditing(menu={menu})");
+        if (ChestDecorUI.BlocksMenu) { if (RuleLog.IsOn()) ModLog.Verbose($"MenuUpdatePatch.ShowUnlessEditing: returns (line 56) - inputs (menu={menu})"); return; }
         menu.Show();
     }
 }

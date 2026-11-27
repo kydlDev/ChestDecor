@@ -4,6 +4,7 @@ using ChestDecor.Ui;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -40,7 +41,7 @@ internal sealed class AttachPage : IAttachActions
     {
         _page = new AttachPage();
         _page._view = new AttachView(page, ChestDecorUI.T, _page);
-        ModLog.Verbose("AttachPage: opened (list is built when the tab is shown)");
+        ModLog.Verbose($"AttachPage: opened (list is built when the tab is shown, filter={_page._filter})");
     }
 
     internal static void Close() { _page = null; }
@@ -48,26 +49,28 @@ internal sealed class AttachPage : IAttachActions
     /// Per-frame hook: keeps the affordable / missing state of the visible rows current.
     internal static void Tick()
     {
-        if (_page == null || !_page._built || ChestDecorUI.Tab != ChestDecorTab.Attach) return;
-        if (Time.unscaledTime < _page._nextRefresh) return;
+        if (RuleLog.IsOn()) ModLog.Every("AttachPage.Tick", 2d, $"AttachPage.Tick: page open={(_page != null)}");
+        if (_page == null || !_page._built || ChestDecorUI.Tab != ChestDecorTab.Attach) { if (RuleLog.IsOn()) ModLog.Every("AttachPage.Tick:53", 2d, $"AttachPage.Tick: returns (line 53) - when _page == null || !_page._built || ChestDecorUI.Tab != ChestDecorTab.Attach: _page={(_page)}, ChestDecorUI.Tab={(ChestDecorUI.Tab)}, ChestDecorTab.Attach={(ChestDecorTab.Attach)}"); return; }
+        if (Time.unscaledTime < _page._nextRefresh) { if (RuleLog.IsOn()) ModLog.Every("AttachPage.Tick:54", 2d, $"AttachPage.Tick: returns (line 54) - when Time.unscaledTime < _page._nextRefresh: Time.unscaledTime={(Time.unscaledTime)}, _page._nextRefresh={(_page._nextRefresh)}"); return; }
         RefreshRows();
     }
 
     static AttachCategory CategoryOf(string id)
     {
-        if (id == KyFilterId) return AttachCategory.KyItems;
+        if (RuleLog.IsOn()) ModLog.Every("AttachPage.CategoryOf", 2d, $"AttachPage.CategoryOf(id={id})");
+        if (id == KyFilterId) { var returnedAt61 = AttachCategory.KyItems; if (RuleLog.IsOn()) ModLog.Every("AttachPage.CategoryOf:61", 2d, $"AttachPage.CategoryOf: returns {returnedAt61} (line 61)"); return returnedAt61; }
         int i = Array.IndexOf(FilterIds, id);
-        return i >= 0 ? FilterValues[i] : AttachCategory.None;
+        { var returnedAt63 = i >= 0 ? FilterValues[i] : AttachCategory.None; if (RuleLog.IsOn()) ModLog.Every("AttachPage.CategoryOf:63", 2d, $"AttachPage.CategoryOf: returns {returnedAt63} (line 63)"); return returnedAt63; }
     }
 
     /// Filters, search and the page; then the rows. Expected outcome: returns the number of entries that pass the filter.
     internal static int RefreshList()
     {
-        if (_page == null || Decor == null) return 0;
+        if (_page == null || Decor == null) { if (RuleLog.IsOn()) ModLog.Every("AttachPage.RefreshList:69", 2d, $"AttachPage.RefreshList: returns 0 (line 69) - when _page == null || Decor == null: _page={(_page)}, Decor={(Decor)}"); return 0; }
         var p = _page;
         p._built = true;
         bool ky = AttachCatalog.HasKyItems;
-        if (p._filter == KyFilterId && !ky) { ModLog.Verbose("AttachPage: KY-Items filter gone (no KY-Items listed any more) - back to All"); p._filter = "all"; }
+        if (p._filter == KyFilterId && !ky) { ModLog.Verbose($"AttachPage: KY-Items filter gone (no KY-Items listed any more) - back to All (filter was {p._filter})"); p._filter = "all"; }
         var filters = new List<KeyValuePair<string, string>>();
         foreach (var id in FilterIds) filters.Add(new KeyValuePair<string, string>(id, ChestDecorUI.T("chestdecor_filter_" + id)));
         if (ky) filters.Add(new KeyValuePair<string, string>(KyFilterId, ChestDecorUI.T("chestdecor_filter_kyitems")));
@@ -90,13 +93,14 @@ internal sealed class AttachPage : IAttachActions
         ModLog.Verbose("AttachPage: filter '" + p._filter + "', search '" + search + "' -> " + p._filtered.Count + " entr(ies), page " + (p._pageIndex + 1) + " / " + pages +
                        (ky ? " (KY-Items button shown, " + AttachCatalog.KyListed + " item(s))" : ""));
         RefreshRows();
-        return p._filtered.Count;
+        { var returnedAt96 = p._filtered.Count; if (RuleLog.IsOn()) ModLog.Every("AttachPage.RefreshList:96", 2d, $"AttachPage.RefreshList: returns {returnedAt96} (line 96)"); return returnedAt96; }
     }
 
     /// The rows of the current page with their cost state. Expected outcome: returns the number of rows shown.
     internal static int RefreshRows()
     {
-        if (_page == null || Decor == null || !_page._built) return 0;
+        if (RuleLog.IsOn()) ModLog.Every("AttachPage.RefreshRows", 2d, $"AttachPage.RefreshRows: page open={(_page != null)}, refresh every {ModSettings.AttachRefreshSeconds.Value} s");
+        if (_page == null || Decor == null || !_page._built) { if (RuleLog.IsOn()) ModLog.Every("AttachPage.RefreshRows:103", 2d, $"AttachPage.RefreshRows: returns 0 (line 103) - when _page == null || Decor == null || !_page._built: _page={(_page)}, Decor={(Decor)}"); return 0; }
         var p = _page;
         p._nextRefresh = Time.unscaledTime + ModSettings.AttachRefreshSeconds.Value;
         var player = Player.m_localPlayer;
@@ -120,7 +124,7 @@ internal sealed class AttachPage : IAttachActions
         }
         int shown = p._view.ShowRows(rows, PerPage);
         p._view.ShowCount(ChestDecorUI.SavedAtt.Count, max);
-        return shown;
+        { var returnedAt127 = shown; if (RuleLog.IsOn()) ModLog.Every("AttachPage.RefreshRows:127", 2d, $"AttachPage.RefreshRows: returns {returnedAt127} (line 127)"); return returnedAt127; }
     }
 
     // --- IAttachActions --------------------------------------------------------------------------------------------------------
@@ -133,33 +137,35 @@ internal sealed class AttachPage : IAttachActions
 
     public void Search(string text)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"AttachPage.Search(text={text})");
         _search = text ?? ""; _pageIndex = 0;
         RefreshList();
     }
 
     public void Page(int delta)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"AttachPage.Page(delta={delta})");
         _pageIndex += delta;
         RefreshList();
     }
 
     public void Attach(int row)
     {
-        if (Decor == null || row < 0 || row >= _shown.Count) return;
+        if (Decor == null || row < 0 || row >= _shown.Count) { if (RuleLog.IsOn()) ModLog.Every("AttachPage.Attach:154", 2d, $"AttachPage.Attach: returns (line 154) - inputs (row={row})"); return; }
         var entry = _shown[row];
         var player = Player.m_localPlayer;
-        if (entry == null || player == null) return;
+        if (entry == null || player == null) { if (RuleLog.IsOn()) ModLog.Every("AttachPage.Attach:157", 2d, $"AttachPage.Attach: returns (line 157) - inputs (row={row})"); return; }
         ModLog.Verbose("AttachPage: attach '" + entry.Prefab + "' clicked (" + entry.Categories + ", cost " + entry.Cost + ")");
         if (!ChestDecorUI.CanChangeAttachments()) return;      // before anything is paid
 
-        if (ChestDecorUI.SavedAtt.Count >= Decor.MaxAttachments) { ChestDecorUI.Toast("This chest can't hold more attachments."); return; }
-        if (!AttachVisuals.GetModel(entry.Object).Valid) { ChestDecorUI.Toast(entry.DisplayName + " has no model that can be shown."); return; }
+        if (ChestDecorUI.SavedAtt.Count >= Decor.MaxAttachments) { ChestDecorUI.Toast("This chest can't hold more attachments."); { if (RuleLog.IsOn()) ModLog.Every("AttachPage.Attach:161", 2d, $"AttachPage.Attach: returns (line 161) - inputs (row={row})"); return; } }
+        if (!AttachVisuals.GetModel(entry.Object).Valid) { ChestDecorUI.Toast(entry.DisplayName + " has no model that can be shown."); { if (RuleLog.IsOn()) ModLog.Every("AttachPage.Attach:162", 2d, $"AttachPage.Attach: returns (line 162) - inputs (row={row})"); return; } }
         string reason;
         if (!AttachCost.Evaluate(player, entry, out reason))
         {
             ChestDecorUI.Toast(string.IsNullOrEmpty(reason) ? "You can't afford that." : reason);
             RefreshRows();
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("AttachPage.Attach:168", 2d, $"AttachPage.Attach: returns (line 168) - inputs (row={row})"); return; }
         }
 
         var charged = !AttachCost.IsFree(player);     // a free attachment is never refunded later
@@ -183,7 +189,7 @@ internal sealed class AttachPage : IAttachActions
             ModLog.Warn("AttachPage: saving '" + entry.Prefab + "' to the chest failed - payment returned");
             ChestDecorUI.Toast("Could not attach to the chest.");
             RefreshRows();
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("AttachPage.Attach:192", 2d, $"AttachPage.Attach: returns (line 192) - inputs (row={row})"); return; }
         }
 
         Decor.ShowAttachments(ChestDecorUI.WorkAtt);      // keeps any unsaved position edits of the other items

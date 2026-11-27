@@ -1,6 +1,7 @@
 using System;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -73,7 +74,7 @@ internal static class FreeCamera
     /// <summary>Called when the window closes: the game camera takes over again on the next frame.</summary>
     internal static void End()
     {
-        if (_engaged) ModLog.Verbose("FreeCamera: released to the game camera");
+        if (_engaged) ModLog.Verbose($"FreeCamera: released to the game camera (armed={_armed}, looking={_looking})");
         _armed = false;
         _engaged = false;
         _looking = false;
@@ -82,6 +83,7 @@ internal static class FreeCamera
     /// <summary>The camera patch could not be applied: never arm (no hint, no captured keys) for the whole session.</summary>
     internal static void Unavailable()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"FreeCamera.Unavailable: faulted={_faulted}, engaged={_engaged}");
         _faulted = true;
         End();
     }
@@ -107,14 +109,14 @@ internal static class FreeCamera
     /// <summary>Runs every frame after the game has positioned its camera.</summary>
     internal static void Apply(Transform cam)
     {
-        if (!_armed || cam == null) return;
+        if (!_armed || cam == null) { if (RuleLog.IsOn()) ModLog.Every("FreeCamera.Apply:112", 2d, $"FreeCamera.Apply: returns (line 112) - inputs (cam={cam})"); return; }
 
         var player = Player.m_localPlayer;
         var decor = ChestDecorUI.Decor;
         if (player == null || decor == null)
         {
             End();
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("FreeCamera.Apply:119", 2d, $"FreeCamera.Apply: returns (line 119) - inputs (cam={cam})"); return; }
         }
 
         // Off in the config, or an admin is using the game's own free fly: don't interfere.
@@ -122,7 +124,7 @@ internal static class FreeCamera
         {
             _engaged = false;
             _looking = false;
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("FreeCamera.Apply:127", 2d, $"FreeCamera.Apply: returns (line 127) - inputs (cam={cam})"); return; }
         }
 
         // Mouse movement since last frame, in pixels.
@@ -144,9 +146,9 @@ internal static class FreeCamera
 
         if (!typing && Input.GetKeyDown(KeyCode.F))
         {
-            if (_engaged) ModLog.Verbose("FreeCamera: F - back to the game camera");
+            if (_engaged) ModLog.Verbose($"FreeCamera: F - back to the game camera (typing={typing})");
             _engaged = false;   // hand the camera back to the game
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("FreeCamera.Apply:151", 2d, $"FreeCamera.Apply: returns (line 151) - inputs (cam={cam})"); return; }
         }
 
         var look = _looking ? new Vector2(mouseDelta.x, mouseDelta.y) : Vector2.zero;
@@ -159,7 +161,7 @@ internal static class FreeCamera
         if (!_engaged)
         {
             var anyInput = look.sqrMagnitude > 0f || keys.sqrMagnitude > 0f || Mathf.Abs(scroll) > 0.001f;
-            if (!anyInput || !Engage(cam, spot, max)) return;
+            if (!anyInput || !Engage(cam, spot, max)) { if (RuleLog.IsOn()) ModLog.Every("FreeCamera.Apply:164", 2d, $"FreeCamera.Apply: returns (line 164) - inputs (cam={cam})"); return; }
         }
 
         var fast = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
@@ -192,7 +194,7 @@ internal static class FreeCamera
             // something was built / moved into the camera's spot and there is no free spot left: hand back to the game camera
             ModLog.Info("FreeCamera: no free spot around the chest any more (" + stay + "), back to the game camera");
             _engaged = false;
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("FreeCamera.Apply:197", 2d, $"FreeCamera.Apply: returns (line 197) - inputs (cam={cam})"); return; }
         }
 
         cam.SetPositionAndRotation(pos, Quaternion.LookRotation(spot.Centre - pos, Vector3.up));
@@ -201,7 +203,8 @@ internal static class FreeCamera
     /// <summary>True when the wanted view differs from the current one (rounding noise ignored).</summary>
     static bool Moved(float yaw, float pitch, float zoom)
     {
-        return !Mathf.Approximately(yaw, _yaw) || !Mathf.Approximately(pitch, _pitch) || !Mathf.Approximately(zoom, _zoom);
+        if (RuleLog.IsOn()) ModLog.Every("FreeCamera.Moved", 2d, $"FreeCamera.Moved(yaw={yaw}, pitch={pitch}, zoom={zoom})");
+        { var returnedAt207 = !Mathf.Approximately(yaw, _yaw) || !Mathf.Approximately(pitch, _pitch) || !Mathf.Approximately(zoom, _zoom); if (RuleLog.IsOn()) ModLog.Every("FreeCamera.Moved:207", 2d, $"FreeCamera.Moved: returns {returnedAt207} (line 207)"); return returnedAt207; }
     }
 
     private static void Accept(float yaw, float pitch, float zoom)
@@ -213,15 +216,15 @@ internal static class FreeCamera
     /// <summary>The whole asked move was possible: logs once that nothing stops the camera any more.</summary>
     private static void Free()
     {
-        if (_stoppedBy == null) return;
+        if (_stoppedBy == null) { if (RuleLog.IsOn()) ModLog.Every("FreeCamera.Free:219", 2d, $"FreeCamera.Free: returns (line 219) - when _stoppedBy == null: _stoppedBy={(_stoppedBy)}"); return; }
         _stoppedBy = null;
-        ModLog.Verbose("FreeCamera: moving freely again");
+        ModLog.Verbose($"FreeCamera: moving freely again (engaged={_engaged})");
     }
 
     /// <summary>Logs (once per obstacle) that a move was refused.</summary>
     private static void Stopped(string why)
     {
-        if (why == _stoppedBy) return;
+        if (why == _stoppedBy) { if (RuleLog.IsOn()) ModLog.Every("FreeCamera.Stopped:227", 2d, $"FreeCamera.Stopped: returns (line 227) - inputs (why={why})"); return; }
         _stoppedBy = why;
         ModLog.Verbose("FreeCamera: stopped - " + why);
     }
@@ -236,10 +239,10 @@ internal static class FreeCamera
         _stoppedBy = null;
         if (!FindFreeSpot(spot, yaw, pitch, zoom, out _))
         {
-            ModLog.Info("FreeCamera: no free spot 1 m or more from the chest (walls / ceiling / floor too close) - the game camera stays");
+            ModLog.Info($"FreeCamera: no free spot 1 m or more from the chest (walls / ceiling / floor too close) - the game camera stays (zoom={zoom}, yaw={yaw}, pitch={pitch})");
             ChestDecorUI.Toast("No room for the camera around this chest.");
             _engaged = false;
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("FreeCamera.Engage:245", 2d, $"FreeCamera.Engage: returns false (line 245) - inputs (cam={cam}, spot={spot}, max={max})"); return false; }
         }
         _engaged = true;
         ModLog.Verbose("FreeCamera: took over (yaw " + _yaw.ToString("0") + ", pitch " + _pitch.ToString("0") + ", " + _zoom.ToString("0.0") + " m from the chest)");
@@ -259,10 +262,10 @@ internal static class FreeCamera
                 if (!spot.TryPlace(yaw, tryPitch, z, out pos, out _)) continue;
                 if (!Mathf.Approximately(tryPitch, pitch) || !Mathf.Approximately(z, zoom)) ModLog.Verbose("FreeCamera: moved to a free spot (pitch " + tryPitch.ToString("0") + ", " + z.ToString("0.0") + " m)");
                 _yaw = yaw; _pitch = tryPitch; _zoom = z;
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("FreeCamera.FindFreeSpot:265", 2d, $"FreeCamera.FindFreeSpot: returns true (line 265) - inputs (spot={spot}, yaw={yaw}, pitch={pitch}, zoom={zoom})"); return true; }
             }
         pos = Vector3.zero;
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Every("FreeCamera.FindFreeSpot:268", 2d, $"FreeCamera.FindFreeSpot: returns false (line 268) - inputs (spot={spot}, yaw={yaw}, pitch={pitch}, zoom={zoom})"); return false; }
     }
 
     /// <summary>One frame's chest and the checks for a camera spot around it.</summary>
@@ -275,6 +278,7 @@ internal static class FreeCamera
 
         public Spot(Transform root, Bounds box, Transform player)
         {
+            if (RuleLog.IsOn()) ModLog.Every("Spot.Spot", 2d, $"Spot.Spot(root={root}, box={box}, player={player})");
             Root = root; Box = box; Player = player;
             Centre = root.TransformPoint(box.center);
         }
@@ -285,6 +289,7 @@ internal static class FreeCamera
         /// </summary>
         public bool TryPlace(float yaw, float pitch, float zoom, out Vector3 pos, out string why)
         {
+            if (RuleLog.IsOn()) ModLog.Every("Spot.TryPlace", 2d, $"Spot.TryPlace(yaw={yaw}, pitch={pitch}, zoom={zoom})");
             var dirLocal = Root.InverseTransformDirection(CameraOrbit.Offset(yaw, pitch)).normalized;
             pos = Root.TransformPoint(Box.center + dirLocal * CameraOrbit.ReachFor(Box, dirLocal, zoom));
 
@@ -292,31 +297,33 @@ internal static class FreeCamera
             if (zones != null && zones.GetGroundHeight(pos, out var ground) && pos.y < ground + CameraOrbit.Clearance)
             {
                 why = "the terrain (" + (pos.y - ground).ToString("0.00") + " m above it)";
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("Spot.TryPlace:300", 2d, $"Spot.TryPlace: returns false (line 300) - inputs (yaw={yaw}, pitch={pitch}, zoom={zoom})"); return false; }
             }
             why = Blocker(Centre, pos) ?? Blocker(pos, Centre) ?? Crowded(pos);
-            return why == null;
+            { var returnedAt303 = why == null; if (RuleLog.IsOn()) ModLog.Every("Spot.TryPlace:303", 2d, $"Spot.TryPlace: returns {returnedAt303} (line 303)"); return returnedAt303; }
         }
 
         /// <summary>The first solid thing between two points (not the chest, not the player), described for the log, or null.</summary>
         string Blocker(Vector3 from, Vector3 to)
         {
+            if (RuleLog.IsOn()) ModLog.Every("Spot.Blocker", 2d, $"Spot.Blocker(from={from}, to={to})");
             var dir = to - from;
             var length = dir.magnitude;
-            if (length < 1e-4f) return null;
+            if (length < 1e-4f) { if (RuleLog.IsOn()) ModLog.Every("Spot.Blocker:312", 2d, $"Spot.Blocker: returns null (line 312) - inputs (from={from}, to={to})"); return null; }
             int n = Physics.RaycastNonAlloc(from, dir / length, Hits, length + CameraOrbit.Clearance, Mask(), QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
-                if (Counts(Hits[i].collider)) return Describe(Hits[i].collider) + " between the camera and the chest";
-            return null;
+                if (Counts(Hits[i].collider)) { var returnedAt315 = Describe(Hits[i].collider) + " between the camera and the chest"; if (RuleLog.IsOn()) ModLog.Every("Spot.Blocker:315", 2d, $"Spot.Blocker: returns {returnedAt315} (line 315)"); return returnedAt315; }
+            { if (RuleLog.IsOn()) ModLog.Every("Spot.Blocker:316", 2d, $"Spot.Blocker: returns null (line 316) - inputs (from={from}, to={to})"); return null; }
         }
 
         /// <summary>Something solid within the clearance radius of the camera spot, described for the log, or null.</summary>
         string Crowded(Vector3 pos)
         {
+            if (RuleLog.IsOn()) ModLog.Every("Spot.Crowded", 2d, $"Spot.Crowded(pos={pos})");
             int n = Physics.OverlapSphereNonAlloc(pos, CameraOrbit.Clearance, Overlaps, Mask(), QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
-                if (Counts(Overlaps[i])) return Describe(Overlaps[i]) + " closer than " + (CameraOrbit.Clearance * 100f).ToString("0") + " cm to the camera";
-            return null;
+                if (Counts(Overlaps[i])) { var returnedAt325 = Describe(Overlaps[i]) + " closer than " + (CameraOrbit.Clearance * 100f).ToString("0") + " cm to the camera"; if (RuleLog.IsOn()) ModLog.Every("Spot.Crowded:325", 2d, $"Spot.Crowded: returns {returnedAt325} (line 325)"); return returnedAt325; }
+            { if (RuleLog.IsOn()) ModLog.Every("Spot.Crowded:326", 2d, $"Spot.Crowded: returns null (line 326) - inputs (pos={pos})"); return null; }
         }
 
         bool Counts(Collider c) { return c != null && !c.transform.IsChildOf(Root) && !c.transform.IsChildOf(Player); }
@@ -324,21 +331,24 @@ internal static class FreeCamera
 
     private static int Mask()
     {
+        if (RuleLog.IsOn()) ModLog.Every("Spot.Mask", 2d, $"Spot.Mask: cached mask={_blockMask}");
         if (_blockMask == 0) _blockMask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "terrain", "vehicle");
-        return _blockMask;
+        { var returnedAt336 = _blockMask; if (RuleLog.IsOn()) ModLog.Every("Spot.Mask:336", 2d, $"Spot.Mask: returns {returnedAt336} (line 336)"); return returnedAt336; }
     }
 
     /// <summary>"'wood_floor' (layer piece)": the building piece (or root object) a collider belongs to.</summary>
     private static string Describe(Collider c)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Spot.Describe", 2d, $"Spot.Describe(c={c})");
         var piece = c.GetComponentInParent<Piece>();
         var name = piece != null ? piece.name : c.transform.root.name;
-        return "'" + name.Replace("(Clone)", "") + "' (layer " + LayerMask.LayerToName(c.gameObject.layer) + ")";
+        { var returnedAt345 = "'" + name.Replace("(Clone)", "") + "' (layer " + LayerMask.LayerToName(c.gameObject.layer) + ")"; if (RuleLog.IsOn()) ModLog.Every("Spot.Describe:345", 2d, $"Spot.Describe: returns {returnedAt345} (line 345)"); return returnedAt345; }
     }
 
     /// <summary>x = circle right (+) / left (-), y = up (+) / down (-), z = zoom in (+) / out (-).</summary>
     private static Vector3 ReadKeys()
     {
+        if (RuleLog.IsOn()) ModLog.Every("Spot.ReadKeys", 2d, $"Spot.ReadKeys: reading the camera keys, W={Input.GetKey(KeyCode.W)}, S={Input.GetKey(KeyCode.S)}");
         var move = Vector3.zero;
         if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) move.y += 1f;
         if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) move.y -= 1f;
@@ -346,6 +356,6 @@ internal static class FreeCamera
         if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) move.x -= 1f;
         if (Input.GetKey(KeyCode.E)) move.z += 1f;
         if (Input.GetKey(KeyCode.Q)) move.z -= 1f;
-        return move;
+        { var returnedAt359 = move; if (RuleLog.IsOn()) ModLog.Every("Spot.ReadKeys:359", 2d, $"Spot.ReadKeys: returns {returnedAt359} (line 359)"); return returnedAt359; }
     }
 }

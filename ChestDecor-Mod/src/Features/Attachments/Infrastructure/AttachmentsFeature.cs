@@ -10,6 +10,6 @@ internal sealed class AttachmentsFeature : IFeature
     internal static bool Running { get; private set; }
     public string Id { get { return FeatureId; } }
     public bool IsEnabled() { return ModSettings.On && ModSettings.AttachmentsEnable.Value; }
-    public bool Start() { Running = true; ModLog.Verbose("AttachmentsFeature: started"); return Running; }
-    public bool Stop() { Running = false; ModLog.Verbose("AttachmentsFeature: stopped"); return !Running; }
+    public bool Start() { Running = true; ModLog.Verbose($"AttachmentsFeature: started (running={Running})"); return Running; }
+    public bool Stop() { Running = false; ModLog.Verbose($"AttachmentsFeature: stopped (running={Running})"); return !Running; }
 }

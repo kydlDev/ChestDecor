@@ -10,6 +10,6 @@ internal sealed class DecorationFeature : IFeature
     internal static bool Running { get; private set; }
     public string Id { get { return FeatureId; } }
     public bool IsEnabled() { return ModSettings.On; }
-    public bool Start() { Running = true; ModLog.Verbose("DecorationFeature: started"); return Running; }
-    public bool Stop() { Running = false; ModLog.Verbose("DecorationFeature: stopped"); return !Running; }
+    public bool Start() { Running = true; ModLog.Verbose($"DecorationFeature: started (running={Running})"); return Running; }
+    public bool Stop() { Running = false; ModLog.Verbose($"DecorationFeature: stopped (running={Running})"); return !Running; }
 }

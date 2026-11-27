@@ -1,4 +1,6 @@
 using UnityEngine;
+using ChestDecor.Core;
+using KydlCore.Common;
 
 namespace ChestDecor;
 
@@ -30,24 +32,26 @@ internal static class PlacementLimits
     /// <summary>True when the position is deeper than <see cref="Margin"/> inside the chest.</summary>
     public static bool TooDeep(Vector3 p, Bounds chest)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PlacementLimits.TooDeep", 2d, $"PlacementLimits.TooDeep(p={p}, chest={chest})");
         for (int k = 0; k < 3; k++)
         {
             var innerLow = chest.min[k] + Margin;
             var innerHigh = chest.max[k] - Margin;
 
             // Stryker disable once Equality : at innerLow == innerHigh the next line returns false anyway
-            if (innerLow >= innerHigh) return false;                          // chest too thin here: nothing is "deep"
-            if (p[k] <= innerLow + Eps || p[k] >= innerHigh - Eps) return false; // within 10 cm of a side on this axis
+            if (innerLow >= innerHigh) { if (RuleLog.IsOn()) ModLog.Every("PlacementLimits.TooDeep:42", 2d, $"PlacementLimits.TooDeep: returns false (line 42) - inputs (p={p}, chest={chest})"); return false; }                          // chest too thin here: nothing is "deep"
+            if (p[k] <= innerLow + Eps || p[k] >= innerHigh - Eps) { if (RuleLog.IsOn()) ModLog.Every("PlacementLimits.TooDeep:43", 2d, $"PlacementLimits.TooDeep: returns false (line 43) - inputs (p={p}, chest={chest})"); return false; } // within 10 cm of a side on this axis
         }
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("PlacementLimits.TooDeep:45", 2d, $"PlacementLimits.TooDeep: returns true (line 45) - inputs (p={p}, chest={chest})"); return true; }
     }
 
     /// <summary>Only keeps every axis inside its range (<see cref="Low"/> .. <see cref="High"/>).</summary>
     public static Vector3 ClampToRange(Vector3 p, Bounds chest)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PlacementLimits.ClampToRange", 2d, $"PlacementLimits.ClampToRange(p={p}, chest={chest})");
         for (int k = 0; k < 3; k++)
             p[k] = Mathf.Clamp(p[k], Low(chest, k), High(chest, k));
-        return p;
+        { var returnedAt54 = p; if (RuleLog.IsOn()) ModLog.Every("PlacementLimits.ClampToRange:54", 2d, $"PlacementLimits.ClampToRange: returns {returnedAt54} (line 54)"); return returnedAt54; }
     }
 
     /// <summary>True when the position breaks neither rule (inside the range, not too deep).</summary>
@@ -60,9 +64,10 @@ internal static class PlacementLimits
     /// </summary>
     public static Vector3 Clamp(Vector3 p, Bounds chest, int changedAxis, Vector3 previous)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PlacementLimits.Clamp", 2d, $"PlacementLimits.Clamp(p={p}, chest={chest}, changedAxis={changedAxis}, previous={previous})");
         p = ClampToRange(p, chest);
 
-        if (!TooDeep(p, chest)) return p;
+        if (!TooDeep(p, chest)) { var returnedAt70 = p; if (RuleLog.IsOn()) ModLog.Every("PlacementLimits.Clamp:70", 2d, $"PlacementLimits.Clamp: returns {returnedAt70} (line 70)"); return returnedAt70; }
 
         var a = changedAxis;
         var innerLow = chest.min[a] + Margin;
@@ -75,15 +80,16 @@ internal static class PlacementLimits
         else target = (p[a] - innerLow < innerHigh - p[a]) ? innerLow : innerHigh;
 
         p[a] = target;
-        return p;
+        { var returnedAt83 = p; if (RuleLog.IsOn()) ModLog.Every("PlacementLimits.Clamp:83", 2d, $"PlacementLimits.Clamp: returns {returnedAt83} (line 83)"); return returnedAt83; }
     }
 
     /// <summary>Limits a position that was not produced by a slider (a default spot, an old save): pushes it out the shortest way.</summary>
     public static Vector3 Clamp(Vector3 p, Bounds chest)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PlacementLimits.Clamp", 2d, $"PlacementLimits.Clamp(p={p}, chest={chest})");
         p = ClampToRange(p, chest);
 
-        if (!TooDeep(p, chest)) return p;
+        if (!TooDeep(p, chest)) { var returnedAt92 = p; if (RuleLog.IsOn()) ModLog.Every("PlacementLimits.Clamp:92", 2d, $"PlacementLimits.Clamp: returns {returnedAt92} (line 92)"); return returnedAt92; }
 
         var bestAxis = 0;
         var bestTarget = 0f;
@@ -103,6 +109,6 @@ internal static class PlacementLimits
         }
 
         p[bestAxis] = bestTarget;
-        return p;
+        { var returnedAt112 = p; if (RuleLog.IsOn()) ModLog.Every("PlacementLimits.Clamp:112", 2d, $"PlacementLimits.Clamp: returns {returnedAt112} (line 112)"); return returnedAt112; }
     }
 }

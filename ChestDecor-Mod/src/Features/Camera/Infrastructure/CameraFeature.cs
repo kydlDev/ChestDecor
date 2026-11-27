@@ -10,6 +10,6 @@ internal sealed class CameraFeature : IFeature
     internal static bool Running { get; private set; }
     public string Id { get { return FeatureId; } }
     public bool IsEnabled() { return ModSettings.On && ModSettings.FreeCameraEnabled.Value; }
-    public bool Start() { Running = true; ModLog.Verbose("CameraFeature: started"); return Running; }
-    public bool Stop() { Running = false; ModLog.Verbose("CameraFeature: stopped"); return !Running; }
+    public bool Start() { Running = true; ModLog.Verbose($"CameraFeature: started (running={Running})"); return Running; }
+    public bool Stop() { Running = false; ModLog.Verbose($"CameraFeature: stopped (running={Running})"); return !Running; }
 }

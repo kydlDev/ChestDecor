@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using ChestDecor.Core;
+using KydlCore.Common;
 
 namespace ChestDecor;
 
@@ -21,6 +23,7 @@ internal sealed class ChestPainter
     /// <summary>Puts the colours on the scanned renderers (clones / baked textures are made and freed as needed). Nothing is saved.</summary>
     internal void Paint(IDictionary<string, PartColor> colors)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestPainter.Paint", 2d, $"ChestPainter.Paint(colors={colors})");
         var usedOriginals = new HashSet<Material>();
         // every original material is configured only once per call, however many renderers share it
         var replacements = new Dictionary<Material, Material>();
@@ -77,6 +80,7 @@ internal sealed class ChestPainter
     /// <summary>The recoloured material to show instead of <paramref name="original"/>, or null to keep it.</summary>
     private Material BuildReplacement(string key, Material original, IDictionary<string, PartColor> colors)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestPainter.BuildReplacement", 2d, $"ChestPainter.BuildReplacement(key={key}, original={original}, colors={colors})");
         if (_zones.TryGetValue(key, out var map))
         {
             PartColor? zone0 = null, zone1 = null;
@@ -90,23 +94,24 @@ internal sealed class ChestPainter
                 zone1 = whole;
             }
 
-            if (!zone0.HasValue && !zone1.HasValue) return null;
+            if (!zone0.HasValue && !zone1.HasValue) { if (RuleLog.IsOn()) ModLog.Every("ChestPainter.BuildReplacement:97", 2d, $"ChestPainter.BuildReplacement: returns null (line 97) - inputs (key={key}, original={original}, colors={colors})"); return null; }
 
             var zoneClone = GetClone(original);
             ConfigureBaked(zoneClone, original, map, zone0, zone1);
-            return zoneClone;
+            { var returnedAt101 = zoneClone; if (RuleLog.IsOn()) ModLog.Every("ChestPainter.BuildReplacement:101", 2d, $"ChestPainter.BuildReplacement: returns {returnedAt101} (line 101)"); return returnedAt101; }
         }
 
-        if (!colors.TryGetValue(key, out var part)) return null;
+        if (!colors.TryGetValue(key, out var part)) { if (RuleLog.IsOn()) ModLog.Every("ChestPainter.BuildReplacement:104", 2d, $"ChestPainter.BuildReplacement: returns null (line 104) - inputs (key={key}, original={original}, colors={colors})"); return null; }
 
         var clone = GetClone(original);
         ConfigureClone(clone, original, part);
-        return clone;
+        { var returnedAt108 = clone; if (RuleLog.IsOn()) ModLog.Every("ChestPainter.BuildReplacement:108", 2d, $"ChestPainter.BuildReplacement: returns {returnedAt108} (line 108)"); return returnedAt108; }
     }
 
     /// <summary>Bakes the zone colours into a texture of its own and puts it on the clone.</summary>
     private void ConfigureBaked(Material clone, Material original, ZoneMap map, PartColor? zone0, PartColor? zone1)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestPainter.ConfigureBaked", 2d, $"ChestPainter.ConfigureBaked(clone={clone}, original={original}, map={map}, zone0={zone0}, zone1={zone1})");
         if (!_baked.TryGetValue(original, out var texture) || texture == null)
         {
             texture = new Texture2D(map.Width, map.Height, TextureFormat.RGBA32, true)
@@ -145,6 +150,7 @@ internal sealed class ChestPainter
     /// </summary>
     private static void ConfigureClone(Material clone, Material original, PartColor part)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestPainter.ConfigureClone", 2d, $"ChestPainter.ConfigureClone(clone={clone}, original={original}, part={part})");
         var alpha = original.GetColor(ChestDecorator.ColorProperty).a;
         var rgb = part.Rgb;
 
@@ -167,17 +173,19 @@ internal sealed class ChestPainter
 
     private Material GetClone(Material original)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestPainter.GetClone", 2d, $"ChestPainter.GetClone(original={original})");
         if (!_clones.TryGetValue(original, out var clone) || clone == null)
         {
             clone = new Material(original);
             clone.name = original.name + " (ChestDecor)";
             _clones[original] = clone;
         }
-        return clone;
+        { var returnedAt183 = clone; if (RuleLog.IsOn()) ModLog.Every("ChestPainter.GetClone:183", 2d, $"ChestPainter.GetClone: returns {returnedAt183} (line 183)"); return returnedAt183; }
     }
 
     internal void DestroyClones()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ChestPainter.DestroyClones: destroying {_clones.Count} clone(s)");
         foreach (var clone in _clones.Values)
             if (clone != null) UnityEngine.Object.Destroy(clone);
         _clones.Clear();

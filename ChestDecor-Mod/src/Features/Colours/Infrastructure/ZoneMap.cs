@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -50,7 +51,7 @@ internal class ZoneMap
     public static ZoneMap TryGetSplit(Texture source)
     {
         var tex = source as Texture2D;
-        if (tex == null) return null;
+        if (tex == null) { if (RuleLog.IsOn()) ModLog.Verbose($"ZoneMap.TryGetSplit: returns null (line 54) - inputs (source={source})"); return null; }
 
         var id = tex.GetInstanceID();
         if (!Cache.TryGetValue(id, out var map))
@@ -67,7 +68,7 @@ internal class ZoneMap
             Cache[id] = map; // also remembers failures so we don't retry every time
         }
 
-        return map != null && map.Zones == 2 ? map : null;
+        { var returnedAt71 = map != null && map.Zones == 2 ? map : null; if (RuleLog.IsOn()) ModLog.Verbose($"ZoneMap.TryGetSplit: returns {returnedAt71} (line 71)"); return returnedAt71; }
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -76,6 +77,7 @@ internal class ZoneMap
 
     private static ZoneMap Build(Texture2D tex)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ZoneMap.Build", 2d, $"ZoneMap.Build(tex={tex})");
         var pixels = NeutralTextures.ReadPixels(tex, MaxSize, out var w, out var h);
         var map = new ZoneMap { TextureName = tex.name, Width = w, Height = h, Pixels = pixels };
 
@@ -108,7 +110,7 @@ internal class ZoneMap
         if (solidCount < 64)
         {
             Finish(map, "texture too small / transparent", null);
-            return map;
+            { var returnedAt113 = map; if (RuleLog.IsOn()) ModLog.Every("ZoneMap.Build:113", 2d, $"ZoneMap.Build: returns {returnedAt113} (line 113)"); return returnedAt113; }
         }
 
         meanX /= solidCount;
@@ -179,7 +181,7 @@ internal class ZoneMap
         if (separation < MinSeparation || ratio < MinSeparationRatio || minShare < MinShare)
         {
             Finish(map, "no clear second region (" + stats + ")", null);
-            return map;
+            { var returnedAt184 = map; if (RuleLog.IsOn()) ModLog.Every("ZoneMap.Build:184", 2d, $"ZoneMap.Build: returns {returnedAt184} (line 184)"); return returnedAt184; }
         }
 
         // zone 0 = larger cluster
@@ -227,7 +229,7 @@ internal class ZoneMap
             if (weight[z] < 1e-3)
             {
                 Finish(map, "a region ended up empty (" + stats + ")", null);
-                return map;
+                { var returnedAt232 = map; if (RuleLog.IsOn()) ModLog.Every("ZoneMap.Build:232", 2d, $"ZoneMap.Build: returns {returnedAt232} (line 232)"); return returnedAt232; }
             }
 
             map.Average[z] = new Color(
@@ -263,7 +265,7 @@ internal class ZoneMap
         Finish(map,
             $"split into 2 parts ({stats}; base {weight[0] / solidCount:P0} avg #{ColorUtility.ToHtmlStringRGB(map.Average[0])}, " +
             $"trim {weight[1] / solidCount:P0} avg #{ColorUtility.ToHtmlStringRGB(map.Average[1])})", w1);
-        return map;
+        { var returnedAt268 = map; if (RuleLog.IsOn()) ModLog.Every("ZoneMap.Build:268", 2d, $"ZoneMap.Build: returns {returnedAt268} (line 268)"); return returnedAt268; }
     }
 
     private static void Finish(ZoneMap map, string message, float[] w1)
@@ -276,8 +278,9 @@ internal class ZoneMap
 
     private static float Smooth(float a, float b, float x)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ZoneMap.Smooth", 2d, $"ZoneMap.Smooth(a={a}, b={b}, x={x})");
         var t = Mathf.Clamp01((x - a) / (b - a));
-        return t * t * (3f - 2f * t);
+        { var returnedAt283 = t * t * (3f - 2f * t); if (RuleLog.IsOn()) ModLog.Every("ZoneMap.Smooth:283", 2d, $"ZoneMap.Smooth: returns {returnedAt283} (line 283)"); return returnedAt283; }
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -292,6 +295,7 @@ internal class ZoneMap
     /// </summary>
     public void Bake(PartColor? zone0, PartColor? zone1, Color baseMul, Color32[] output)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ZoneMap.Bake", 2d, $"ZoneMap.Bake(zone0={zone0}, zone1={zone1}, baseMul={baseMul}, output={output})");
         var has0 = zone0.HasValue;
         var has1 = zone1.HasValue;
         var c0 = has0 ? zone0.Value.Rgb : Color.white;
@@ -319,15 +323,16 @@ internal class ZoneMap
 
     private Color ZoneColor(int zone, bool has, ColorMode mode, Color rgb, Color src, int luma, Color baseMul)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ZoneMap.ZoneColor", 2d, $"ZoneMap.ZoneColor(zone={zone}, has={has}, mode={mode}, rgb={rgb}, src={src}, luma={luma}, baseMul={baseMul})");
         if (!has)
-            return new Color(src.r * baseMul.r, src.g * baseMul.g, src.b * baseMul.b);
+            { var returnedAt328 = new Color(src.r * baseMul.r, src.g * baseMul.g, src.b * baseMul.b); if (RuleLog.IsOn()) ModLog.Every("ZoneMap.ZoneColor:328", 2d, $"ZoneMap.ZoneColor: returns {returnedAt328} (line 328)"); return returnedAt328; }
         if (mode == ColorMode.Full)
         {
             // brightness detail only, scaled so the zone's average comes out as the picked colour
             var k = _gain[zone] * _curve[zone][luma];
-            return new Color(rgb.r * k, rgb.g * k, rgb.b * k);
+            { var returnedAt333 = new Color(rgb.r * k, rgb.g * k, rgb.b * k); if (RuleLog.IsOn()) ModLog.Every("ZoneMap.ZoneColor:333", 2d, $"ZoneMap.ZoneColor: returns {returnedAt333} (line 333)"); return returnedAt333; }
         }
-        return new Color(src.r * rgb.r, src.g * rgb.g, src.b * rgb.b);
+        { var returnedAt335 = new Color(src.r * rgb.r, src.g * rgb.g, src.b * rgb.b); if (RuleLog.IsOn()) ModLog.Every("ZoneMap.ZoneColor:335", 2d, $"ZoneMap.ZoneColor: returns {returnedAt335} (line 335)"); return returnedAt335; }
     }
 
     private static byte ToByte(float v) => (byte)(Mathf.Clamp01(v) * 255f + 0.5f);
@@ -368,6 +373,7 @@ internal class ZoneMap
 
     private static void WritePng(string path, Color32[] pixels, int w, int h)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ZoneMap.WritePng", 2d, $"ZoneMap.WritePng(path={path}, pixels={pixels}, w={w}, h={h})");
         var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
         try
         {

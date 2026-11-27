@@ -3,6 +3,7 @@ using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -30,52 +31,52 @@ internal static class DecorOpener
     /// Every frame (Plugin.Update, mod on). Expected outcome: returns whether the window is open after this frame.
     internal static bool Tick()
     {
-        if (ChestDecorUI.IsOpen) { ChestDecorUI.Tick(); return ChestDecorUI.IsOpen; }
+        if (ChestDecorUI.IsOpen) { ChestDecorUI.Tick(); { var returnedAt34 = ChestDecorUI.IsOpen; if (RuleLog.IsOn()) ModLog.Every("DecorOpener.Tick:34", 2d, $"DecorOpener.Tick: returns {returnedAt34} (line 34)"); return returnedAt34; } }
         if (_pending != null)
         {
             if (Time.unscaledTime >= _pendingAt) FinishOpen();
-            return ChestDecorUI.IsOpen;
+            { var returnedAt38 = ChestDecorUI.IsOpen; if (RuleLog.IsOn()) ModLog.Every("DecorOpener.Tick:38", 2d, $"DecorOpener.Tick: returns {returnedAt38} (line 38)"); return returnedAt38; }
         }
 
         var player = Player.m_localPlayer;
-        if (player == null || ModSettings.Hotkey == null || !ModSettings.Hotkey.Value.IsDown()) return ChestDecorUI.IsOpen;
+        if (player == null || ModSettings.Hotkey == null || !ModSettings.Hotkey.Value.IsDown()) { var returnedAt42 = ChestDecorUI.IsOpen; if (RuleLog.IsOn()) ModLog.Every("DecorOpener.Tick:42", 2d, $"DecorOpener.Tick: returns {returnedAt42} (line 42)"); return returnedAt42; }
         ModLog.Verbose("DecorOpener: hotkey " + ModSettings.Hotkey.Value + " pressed");
-        if (!PlayerCanAct(player)) { ModLog.Verbose("DecorOpener: the player can't act right now (menu, chat, inventory) - ignored"); return ChestDecorUI.IsOpen; }
+        if (!PlayerCanAct(player)) { ModLog.Verbose($"DecorOpener: the player can't act right now (menu, chat, inventory) - ignored (window open={ChestDecorUI.IsOpen})"); return ChestDecorUI.IsOpen; }
 
-        if (!ModSettings.AnyEditorPage) return Refuse("Chest Decor: colours and attachments are both switched off in the settings.", "[Colours] and [Attachments] Enable are both off");
+        if (!ModSettings.AnyEditorPage) { var returnedAt46 = Refuse("Chest Decor: colours and attachments are both switched off in the settings.", "[Colours] and [Attachments] Enable are both off"); if (RuleLog.IsOn()) ModLog.Every("DecorOpener.Tick:46", 2d, $"DecorOpener.Tick: returns {returnedAt46} (line 46)"); return returnedAt46; }
         var container = GetLookedAtContainer(player);
-        if (container == null) return Refuse("Look at a chest to customize it.", "nothing looked at is a container");
+        if (container == null) { var returnedAt48 = Refuse("Look at a chest to customize it.", "nothing looked at is a container"); if (RuleLog.IsOn()) ModLog.Every("DecorOpener.Tick:48", 2d, $"DecorOpener.Tick: returns {returnedAt48} (line 48)"); return returnedAt48; }
         var decorator = container.GetComponent<ChestDecorator>();
-        if (decorator == null) return Refuse("This chest can't be customized.", "'" + container.name + "' has no ChestDecorator");
-        if (!decorator.CanBeDecorated) return Refuse("Only chests built by players can be customized.", "'" + container.name + "' was not built by a player");
-        if (!CanCustomize(container, player)) return Refuse("You don't have access to this chest.", "no access to '" + container.name + "'");
+        if (decorator == null) { var returnedAt50 = Refuse("This chest can't be customized.", "'" + container.name + "' has no ChestDecorator"); if (RuleLog.IsOn()) ModLog.Every("DecorOpener.Tick:50", 2d, $"DecorOpener.Tick: returns {returnedAt50} (line 50)"); return returnedAt50; }
+        if (!decorator.CanBeDecorated) { var returnedAt51 = Refuse("Only chests built by players can be customized.", "'" + container.name + "' was not built by a player"); if (RuleLog.IsOn()) ModLog.Every("DecorOpener.Tick:51", 2d, $"DecorOpener.Tick: returns {returnedAt51} (line 51)"); return returnedAt51; }
+        if (!CanCustomize(container, player)) { var returnedAt52 = Refuse("You don't have access to this chest.", "no access to '" + container.name + "'"); if (RuleLog.IsOn()) ModLog.Every("DecorOpener.Tick:52", 2d, $"DecorOpener.Tick: returns {returnedAt52} (line 52)"); return returnedAt52; }
 
         // Only one player at a time may use a chest's Chest Decor window.
         string holder;
         var result = decorator.TryLock(player, out holder);
         ModLog.Verbose("DecorOpener: lock on '" + container.name + "' -> " + result + (holder != null ? " (holder " + holder + ")" : ""));
         if (result == ChestDecorator.LockResult.Busy) return Refuse(holder + " is already editing this chest.", "busy");
-        if (result == ChestDecorator.LockResult.Unavailable) return Refuse("This chest can't be customized right now.", "lock unavailable");
+        if (result == ChestDecorator.LockResult.Unavailable) { var returnedAt59 = Refuse("This chest can't be customized right now.", "lock unavailable"); if (RuleLog.IsOn()) ModLog.Every("DecorOpener.Tick:59", 2d, $"DecorOpener.Tick: returns {returnedAt59} (line 59)"); return returnedAt59; }
 
         _pending = decorator;
         bool alone = AloneInWorld();
         _pendingAt = Time.unscaledTime + (alone ? 0f : LockConfirmSeconds);
         ModLog.Verbose("DecorOpener: lock taken, window opens in " + (alone ? 0f : LockConfirmSeconds) + " s" + (alone ? " (alone in the world)" : " (lock settles first)"));
         if (_pendingAt <= Time.unscaledTime) FinishOpen();
-        return ChestDecorUI.IsOpen;
+        { var returnedAt66 = ChestDecorUI.IsOpen; if (RuleLog.IsOn()) ModLog.Every("DecorOpener.Tick:66", 2d, $"DecorOpener.Tick: returns {returnedAt66} (line 66)"); return returnedAt66; }
     }
 
     static bool Refuse(string toast, string why)
     {
         ModLog.Verbose("DecorOpener: not opened - " + why);
         ChestDecorUI.Toast(toast);
-        return ChestDecorUI.IsOpen;
+        { var returnedAt73 = ChestDecorUI.IsOpen; if (RuleLog.IsOn()) ModLog.Every("DecorOpener.Refuse:73", 2d, $"DecorOpener.Refuse: returns {returnedAt73} (line 73)"); return returnedAt73; }
     }
 
     /// True in a world nobody else is connected to, where nobody can be racing for the lock.
     static bool AloneInWorld()
     {
-        try { return ZNet.instance != null && ZNet.instance.IsServer() && ZNet.instance.GetPeerConnections() == 0; }
+        try { { var returnedAt79 = ZNet.instance != null && ZNet.instance.IsServer() && ZNet.instance.GetPeerConnections() == 0; if (RuleLog.IsOn()) ModLog.Every("DecorOpener.AloneInWorld:79", 2d, $"DecorOpener.AloneInWorld: returns {returnedAt79} (line 79)"); return returnedAt79; } }
         catch (NullReferenceException e) { ModLog.Verbose("DecorOpener: peer count not readable (" + e.Message + ") - waiting for the lock"); return ZNet.instance == null; }
     }
 
@@ -84,17 +85,17 @@ internal static class DecorOpener
     {
         var decorator = _pending;
         _pending = null;
-        if (decorator == null) { ModLog.Verbose("DecorOpener: the chest is gone before the window opened"); return; }
-        if (Player.m_localPlayer == null) { decorator.Unlock(); ModLog.Verbose("DecorOpener: no local player any more - lock released"); return; }
+        if (decorator == null) { ModLog.Verbose($"DecorOpener: the chest is gone before the window opened (pending={(_pending != null)})"); return; }
+        if (Player.m_localPlayer == null) { decorator.Unlock(); ModLog.Verbose($"DecorOpener: no local player any more - lock released (chest={decorator.name})"); return; }
         if (!decorator.HoldsLock())
         {
             var holder = decorator.LockHolderName();
             decorator.Unlock();
             Refuse((holder ?? "Another player") + " is already editing this chest.", "lost the lock race to " + (holder ?? "?"));
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("DecorOpener.FinishOpen:95", 2d, $"DecorOpener.FinishOpen: returns (line 95) - lock held by {holder ?? "nobody"}"); return; }
         }
         ChestDecorUI.Open(decorator);
-        if (!ChestDecorUI.IsOpen) { decorator.Unlock(); ModLog.Warn("DecorOpener: the window could not be built - chest lock released"); }
+        if (!ChestDecorUI.IsOpen) { decorator.Unlock(); ModLog.Warn($"DecorOpener: the window could not be built - chest lock released (chest={decorator.name})"); }
     }
 
     /// <summary>
@@ -106,52 +107,54 @@ internal static class DecorOpener
     {
         var scene = ZNetScene.instance;
         var id = scene != null ? scene.GetInstanceID() : 0;   // by id: a destroyed scene compares equal to null
-        if (id == _worldId) return false;
+        if (id == _worldId) { if (RuleLog.IsOn()) ModLog.Every("DecorOpener.WatchWorld:110", 2d, $"DecorOpener.WatchWorld: returns false (line 110) - when id == _worldId: id={(id)}, _worldId={(_worldId)}"); return false; }
         var hadWorld = _worldId != 0;
         ModLog.Verbose("DecorOpener: world changed (scene id " + _worldId + " -> " + id + ")");
         _worldId = id;
-        if (!hadWorld) return false;
-        try { NeutralTextures.Clear(); ZoneMap.Clear(); ModLog.Verbose("DecorOpener: texture caches cleared after leaving a world"); return id == _worldId; }
+        if (!hadWorld) { if (RuleLog.IsOn()) ModLog.Every("DecorOpener.WatchWorld:114", 2d, $"DecorOpener.WatchWorld: returns false (line 114) - when !hadWorld: hadWorld={(hadWorld)}"); return false; }
+        try { NeutralTextures.Clear(); ZoneMap.Clear(); ModLog.Verbose($"DecorOpener: texture caches cleared after leaving a world (scene id {_worldId})"); return id == _worldId; }
         catch (Exception e) { ModLog.Warn("Clearing the texture caches after leaving a world failed: " + e.Message); return id != _worldId; }
     }
 
     /// Plugin.OnDestroy. Expected outcome: no pending lock and no open window afterwards.
     internal static bool Shutdown()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"DecorOpener.Shutdown: pending chest={(_pending != null)}, window open={ChestDecorUI.IsOpen}");
         if (_pending != null) { _pending.Unlock(); _pending = null; }
         ChestDecorUI.Close();
-        return _pending == null && !ChestDecorUI.IsOpen;
+        { var returnedAt125 = _pending == null && !ChestDecorUI.IsOpen; if (RuleLog.IsOn()) ModLog.Verbose($"DecorOpener.Shutdown: returns {returnedAt125} (line 125)"); return returnedAt125; }
     }
 
     static bool PlayerCanAct(Player player)
     {
         if (TakeInputMethod != null)
         {
-            try { return (bool)TakeInputMethod.Invoke(player, null); }
+            try { { var returnedAt132 = (bool)TakeInputMethod.Invoke(player, null); if (RuleLog.IsOn()) ModLog.Every("DecorOpener.PlayerCanAct:132", 2d, $"DecorOpener.PlayerCanAct: returns {returnedAt132} (line 132)"); return returnedAt132; } }
             catch (TargetInvocationException e) { ModLog.Verbose("DecorOpener: TakeInput check failed: " + e.InnerException?.Message); }
         }
         // fallback if the game's method can't be called
-        return !(Chat.instance != null && Chat.instance.HasFocus());
+        { var returnedAt136 = !(Chat.instance != null && Chat.instance.HasFocus()); if (RuleLog.IsOn()) ModLog.Every("DecorOpener.PlayerCanAct:136", 2d, $"DecorOpener.PlayerCanAct: returns {returnedAt136} (line 136)"); return returnedAt136; }
     }
 
     internal static Container GetLookedAtContainer(Player player)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DecorOpener.GetLookedAtContainer", 2d, $"DecorOpener.GetLookedAtContainer(player={player})");
         var hovered = player.GetHoverObject();
-        return hovered != null ? hovered.GetComponentInParent<Container>() : null;
+        { var returnedAt143 = hovered != null ? hovered.GetComponentInParent<Container>() : null; if (RuleLog.IsOn()) ModLog.Every("DecorOpener.GetLookedAtContainer:143", 2d, $"DecorOpener.GetLookedAtContainer: returns {returnedAt143} (line 143)"); return returnedAt143; }
     }
 
     /// Same rules as opening the chest: privacy setting plus any ward on the spot.
     internal static bool CanCustomize(Container container, Player player)
     {
-        if (!ModSettings.RequireAccess.Value) return container != null;
+        if (!ModSettings.RequireAccess.Value) { var returnedAt149 = container != null; if (RuleLog.IsOn()) ModLog.Every("DecorOpener.CanCustomize:149", 2d, $"DecorOpener.CanCustomize: returns {returnedAt149} (line 149)"); return returnedAt149; }
         if (CheckAccessMethod != null)
         {
             try
             {
-                if (!(bool)CheckAccessMethod.Invoke(container, new object[] { player.GetPlayerID() })) return container == null;
+                if (!(bool)CheckAccessMethod.Invoke(container, new object[] { player.GetPlayerID() })) { var returnedAt154 = container == null; if (RuleLog.IsOn()) ModLog.Every("DecorOpener.CanCustomize:154", 2d, $"DecorOpener.CanCustomize: returns {returnedAt154} (line 154)"); return returnedAt154; }
             }
             catch (TargetInvocationException e) { ModLog.Verbose("DecorOpener: container access check failed: " + e.InnerException?.Message); }
         }
-        return PrivateArea.CheckAccess(container.transform.position, 0f, false, false);
+        { var returnedAt158 = PrivateArea.CheckAccess(container.transform.position, 0f, false, false); if (RuleLog.IsOn()) ModLog.Every("DecorOpener.CanCustomize:158", 2d, $"DecorOpener.CanCustomize: returns {returnedAt158} (line 158)"); return returnedAt158; }
     }
 }

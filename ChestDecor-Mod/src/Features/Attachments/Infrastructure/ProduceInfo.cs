@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using ChestDecor.Core;
+using KydlCore.Common;
 
 namespace ChestDecor;
 
@@ -25,9 +27,10 @@ internal sealed class ProduceInfo
     /// <summary>True when this item belongs in the Produce filter: a fruit, vegetable, mushroom, grain, fibre plant or seed.</summary>
     public bool IsProduce(string prefabName, ItemDrop.ItemData.SharedData shared)
     {
-        if (string.IsNullOrEmpty(prefabName)) return false;
-        if (NotProduce.Contains(prefabName)) return false;
-        if (Items.Contains(prefabName) || Seeds.Contains(prefabName)) return true;
+        if (RuleLog.IsOn()) ModLog.Every("ProduceInfo.IsProduce", 2d, $"ProduceInfo.IsProduce(prefabName={prefabName}, shared={shared})");
+        if (string.IsNullOrEmpty(prefabName)) { if (RuleLog.IsOn()) ModLog.Every("ProduceInfo.IsProduce:31", 2d, $"ProduceInfo.IsProduce: returns false (line 31) - inputs (prefabName={prefabName}, shared={shared})"); return false; }
+        if (NotProduce.Contains(prefabName)) { if (RuleLog.IsOn()) ModLog.Every("ProduceInfo.IsProduce:32", 2d, $"ProduceInfo.IsProduce: returns false (line 32) - inputs (prefabName={prefabName}, shared={shared})"); return false; }
+        if (Items.Contains(prefabName) || Seeds.Contains(prefabName)) { if (RuleLog.IsOn()) ModLog.Every("ProduceInfo.IsProduce:33", 2d, $"ProduceInfo.IsProduce: returns true (line 33) - inputs (prefabName={prefabName}, shared={shared})"); return true; }
 
         // any other seed the game (or a mod) adds: a plain material whose name says seed. This leaves out
         // things like the Ancient Seed, which is a boss item, not something that is planted.

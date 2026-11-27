@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -14,10 +15,11 @@ internal static class AttachmentRemoval
     /// <summary>Takes an item off the chest right away (and refunds it if the config says so).</summary>
     internal static void Remove(int index)
     {
-        if (Decor == null) return;
-        if (index < 0 || index >= ChestDecorUI.SavedAtt.Count || index >= ChestDecorUI.WorkAtt.Count) return;
-        if (!ChestDecorUI.CanChangeAttachments()) return; // checked again after the reload, so the index below is still right
-        if (index >= ChestDecorUI.SavedAtt.Count || index >= ChestDecorUI.WorkAtt.Count) return;
+        if (RuleLog.IsOn()) ModLog.Every("AttachmentRemoval.Remove", 2d, $"AttachmentRemoval.Remove(index={index})");
+        if (Decor == null) { if (RuleLog.IsOn()) ModLog.Every("AttachmentRemoval.Remove:19", 2d, $"AttachmentRemoval.Remove: returns (line 19) - inputs (index={index})"); return; }
+        if (index < 0 || index >= ChestDecorUI.SavedAtt.Count || index >= ChestDecorUI.WorkAtt.Count) { if (RuleLog.IsOn()) ModLog.Every("AttachmentRemoval.Remove:20", 2d, $"AttachmentRemoval.Remove: returns (line 20) - inputs (index={index})"); return; }
+        if (!ChestDecorUI.CanChangeAttachments()) { if (RuleLog.IsOn()) ModLog.Every("AttachmentRemoval.Remove:21", 2d, $"AttachmentRemoval.Remove: returns (line 21) - inputs (index={index})"); return; } // checked again after the reload, so the index below is still right
+        if (index >= ChestDecorUI.SavedAtt.Count || index >= ChestDecorUI.WorkAtt.Count) { if (RuleLog.IsOn()) ModLog.Every("AttachmentRemoval.Remove:22", 2d, $"AttachmentRemoval.Remove: returns (line 22) - inputs (index={index})"); return; }
 
         var removed = ChestDecorUI.SavedAtt[index];   // the saved state: its paid flag and stored cost decide the refund
         var removedWork = ChestDecorUI.WorkAtt[index];   // what the editor shows: may hold unsaved position edits
@@ -29,7 +31,7 @@ internal static class AttachmentRemoval
         if (!Decor.SaveAttachments(next))
         {
             ChestDecorUI.Toast("Could not remove the attachment.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("AttachmentRemoval.Remove:34", 2d, $"AttachmentRemoval.Remove: returns (line 34) - inputs (index={index})"); return; }
         }
 
         ChestDecorUI.SavedAtt = next;
@@ -51,7 +53,7 @@ internal static class AttachmentRemoval
             if (outstanding.Count > 0)
             {
                 PutBackWithOutstanding(index, removed, removedWork, outstanding, shownName, selectionBefore);
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("AttachmentRemoval.Remove:56", 2d, $"AttachmentRemoval.Remove: returns (line 56) - inputs (index={index})"); return; }
             }
         }
 

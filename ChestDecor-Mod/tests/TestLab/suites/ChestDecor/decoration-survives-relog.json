@@ -21,9 +21,9 @@
       "args": {
         "chest": "chest",
         "hex": "00FF00"
-      },
-      "min": 1
+      }
     },
+    { "do": "check", "check": "lastResult", "min": 1, "label": "the hook returned at least 1" },
     {
       "do": "hook",
       "name": "chestdecor.attach",
@@ -63,6 +63,10 @@
       },
       "expect": 1,
       "label": "attachment kept"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

@@ -30,10 +30,9 @@
       "args": {
         "chest": "chest",
         "hex": "FF0000"
-      },
-      "min": 1,
-      "label": "parts painted"
+      }
     },
+    { "do": "check", "check": "lastResult", "min": 1, "label": "parts painted" },
     {
       "do": "hook",
       "name": "chestdecor.savedHex",
@@ -49,9 +48,9 @@
         "chest": "chest",
         "hex": "3366CC",
         "mode": "Tint"
-      },
-      "min": 1
+      }
     },
+    { "do": "check", "check": "lastResult", "min": 1, "label": "the hook returned at least 1" },
     {
       "do": "hook",
       "name": "chestdecor.savedHex",
@@ -69,6 +68,10 @@
       },
       "expect": 0,
       "label": "reset removes them"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

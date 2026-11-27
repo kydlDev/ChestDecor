@@ -1,4 +1,4 @@
-# ChestDecor (Valheim / BepInEx / Jotunn)
+# ChestDecor (Valheim / BepInEx)
 
 Decorate your chests. Colour them, attach trophies, food, produce, weapons, furniture and more, then move, rotate and
 resize every attached item. Everything is cosmetic and is saved on the chest itself.
@@ -25,7 +25,7 @@ resize every attached item. Everything is cosmetic and is saved on the chest its
 
 ## Requirements and installation
 
-* BepInEx 5 (BepInExPack for Valheim), Jotunn and **KydlCore** (the shared KydlDev base: windows, the KY hub, the KY-Items list; a mod manager installs it for you).
+* BepInEx 5 (BepInExPack for Valheim) and **KydlCore** (the shared KydlDev base: windows, the KY hub, the KY-Items list; a mod manager installs it for you).
 * Put `ChestDecor.dll` in `BepInEx/plugins` (or install with your mod manager). Players who want to see the decorations
   and edit chests need the mod; players without it are not blocked (see *Multiplayer* below).
 * The config file is `BepInEx/config/com.kydldev.chestdecor.cfg`; it is created the first time the game starts with the mod.

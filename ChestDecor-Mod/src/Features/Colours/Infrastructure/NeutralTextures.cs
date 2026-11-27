@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -38,23 +39,23 @@ internal static class NeutralTextures
         entry = null;
 
         var tex = source as Texture2D;
-        if (tex == null) return false;
+        if (tex == null) { if (RuleLog.IsOn()) ModLog.Every("NeutralTextures.TryGet:42", 2d, $"NeutralTextures.TryGet: returns false (line 42) - inputs (source={source})"); return false; }
 
         var id = tex.GetInstanceID();
         if (Cache.TryGetValue(id, out entry))
         {
-            if (entry != null && entry.Texture != null) return true;
+            if (entry != null && entry.Texture != null) { if (RuleLog.IsOn()) ModLog.Every("NeutralTextures.TryGet:47", 2d, $"NeutralTextures.TryGet: returns true (line 47) - inputs (source={source})"); return true; }
             Cache.Remove(id); // destroyed behind our back, rebuild
             entry = null;
         }
 
-        if (Failed.Contains(id)) return false;
+        if (Failed.Contains(id)) { if (RuleLog.IsOn()) ModLog.Every("NeutralTextures.TryGet:52", 2d, $"NeutralTextures.TryGet: returns false (line 52) - inputs (source={source})"); return false; }
 
         try
         {
             entry = Build(tex);
             Cache[id] = entry;
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("NeutralTextures.TryGet:58", 2d, $"NeutralTextures.TryGet: returns true (line 58) - inputs (source={source})"); return true; }
         }
         catch (Exception e)
         {
@@ -62,12 +63,13 @@ internal static class NeutralTextures
             ModLog.Warn(
                 $"Full colour mode: could not process texture '{tex.name}', using tint instead. {e.Message}");
             entry = null;
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("NeutralTextures.TryGet:66", 2d, $"NeutralTextures.TryGet: returns false (line 66) - inputs (source={source})"); return false; }
         }
     }
 
     public static void Clear()
     {
+        if (RuleLog.IsOn()) ModLog.Every("NeutralTextures.Clear", 2d, $"NeutralTextures.Clear: dropping {Cache.Count} cached neutral texture(s)");
         foreach (var entry in Cache.Values)
             if (entry != null && entry.Texture != null)
                 UnityEngine.Object.Destroy(entry.Texture);
@@ -143,7 +145,7 @@ internal static class NeutralTextures
         ModLog.Verbose(
             $"Full colour mode: built neutral texture for '{source.name}' ({w}x{h}, avg {mean:F3}, gain {gain:F2})");
 
-        return new NeutralTextureEntry { Texture = texture, Gain = gain };
+        { var returnedAt148 = new NeutralTextureEntry { Texture = texture, Gain = gain }; if (RuleLog.IsOn()) ModLog.Every("NeutralTextures.Build:148", 2d, $"NeutralTextures.Build: returns {returnedAt148} (line 148)"); return returnedAt148; }
     }
 
     /// <summary>
@@ -152,6 +154,7 @@ internal static class NeutralTextures
     /// </summary>
     internal static Color32[] ReadPixels(Texture2D source, int maxSize, out int w, out int h)
     {
+        if (RuleLog.IsOn()) ModLog.Every("NeutralTextures.ReadPixels", 2d, $"NeutralTextures.ReadPixels(source={source}, maxSize={maxSize})");
         var scale = Mathf.Min(1f, (float)maxSize / Mathf.Max(source.width, source.height));
         w = Mathf.Max(4, Mathf.RoundToInt(source.width * scale));
         h = Mathf.Max(4, Mathf.RoundToInt(source.height * scale));
@@ -166,7 +169,7 @@ internal static class NeutralTextures
 
             readable = new Texture2D(w, h, TextureFormat.RGBA32, false);
             readable.ReadPixels(new Rect(0f, 0f, w, h), 0, 0);
-            return readable.GetPixels32();
+            { var returnedAt172 = readable.GetPixels32(); if (RuleLog.IsOn()) ModLog.Every("NeutralTextures.ReadPixels:172", 2d, $"NeutralTextures.ReadPixels: returns {returnedAt172} (line 172)"); return returnedAt172; }
         }
         finally
         {

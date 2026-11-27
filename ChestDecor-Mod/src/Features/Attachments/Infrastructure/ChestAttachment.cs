@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -42,25 +43,28 @@ public sealed class ChestAttachment
 
     public ChestAttachment Clone()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Clone", 2d, $"ChestAttachment.Clone: cost entries={(Cost != null ? Cost.Count : 0)}");
         var copy = (ChestAttachment)MemberwiseClone();
         if (Cost != null) copy.Cost = new List<PaidMaterial>(Cost);   // the list must not be shared
-        return copy;
+        { var returnedAt49 = copy; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Clone:49", 2d, $"ChestAttachment.Clone: returns {returnedAt49} (line 49)"); return returnedAt49; }
     }
 
     /// <summary>Takes over what was paid (and whether anything was) from another attachment, e.g. when a position is reset.</summary>
     public void CopyPaymentFrom(ChestAttachment other)
     {
-        if (other == null) return;
+        if (RuleLog.IsOn()) ModLog.Verbose($"ChestAttachment.CopyPaymentFrom(other={other})");
+        if (other == null) { if (RuleLog.IsOn()) ModLog.Verbose($"ChestAttachment.CopyPaymentFrom: returns (line 56) - inputs (other={other})"); return; }
         Paid = other.Paid;
         Cost = other.Cost != null ? new List<PaidMaterial>(other.Cost) : null;
     }
 
     public static List<ChestAttachment> CloneList(IList<ChestAttachment> source)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.CloneList", 2d, $"ChestAttachment.CloneList(source={source})");
         var result = new List<ChestAttachment>();
-        if (source == null) return result;
+        if (source == null) { var returnedAt65 = result; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.CloneList:65", 2d, $"ChestAttachment.CloneList: returns {returnedAt65} (line 65)"); return returnedAt65; }
         foreach (var item in source) result.Add(item.Clone());
-        return result;
+        { var returnedAt67 = result; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.CloneList:67", 2d, $"ChestAttachment.CloneList: returns {returnedAt67} (line 67)"); return returnedAt67; }
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -72,7 +76,8 @@ public sealed class ChestAttachment
 
     public static string Serialize(IList<ChestAttachment> list)
     {
-        if (list == null || list.Count == 0) return "";
+        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Serialize", 2d, $"ChestAttachment.Serialize(list={list})");
+        if (list == null || list.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Serialize:80", 2d, $"ChestAttachment.Serialize: returns \"\" (line 80) - inputs (list={list})"); return ""; }
 
         var sb = new StringBuilder();
         foreach (var a in list)
@@ -86,11 +91,12 @@ public sealed class ChestAttachment
             sb.Append('|').Append(a.Paid ? '1' : '0');
             if (a.Cost != null) sb.Append('|').Append(SerializeCost(a.Cost));   // null = not recorded: no field at all
         }
-        return sb.ToString();
+        { var returnedAt94 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Serialize:94", 2d, $"ChestAttachment.Serialize: returns {returnedAt94} (line 94)"); return returnedAt94; }
     }
 
     private static string SerializeCost(IList<PaidMaterial> cost)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.SerializeCost", 2d, $"ChestAttachment.SerializeCost(cost={cost})");
         var sb = new StringBuilder();
         foreach (var m in cost)
         {
@@ -100,13 +106,14 @@ public sealed class ChestAttachment
             sb.Append(Uri.EscapeDataString(m.Prefab)).Append(':')
               .Append(Mathf.Min(m.Amount, MaxPaidAmount).ToString(CultureInfo.InvariantCulture));
         }
-        return sb.ToString();
+        { var returnedAt109 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.SerializeCost:109", 2d, $"ChestAttachment.SerializeCost: returns {returnedAt109} (line 109)"); return returnedAt109; }
     }
 
     private static List<PaidMaterial> ParseCost(string text)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.ParseCost", 2d, $"ChestAttachment.ParseCost(text={text})");
         var result = new List<PaidMaterial>();
-        if (string.IsNullOrEmpty(text)) return result;
+        if (string.IsNullOrEmpty(text)) { var returnedAt116 = result; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.ParseCost:116", 2d, $"ChestAttachment.ParseCost: returns {returnedAt116} (line 116)"); return returnedAt116; }
 
         foreach (var part in text.Split(','))
         {
@@ -123,18 +130,19 @@ public sealed class ChestAttachment
 
             result.Add(new PaidMaterial(name, Mathf.Min(amount, MaxPaidAmount)));
         }
-        return result;
+        { var returnedAt133 = result; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.ParseCost:133", 2d, $"ChestAttachment.ParseCost: returns {returnedAt133} (line 133)"); return returnedAt133; }
     }
 
     private static void Append(StringBuilder sb, float value)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Append", 2d, $"ChestAttachment.Append(sb={sb}, value={value})");
         sb.Append('|').Append(value.ToString("0.####", CultureInfo.InvariantCulture));
     }
 
     public static List<ChestAttachment> Parse(string data, int max = 16)
     {
         var result = new List<ChestAttachment>();
-        if (string.IsNullOrEmpty(data)) return result;
+        if (string.IsNullOrEmpty(data)) { var returnedAt145 = result; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Parse:145", 2d, $"ChestAttachment.Parse: returns {returnedAt145} (line 145)"); return returnedAt145; }
 
         foreach (var entry in data.Split(';'))
         {
@@ -161,11 +169,12 @@ public sealed class ChestAttachment
                 Cost = f.Length >= 10 ? ParseCost(f[9]) : null   // saves from before the cost was stored have none
             });
         }
-        return result;
+        { var returnedAt172 = result; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Parse:172", 2d, $"ChestAttachment.Parse: returns {returnedAt172} (line 172)"); return returnedAt172; }
     }
 
     private static bool Read(string text, out float value)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Read", 2d, $"ChestAttachment.Read(text={text})");
         // "NaN" and "Infinity" parse as valid floats, but an item at such a position / size can't be shown or
         // measured (every limit calculation would turn into NaN too), so a damaged entry is skipped like any
         // other unreadable one.
@@ -175,6 +184,7 @@ public sealed class ChestAttachment
 
     public static bool Same(IList<ChestAttachment> a, IList<ChestAttachment> b)
     {
-        return string.Equals(Serialize(a), Serialize(b), StringComparison.Ordinal);
+        if (RuleLog.IsOn()) ModLog.Verbose($"ChestAttachment.Same(a={a}, b={b})");
+        { var returnedAt188 = string.Equals(Serialize(a), Serialize(b), StringComparison.Ordinal); if (RuleLog.IsOn()) ModLog.Verbose($"ChestAttachment.Same: returns {returnedAt188} (line 188)"); return returnedAt188; }
     }
 }

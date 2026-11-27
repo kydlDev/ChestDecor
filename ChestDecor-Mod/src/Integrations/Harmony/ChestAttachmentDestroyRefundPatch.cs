@@ -1,6 +1,7 @@
 using System;
 using HarmonyLib;
 using KydlCore.Common;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -26,10 +27,10 @@ internal static class ChestAttachmentDestroyRefundPatch
         try
         {
             var container = __instance != null ? __instance.GetComponent<Container>() : null;
-            if (container == null) return;
+            if (container == null) { if (RuleLog.IsOn()) ModLog.Verbose($"ChestAttachmentDestroyRefundPatch.DestroyPrefix: returns (line 30) - inputs (__instance={__instance}, hitData={hitData}, blockDrop={blockDrop})"); return; }
 
             var decorator = container.GetComponent<ChestDecorator>();
-            if (decorator == null) return;
+            if (decorator == null) { if (RuleLog.IsOn()) ModLog.Verbose($"ChestAttachmentDestroyRefundPatch.DestroyPrefix: returns (line 33) - inputs (__instance={__instance}, hitData={hitData}, blockDrop={blockDrop})"); return; }
 
             // A hammer removal already refunded its remover in RPC_Remove (nothing is left to do here). What
             // reaches this point is damage or another cause, and only a player attacker counts as a recipient.

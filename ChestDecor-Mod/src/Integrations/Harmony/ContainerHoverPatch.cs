@@ -3,6 +3,7 @@ using BepInEx.Configuration;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -26,20 +27,22 @@ internal static class ContainerHoverPatch
 
     private static void Postfix(Container __instance, ref string __result)
     {
-        if (!ModSettings.AnyEditorPage || !ModSettings.ShowHoverHint.Value) return;     // AnyEditorPage includes EnableMod
+        if (RuleLog.IsOn()) ModLog.Every("ContainerHoverPatch.Postfix", 2d, $"ContainerHoverPatch.Postfix(__instance={__instance}, __result={__result})");
+        if (!ModSettings.AnyEditorPage || !ModSettings.ShowHoverHint.Value) { if (RuleLog.IsOn()) ModLog.Every("ContainerHoverPatch.Postfix:31", 2d, $"ContainerHoverPatch.Postfix: returns (line 31) - inputs (__instance={__instance}, __result={__result})"); return; }     // AnyEditorPage includes EnableMod
 
         var player = Player.m_localPlayer;
-        if (player == null) return;
-        if (!ShowFor(__instance, player)) return;
+        if (player == null) { if (RuleLog.IsOn()) ModLog.Every("ContainerHoverPatch.Postfix:34", 2d, $"ContainerHoverPatch.Postfix: returns (line 34) - inputs (__instance={__instance}, __result={__result})"); return; }
+        if (!ShowFor(__instance, player)) { if (RuleLog.IsOn()) ModLog.Every("ContainerHoverPatch.Postfix:35", 2d, $"ContainerHoverPatch.Postfix: returns (line 35) - inputs (__instance={__instance}, __result={__result})"); return; }
 
         __result += Hint();
     }
 
     private static bool ShowFor(Container container, Player player)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ContainerHoverPatch.ShowFor", 2d, $"ContainerHoverPatch.ShowFor(container={container}, player={player})");
         var id = container.GetInstanceID();
         var now = Time.unscaledTime;
-        if (id == _containerId && now < _validUntil) return _show;
+        if (id == _containerId && now < _validUntil) { var returnedAt45 = _show; if (RuleLog.IsOn()) ModLog.Every("ContainerHoverPatch.ShowFor:45", 2d, $"ContainerHoverPatch.ShowFor: returns {returnedAt45} (line 45)"); return returnedAt45; }
 
         var decorator = container.GetComponent<ChestDecorator>();
         var show = decorator != null && decorator.CanBeDecorated && DecorOpener.CanCustomize(container, player);
@@ -47,17 +50,18 @@ internal static class ContainerHoverPatch
         _containerId = id;
         _validUntil = now + CacheSeconds;
         _show = show;
-        return show;
+        { var returnedAt53 = show; if (RuleLog.IsOn()) ModLog.Every("ContainerHoverPatch.ShowFor:53", 2d, $"ContainerHoverPatch.ShowFor: returns {returnedAt53} (line 53)"); return returnedAt53; }
     }
 
     private static string Hint()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ContainerHoverPatch.Hint", 2d, $"ContainerHoverPatch.Hint: hotkey={ModSettings.Hotkey.Value}");
         var key = ModSettings.Hotkey.Value;
         if (_hint == null || !key.Equals(_hintKey))
         {
             _hintKey = key;
             _hint = $"\n[<color=yellow><b>{key}</b></color>] Decorate chest";
         }
-        return _hint;
+        { var returnedAt65 = _hint; if (RuleLog.IsOn()) ModLog.Every("ContainerHoverPatch.Hint:65", 2d, $"ContainerHoverPatch.Hint: returns {returnedAt65} (line 65)"); return returnedAt65; }
     }
 }

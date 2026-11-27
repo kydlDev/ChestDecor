@@ -6,6 +6,7 @@ using ChestDecor.Features.Decoration.Infrastructure;
 using ChestDecor.Presentation.Hub.Registration;
 using KydlCore.Common;
 using KydlCore.Core;
+using ChestDecor.Core;
 
 namespace ChestDecor.Bootstrap;
 
@@ -27,7 +28,7 @@ internal sealed class ModInstaller
             OperationResponse<int> add = Features.Add(feature);
             if (!add.IsSuccess) { added = false; ModLog.Error("ModInstaller: " + add.Reason); }
         }
-        return page && added && Refresh();
+        { var returnedAt31 = page && added && Refresh(); if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Install: returns {returnedAt31} (line 31)"); return returnedAt31; }
     }
 
     internal bool Refresh()
@@ -39,9 +40,10 @@ internal sealed class ModInstaller
 
     internal bool Uninstall()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: this is the current installer={(Current == this)}");
         OperationResponse<int> r = Features.StopAll();
         bool gone = HubTabs.UnregisterModPage();
         if (Current == this) Current = null;
-        return r.IsSuccess && gone;
+        { var returnedAt47 = r.IsSuccess && gone; if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: returns {returnedAt47} (line 47)"); return returnedAt47; }
     }
 }

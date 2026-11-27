@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -120,15 +121,17 @@ internal static class ChestPartScanner
 
     internal static string PathOf(Transform t, Transform root)
     {
-        if (t == root) return t.name;
+        if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.PathOf(t={t}, root={root})");
+        if (t == root) { var returnedAt125 = t.name; if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.PathOf: returns {returnedAt125} (line 125)"); return returnedAt125; }
         var path = t.name;
         for (var p = t.parent; p != null && p != root; p = p.parent)
             path = p.name + "/" + path;
-        return path;
+        { var returnedAt129 = path; if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.PathOf: returns {returnedAt129} (line 129)"); return returnedAt129; }
     }
 
     internal static string MeshNameOf(Renderer r)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.MeshNameOf(r={r})");
         Mesh mesh = null;
         var skinned = r as SkinnedMeshRenderer;
         if (skinned != null) mesh = skinned.sharedMesh;
@@ -137,40 +140,44 @@ internal static class ChestPartScanner
             var filter = r.GetComponent<MeshFilter>();
             if (filter != null) mesh = filter.sharedMesh;
         }
-        return mesh != null ? mesh.name : "?";
+        { var returnedAt143 = mesh != null ? mesh.name : "?"; if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.MeshNameOf: returns {returnedAt143} (line 143)"); return returnedAt143; }
     }
 
     internal static string ShaderNameOf(Material m) => m.shader != null ? m.shader.name : "?";
 
     internal static string DescribeMainTex(Material m)
     {
-        if (!m.HasProperty(ChestDecorator.MainTexProperty)) return "(no _MainTex)";
+        if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.DescribeMainTex(m={m})");
+        if (!m.HasProperty(ChestDecorator.MainTexProperty)) { if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.DescribeMainTex: returns \"(no _MainTex)\" (line 151) - inputs (m={m})"); return "(no _MainTex)"; }
         var tex = m.GetTexture(ChestDecorator.MainTexProperty);
-        return tex != null ? $"_MainTex '{tex.name}' {tex.width}x{tex.height}" : "(_MainTex empty)";
+        { var returnedAt153 = tex != null ? $"_MainTex '{tex.name}' {tex.width}x{tex.height}" : "(_MainTex empty)"; if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.DescribeMainTex: returns {returnedAt153} (line 153)"); return returnedAt153; }
     }
 
     internal static string ZoneKey(string materialKey, int zone) => materialKey + "#" + zone;
 
     internal static string StripInstance(string name)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.StripInstance(name={name})");
         const string suffix = " (Instance)";
         while (name.EndsWith(suffix, StringComparison.Ordinal))
             name = name.Substring(0, name.Length - suffix.Length);
-        return name.Trim();
+        { var returnedAt164 = name.Trim(); if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.StripInstance: returns {returnedAt164} (line 164)"); return returnedAt164; }
     }
 
     internal static string KeyOf(Material m)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.KeyOf(m={m})");
         var n = StripInstance(m.name).ToLowerInvariant();
         // keep the separators used by the serialised format out of keys
-        return n.Replace(';', '_').Replace('=', '_');
+        { var key = n.Replace(';', '_').Replace('=', '_'); if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.KeyOf: returns {key} (line 172)"); return key; }
     }
 
     internal static string PrettyName(string materialName)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.PrettyName(materialName={materialName})");
         var n = StripInstance(materialName).Replace('_', ' ').Trim();
-        if (n.Length == 0) return "Part";
-        return char.ToUpperInvariant(n[0]) + n.Substring(1);
+        if (n.Length == 0) { if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.PrettyName: returns \"Part\" (line 179) - inputs (materialName={materialName})"); return "Part"; }
+        { var returnedAt180 = char.ToUpperInvariant(n[0]) + n.Substring(1); if (RuleLog.IsOn()) ModLog.Verbose($"ChestPartScanner.PrettyName: returns {returnedAt180} (line 180)"); return returnedAt180; }
     }
 
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -68,18 +69,19 @@ public class ChestDecorator : MonoBehaviour
     /// <summary>Called from the Container.Awake patch.</summary>
     public static void Attach(Container container)
     {
-        if (container == null || container.GetComponent<ChestDecorator>() != null) return;
+        if (RuleLog.IsOn()) ModLog.Every("Slot.Attach", 2d, $"Slot.Attach(container={container})");
+        if (container == null || container.GetComponent<ChestDecorator>() != null) { if (RuleLog.IsOn()) ModLog.Every("Slot.Attach:73", 2d, $"Slot.Attach: returns (line 73) - inputs (container={container})"); return; }
 
         // Only chests: carts, ships (cargo hold), incinerators and cargo crates have a Container too, but they
         // are vehicles / machines / loose cargo, not chests.
-        if (!IsChest(container)) return;
+        if (!IsChest(container)) { if (RuleLog.IsOn()) ModLog.Every("Slot.Attach:77", 2d, $"Slot.Attach: returns (line 77) - inputs (container={container})"); return; }
 
         var nview = container.GetComponentInParent<ZNetView>();
-        if (nview == null || !nview.IsValid()) return; // placement ghosts etc.
+        if (nview == null || !nview.IsValid()) { if (RuleLog.IsOn()) ModLog.Every("Slot.Attach:80", 2d, $"Slot.Attach: returns (line 80) - inputs (container={container})"); return; } // placement ghosts etc.
 
         // Whether a chest was built by a player is checked when it is used (CanBeDecorated), because the
         // game only stamps the creator on a freshly placed piece after Awake has already run.
-        if (container.GetComponentInParent<Piece>() == null) return;
+        if (container.GetComponentInParent<Piece>() == null) { if (RuleLog.IsOn()) ModLog.Every("Slot.Attach:84", 2d, $"Slot.Attach: returns (line 84) - inputs (container={container})"); return; }
 
         container.gameObject.AddComponent<ChestDecorator>();
     }
@@ -87,19 +89,21 @@ public class ChestDecorator : MonoBehaviour
     /// <summary>False for containers that belong to something that is not a chest (see <see cref="Attach"/>).</summary>
     private static bool IsChest(Container container)
     {
-        if (container.m_wagon != null) return false;                      // carts
-        if (container.GetComponentInParent<Vagon>() != null) return false;
-        if (container.GetComponentInParent<Ship>() != null) return false;  // cargo hold of a boat / raft
-        if (container.GetComponentInParent<Incinerator>() != null) return false;
+        if (RuleLog.IsOn()) ModLog.Every("Slot.IsChest", 2d, $"Slot.IsChest(container={container})");
+        if (container.m_wagon != null) { if (RuleLog.IsOn()) ModLog.Every("Slot.IsChest:93", 2d, $"Slot.IsChest: returns false (line 93) - inputs (container={container})"); return false; }                      // carts
+        if (container.GetComponentInParent<Vagon>() != null) { if (RuleLog.IsOn()) ModLog.Every("Slot.IsChest:94", 2d, $"Slot.IsChest: returns false (line 94) - inputs (container={container})"); return false; }
+        if (container.GetComponentInParent<Ship>() != null) { if (RuleLog.IsOn()) ModLog.Every("Slot.IsChest:95", 2d, $"Slot.IsChest: returns false (line 95) - inputs (container={container})"); return false; }  // cargo hold of a boat / raft
+        if (container.GetComponentInParent<Incinerator>() != null) { if (RuleLog.IsOn()) ModLog.Every("Slot.IsChest:96", 2d, $"Slot.IsChest: returns false (line 96) - inputs (container={container})"); return false; }
 
         var root = container.GetComponentInParent<Piece>();
         var name = root != null ? root.gameObject.name : container.gameObject.name;
-        if (name.IndexOf("cargocrate", StringComparison.OrdinalIgnoreCase) >= 0) return false;
-        return true;
+        if (name.IndexOf("cargocrate", StringComparison.OrdinalIgnoreCase) >= 0) { if (RuleLog.IsOn()) ModLog.Every("Slot.IsChest:100", 2d, $"Slot.IsChest: returns false (line 100) - inputs (container={container})"); return false; }
+        { if (RuleLog.IsOn()) ModLog.Every("Slot.IsChest:101", 2d, $"Slot.IsChest: returns true (line 101) - inputs (container={container})"); return true; }
     }
 
     private void Awake()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Slot.Awake: chest {gameObject.name}");
         _container = GetComponent<Container>();
         _nview = GetComponentInParent<ZNetView>();
         _painter = new ChestPainter(_renderers, _zones);
@@ -109,6 +113,7 @@ public class ChestDecorator : MonoBehaviour
 
     private void Start()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Slot.Start: chest {gameObject.name}, zdo view={(_nview != null)}");
         ApplySaved();
         // Poll for changes made by other players. Randomised so chests don't all tick on the same frame.
         InvokeRepeating(nameof(PollRemote), UnityEngine.Random.Range(0.5f, 1.5f), 1f);
@@ -146,7 +151,7 @@ public class ChestDecorator : MonoBehaviour
 
     private void EnsureScanned()
     {
-        if (_scanned) return;
+        if (_scanned) { if (RuleLog.IsOn()) ModLog.Every("Slot.EnsureScanned:154", 2d, $"Slot.EnsureScanned: returns (line 154) - when _scanned: _scanned={(_scanned)}"); return; }
         _scanned = true;
         ChestPartScanner.Scan(_nview != null ? _nview.gameObject : gameObject, IsAttachment, _slots, _renderers, _zones);
         ModLog.Verbose("ChestDecorator: '" + name + "' scanned - " + _slots.Count + " colourable part(s), " + _renderers.Count + " renderer(s), " + _zones.Count + " split texture(s)");
@@ -164,8 +169,9 @@ public class ChestDecorator : MonoBehaviour
     /// </summary>
     public void Apply(IDictionary<string, PartColor> colors)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Slot.Apply", 2d, $"Slot.Apply(colors={colors})");
         // Nothing to show and nothing ever applied: skip scanning the chest's renderers entirely.
-        if (!_scanned && (colors == null || colors.Count == 0)) return;
+        if (!_scanned && (colors == null || colors.Count == 0)) { if (RuleLog.IsOn()) ModLog.Every("Slot.Apply:174", 2d, $"Slot.Apply: returns (line 174) - inputs (colors={colors})"); return; }
 
         EnsureScanned();
         _painter.Paint(colors);
@@ -178,14 +184,16 @@ public class ChestDecorator : MonoBehaviour
     /// <summary>Reads the colours currently saved on the chest.</summary>
     public Dictionary<string, PartColor> LoadSaved()
     {
-        if (!Valid) return new Dictionary<string, PartColor>();
-        return ChestColorData.Parse(_nview.GetZDO().GetString(ZdoKey, ""));
+        if (RuleLog.IsOn()) ModLog.Every("Slot.LoadSaved", 2d, $"Slot.LoadSaved: valid={Valid}");
+        if (!Valid) { var returnedAt188 = new Dictionary<string, PartColor>(); if (RuleLog.IsOn()) ModLog.Every("Slot.LoadSaved:188", 2d, $"Slot.LoadSaved: returns {returnedAt188} (line 188)"); return returnedAt188; }
+        { var returnedAt189 = ChestColorData.Parse(_nview.GetZDO().GetString(ZdoKey, "")); if (RuleLog.IsOn()) ModLog.Every("Slot.LoadSaved:189", 2d, $"Slot.LoadSaved: returns {returnedAt189} (line 189)"); return returnedAt189; }
     }
 
     /// <summary>Shows whatever is currently saved on the chest.</summary>
     public void ApplySaved()
     {
-        if (!Valid) return;
+        if (RuleLog.IsOn()) ModLog.Every("Slot.ApplySaved", 2d, $"Slot.ApplySaved: valid={Valid}, editing={_editing}");
+        if (!Valid) { if (RuleLog.IsOn()) ModLog.Every("Slot.ApplySaved:196", 2d, $"Slot.ApplySaved: returns (line 196) - when !Valid: Valid={(Valid)}"); return; }
         _lastSeenZdo = _nview.GetZDO().GetString(ZdoKey, "");
         Apply(ChestColorData.Parse(_lastSeenZdo));
         ApplySavedAttachments();
@@ -194,14 +202,15 @@ public class ChestDecorator : MonoBehaviour
     /// <summary>Writes the colours into the chest's ZDO (synced to everyone) and shows them.</summary>
     public bool Save(IDictionary<string, PartColor> colors)
     {
-        if (!Valid) return false;
+        if (RuleLog.IsOn()) ModLog.Verbose($"Slot.Save(colors={colors})");
+        if (!Valid) { if (RuleLog.IsOn()) ModLog.Verbose($"Slot.Save: returns false (line 206) - inputs (colors={colors})"); return false; }
 
         _nview.ClaimOwnership();
         var data = ChestColorData.Serialize(colors);
         _nview.GetZDO().Set(ZdoKey, data);
         _lastSeenZdo = data;
         Apply(colors);
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Verbose($"Slot.Save: returns true (line 213) - inputs (colors={colors})"); return true; }
     }
 
     /// <summary>While the editor is open, changes from other players must not overwrite the local preview.</summary>
@@ -209,6 +218,7 @@ public class ChestDecorator : MonoBehaviour
 
     public void EndEdit()
     {
+        if (RuleLog.IsOn()) ModLog.Every("Slot.EndEdit", 2d, $"Slot.EndEdit: was editing={_editing}");
         _editing = false;
         ApplySaved();
     }
@@ -221,14 +231,15 @@ public class ChestDecorator : MonoBehaviour
 
     private void PollRemote()
     {
-        if (_editing || !Valid) return;
+        if (RuleLog.IsOn()) ModLog.Verbose($"Slot.PollRemote: editing={_editing}, valid={Valid}");
+        if (_editing || !Valid) { if (RuleLog.IsOn()) ModLog.Verbose($"Slot.PollRemote: returns (line 235) - when _editing || !Valid: _editing={(_editing)}, Valid={(Valid)}"); return; }
 
         // nothing to refresh for a chest the player is nowhere near (no data is read at all)
         var local = Player.m_localPlayer;
         if (local != null)
         {
             var range = PollRange;
-            if ((transform.position - local.transform.position).sqrMagnitude > range * range) return;
+            if ((transform.position - local.transform.position).sqrMagnitude > range * range) { if (RuleLog.IsOn()) ModLog.Verbose($"Slot.PollRemote: returns (line 242) - when (transform.position - local.transform.position).sqrMagnitude > range * range: transform.position={(transform.position)}, local.transform.position={(local.transform.position)}, range={(range)}"); return; }
         }
 
         var zdo = _nview.GetZDO();
@@ -260,9 +271,9 @@ public class ChestDecorator : MonoBehaviour
     /// </summary>
     private void RecordUnrecordedCosts(ZDO zdo, string data)
     {
-        if (string.IsNullOrEmpty(data) || data == _costCheckedFor) return;
-        if (!AttachCatalog.IsBuilt) return;   // try again on a later poll
-        if (!_nview.IsOwner() || LockHolderName() != null) return;
+        if (string.IsNullOrEmpty(data) || data == _costCheckedFor) { if (RuleLog.IsOn()) ModLog.Verbose($"Slot.RecordUnrecordedCosts: returns (line 274) - inputs (zdo={zdo}, data={data})"); return; }
+        if (!AttachCatalog.IsBuilt) { if (RuleLog.IsOn()) ModLog.Verbose($"Slot.RecordUnrecordedCosts: returns (line 275) - inputs (zdo={zdo}, data={data})"); return; }   // try again on a later poll
+        if (!_nview.IsOwner() || LockHolderName() != null) { if (RuleLog.IsOn()) ModLog.Verbose($"Slot.RecordUnrecordedCosts: returns (line 276) - inputs (zdo={zdo}, data={data})"); return; }
 
         var list = ChestAttachment.Parse(data, HardMaxAttachments);
         var recorded = 0;
@@ -321,14 +332,16 @@ public class ChestDecorator : MonoBehaviour
     /// <summary>Reads the attachments currently saved on the chest.</summary>
     public List<ChestAttachment> LoadSavedAttachments()
     {
-        if (!Valid) return new List<ChestAttachment>();
-        return ChestAttachment.Parse(_nview.GetZDO().GetString(AttachZdoKey, ""), HardMaxAttachments);
+        if (RuleLog.IsOn()) ModLog.Every("Slot.LoadSavedAttachments", 2d, $"Slot.LoadSavedAttachments: valid={Valid}");
+        if (!Valid) { var returnedAt336 = new List<ChestAttachment>(); if (RuleLog.IsOn()) ModLog.Every("Slot.LoadSavedAttachments:336", 2d, $"Slot.LoadSavedAttachments: returns {returnedAt336} (line 336)"); return returnedAt336; }
+        { var returnedAt337 = ChestAttachment.Parse(_nview.GetZDO().GetString(AttachZdoKey, ""), HardMaxAttachments); if (RuleLog.IsOn()) ModLog.Every("Slot.LoadSavedAttachments:337", 2d, $"Slot.LoadSavedAttachments: returns {returnedAt337} (line 337)"); return returnedAt337; }
     }
 
     /// <summary>Shows whatever is currently saved on the chest.</summary>
     private void ApplySavedAttachments()
     {
-        if (!Valid) return;
+        if (RuleLog.IsOn()) ModLog.Every("Slot.ApplySavedAttachments", 2d, $"Slot.ApplySavedAttachments: valid={Valid}");
+        if (!Valid) { if (RuleLog.IsOn()) ModLog.Every("Slot.ApplySavedAttachments:344", 2d, $"Slot.ApplySavedAttachments: returns (line 344) - when !Valid: Valid={(Valid)}"); return; }
         _lastSeenAttach = _nview.GetZDO().GetString(AttachZdoKey, "");
         ShowAttachments(ChestAttachment.Parse(_lastSeenAttach, HardMaxAttachments));
     }
@@ -351,19 +364,19 @@ public class ChestDecorator : MonoBehaviour
     /// </summary>
     internal void RefundAttachmentsOnDestroy(Player recipient, string cause)
     {
-        if (!ModSettings.RefundOnRemove.Value || !Valid) return;
+        if (!ModSettings.RefundOnRemove.Value || !Valid) { if (RuleLog.IsOn()) ModLog.Verbose($"Slot.RefundAttachmentsOnDestroy: returns (line 367) - inputs (recipient={recipient}, cause={cause})"); return; }
 
         // only the machine that owns the chest handles it: it is the one that writes the chest's data
-        if (!_nview.IsOwner()) return;
+        if (!_nview.IsOwner()) { if (RuleLog.IsOn()) ModLog.Verbose($"Slot.RefundAttachmentsOnDestroy: returns (line 370) - inputs (recipient={recipient}, cause={cause})"); return; }
 
         var zdo = _nview.GetZDO();
-        if (zdo == null) return;
+        if (zdo == null) { if (RuleLog.IsOn()) ModLog.Verbose($"Slot.RefundAttachmentsOnDestroy: returns (line 373) - inputs (recipient={recipient}, cause={cause})"); return; }
 
         var data = zdo.GetString(AttachZdoKey, "");
-        if (string.IsNullOrEmpty(data)) return;
+        if (string.IsNullOrEmpty(data)) { if (RuleLog.IsOn()) ModLog.Verbose($"Slot.RefundAttachmentsOnDestroy: returns (line 376) - inputs (recipient={recipient}, cause={cause})"); return; }
 
         var attachments = ChestAttachment.Parse(data, HardMaxAttachments);
-        if (attachments.Count == 0) return;
+        if (attachments.Count == 0) { if (RuleLog.IsOn()) ModLog.Verbose($"Slot.RefundAttachmentsOnDestroy: returns (line 379) - inputs (recipient={recipient}, cause={cause})"); return; }
 
         var position = ModelRoot.position;
         ModLog.Verbose(
@@ -411,13 +424,14 @@ public class ChestDecorator : MonoBehaviour
     /// <summary>Writes the attachments into the chest's ZDO (synced to everyone). Does not change what is shown.</summary>
     public bool SaveAttachments(IList<ChestAttachment> list)
     {
-        if (!Valid) return false;
+        if (RuleLog.IsOn()) ModLog.Every("Slot.SaveAttachments", 2d, $"Slot.SaveAttachments(list={list})");
+        if (!Valid) { if (RuleLog.IsOn()) ModLog.Every("Slot.SaveAttachments:428", 2d, $"Slot.SaveAttachments: returns false (line 428) - inputs (list={list})"); return false; }
 
         _nview.ClaimOwnership();
         var data = ChestAttachment.Serialize(list);
         _nview.GetZDO().Set(AttachZdoKey, data);
         _lastSeenAttach = data;
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("Slot.SaveAttachments:434", 2d, $"Slot.SaveAttachments: returns true (line 434) - inputs (list={list})"); return true; }
     }
 
 }

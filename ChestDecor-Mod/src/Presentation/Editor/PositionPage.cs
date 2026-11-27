@@ -3,6 +3,7 @@ using ChestDecor.Ui;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -35,16 +36,18 @@ internal sealed class PositionPage : IPositionActions
     /// Items, sliders and status from the current state. Expected outcome: returns whether an item is selected.
     internal static bool Refresh()
     {
-        if (_page == null || Decor == null) return HasSelection && _page != null;
+        if (RuleLog.IsOn()) ModLog.Every("PositionPage.Refresh", 2d, $"PositionPage.Refresh: page open={(_page != null)}, chest={(Decor != null)}");
+        if (_page == null || Decor == null) { var returnedAt40 = HasSelection && _page != null; if (RuleLog.IsOn()) ModLog.Every("PositionPage.Refresh:40", 2d, $"PositionPage.Refresh: returns {returnedAt40} (line 40)"); return returnedAt40; }
         SelectedIndex = ChestDecorUI.WorkAtt.Count == 0 ? 0 : Mathf.Clamp(SelectedIndex, 0, ChestDecorUI.WorkAtt.Count - 1);
         _page.ShowItems();
         _page.RefreshSliders();
         _page.ShowStatus();
-        return HasSelection;
+        { var returnedAt45 = HasSelection; if (RuleLog.IsOn()) ModLog.Every("PositionPage.Refresh:45", 2d, $"PositionPage.Refresh: returns {returnedAt45} (line 45)"); return returnedAt45; }
     }
 
     void ShowItems()
     {
+        if (RuleLog.IsOn()) ModLog.Every("PositionPage.ShowItems", 2d, $"PositionPage.ShowItems: {ChestDecorUI.WorkAtt.Count} attachment(s)");
         var names = new List<string>();
         foreach (var a in ChestDecorUI.WorkAtt) names.Add(NameOf(a.Prefab));
         _view.ShowItems(names, SelectedIndex);
@@ -54,8 +57,9 @@ internal sealed class PositionPage : IPositionActions
 
     static string NameOf(string prefab)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PositionPage.NameOf", 2d, $"PositionPage.NameOf(prefab={prefab})");
         var entry = AttachCatalog.Find(prefab);
-        return entry != null && !string.IsNullOrEmpty(entry.DisplayName) ? entry.DisplayName : prefab;
+        { var returnedAt62 = entry != null && !string.IsNullOrEmpty(entry.DisplayName) ? entry.DisplayName : prefab; if (RuleLog.IsOn()) ModLog.Every("PositionPage.NameOf:62", 2d, $"PositionPage.NameOf: returns {returnedAt62} (line 62)"); return returnedAt62; }
     }
 
     /// Puts the selected item's values on the sliders (and sets each slider's range).
@@ -87,25 +91,26 @@ internal sealed class PositionPage : IPositionActions
     /// </summary>
     static bool KeepInsideLimits(ChestAttachment a, Bounds chest)
     {
-        if (PlacementLimits.Allowed(a.Position, chest)) return true;
+        if (PlacementLimits.Allowed(a.Position, chest)) { if (RuleLog.IsOn()) ModLog.Every("PositionPage.KeepInsideLimits:94", 2d, $"PositionPage.KeepInsideLimits: returns true (line 94) - inputs (a={a}, chest={chest})"); return true; }
         var was = a.Position;
         a.Position = PlacementLimits.Clamp(a.Position, chest);
         ModLog.Verbose("PositionPage: '" + a.Prefab + "' moved inside the placement limits, " + was.ToString("F3") + " -> " + a.Position.ToString("F3"));
         Decor.ShowAttachments(ChestDecorUI.WorkAtt);
-        return PlacementLimits.Allowed(a.Position, chest);
+        { var returnedAt99 = PlacementLimits.Allowed(a.Position, chest); if (RuleLog.IsOn()) ModLog.Every("PositionPage.KeepInsideLimits:99", 2d, $"PositionPage.KeepInsideLimits: returns {returnedAt99} (line 99)"); return returnedAt99; }
     }
 
     static float ValueOf(ChestAttachment a, int axis)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PositionPage.ValueOf", 2d, $"PositionPage.ValueOf(a={a}, axis={axis})");
         switch (axis)
         {
-            case 0: return a.Position.x;
-            case 1: return a.Position.y;
-            case 2: return a.Position.z;
-            case 3: return Wrap360(a.Euler.x);
-            case 4: return Wrap360(a.Euler.y);
-            case 5: return Wrap360(a.Euler.z);
-            default: return a.Scale;
+            case 0: { var returnedAt107 = a.Position.x; if (RuleLog.IsOn()) ModLog.Every("PositionPage.ValueOf:107", 2d, $"PositionPage.ValueOf: returns {returnedAt107} (line 107)"); return returnedAt107; }
+            case 1: { var returnedAt108 = a.Position.y; if (RuleLog.IsOn()) ModLog.Every("PositionPage.ValueOf:108", 2d, $"PositionPage.ValueOf: returns {returnedAt108} (line 108)"); return returnedAt108; }
+            case 2: { var returnedAt109 = a.Position.z; if (RuleLog.IsOn()) ModLog.Every("PositionPage.ValueOf:109", 2d, $"PositionPage.ValueOf: returns {returnedAt109} (line 109)"); return returnedAt109; }
+            case 3: { var returnedAt110 = Wrap360(a.Euler.x); if (RuleLog.IsOn()) ModLog.Every("PositionPage.ValueOf:110", 2d, $"PositionPage.ValueOf: returns {returnedAt110} (line 110)"); return returnedAt110; }
+            case 4: { var returnedAt111 = Wrap360(a.Euler.y); if (RuleLog.IsOn()) ModLog.Every("PositionPage.ValueOf:111", 2d, $"PositionPage.ValueOf: returns {returnedAt111} (line 111)"); return returnedAt111; }
+            case 5: { var returnedAt112 = Wrap360(a.Euler.z); if (RuleLog.IsOn()) ModLog.Every("PositionPage.ValueOf:112", 2d, $"PositionPage.ValueOf: returns {returnedAt112} (line 112)"); return returnedAt112; }
+            default: { var returnedAt113 = a.Scale; if (RuleLog.IsOn()) ModLog.Every("PositionPage.ValueOf:113", 2d, $"PositionPage.ValueOf: returns {returnedAt113} (line 113)"); return returnedAt113; }
         }
     }
 
@@ -114,7 +119,7 @@ internal sealed class PositionPage : IPositionActions
     // --- IPositionActions ------------------------------------------------------------------------------------------------------
     public void Select(int index)
     {
-        if (index < 0 || index >= ChestDecorUI.WorkAtt.Count) return;
+        if (index < 0 || index >= ChestDecorUI.WorkAtt.Count) { if (RuleLog.IsOn()) ModLog.Every("PositionPage.Select:122", 2d, $"PositionPage.Select: returns (line 122) - inputs (index={index})"); return; }
         SelectedIndex = index;
         ModLog.Verbose("PositionPage: item " + index + " selected");
         ShowItems();
@@ -125,7 +130,7 @@ internal sealed class PositionPage : IPositionActions
 
     public void Slider(int axis, float value)
     {
-        if (Decor == null || !HasSelection) return;
+        if (Decor == null || !HasSelection) { if (RuleLog.IsOn()) ModLog.Verbose($"PositionPage.Slider: returns (line 133) - inputs (axis={axis}, value={value})"); return; }
         var a = ChestDecorUI.WorkAtt[SelectedIndex];
         if (axis < 3)
         {
@@ -155,7 +160,7 @@ internal sealed class PositionPage : IPositionActions
 
     public void Save()
     {
-        if (Decor == null || !ChestDecorUI.CanChangeAttachments()) return;
+        if (Decor == null || !ChestDecorUI.CanChangeAttachments()) { if (RuleLog.IsOn()) ModLog.Verbose($"PositionPage.Save: returns (line 163) - when Decor == null || !ChestDecorUI.CanChangeAttachments(): Decor={(Decor)}"); return; }
         if (Decor.SaveAttachments(ChestDecorUI.WorkAtt))
         {
             ChestDecorUI.SavedAtt = ChestAttachment.CloneList(ChestDecorUI.WorkAtt);
@@ -163,22 +168,22 @@ internal sealed class PositionPage : IPositionActions
             ShowStatus();
             ChestDecorUI.Toast("Positions saved");
         }
-        else { ModLog.Warn("PositionPage: saving the positions failed"); ChestDecorUI.Toast("Could not save the positions."); }
+        else { ModLog.Warn($"PositionPage: saving the positions failed ({ChestDecorUI.WorkAtt.Count} attachment(s))"); ChestDecorUI.Toast("Could not save the positions."); }
     }
 
     public void Revert()
     {
-        if (Decor == null) return;
+        if (Decor == null) { if (RuleLog.IsOn()) ModLog.Verbose($"PositionPage.Revert: returns (line 176) - when Decor == null: Decor={(Decor)}"); return; }
         ChestDecorUI.WorkAtt = ChestAttachment.CloneList(ChestDecorUI.SavedAtt);
         Decor.ShowAttachments(ChestDecorUI.WorkAtt);
-        ModLog.Verbose("PositionPage: positions reverted to the saved ones");
+        ModLog.Verbose($"PositionPage: positions reverted to the saved ones ({ChestDecorUI.WorkAtt.Count} attachment(s))");
         Refresh();
     }
 
     /// Puts the selected item back to its starting spot, rotation and size.
     public void ResetItem()
     {
-        if (Decor == null || !HasSelection) return;
+        if (Decor == null || !HasSelection) { if (RuleLog.IsOn()) ModLog.Verbose($"PositionPage.ResetItem: returns (line 186) - when Decor == null || !HasSelection: Decor={(Decor)}, HasSelection={(HasSelection)}"); return; }
         // resetting the position must not turn a paid item into a free one (or back), nor lose what was paid
         var previous = ChestDecorUI.WorkAtt[SelectedIndex];
         var reset = Decor.CreateDefault(previous.Prefab, SelectedIndex);

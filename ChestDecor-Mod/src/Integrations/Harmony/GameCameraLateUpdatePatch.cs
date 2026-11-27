@@ -1,6 +1,8 @@
 using System;
 using HarmonyLib;
 using UnityEngine;
+using ChestDecor.Core;
+using KydlCore.Common;
 
 namespace ChestDecor;
 
@@ -13,9 +15,10 @@ internal static class GameCameraLateUpdatePatch
 {
     private static void Postfix(GameCamera __instance)
     {
-        if (!FreeCamera.IsArmed) return;
+        if (RuleLog.IsOn()) ModLog.Every("GameCameraLateUpdatePatch.Postfix", 2d, $"GameCameraLateUpdatePatch.Postfix(__instance={__instance})");
+        if (!FreeCamera.IsArmed) { if (RuleLog.IsOn()) ModLog.Every("GameCameraLateUpdatePatch.Postfix:19", 2d, $"GameCameraLateUpdatePatch.Postfix: returns (line 19) - inputs (__instance={__instance})"); return; }
 
         try { FreeCamera.Apply(__instance.transform); }
-        catch (Exception e) { FreeCamera.Fault(e); }
+        catch (Exception e) { ModLog.Verbose($"GameCameraLateUpdatePatch.Postfix: {e.GetType().FullName}: {e.Message} - handing it to the free camera fault handler"); FreeCamera.Fault(e); }
     }
 }

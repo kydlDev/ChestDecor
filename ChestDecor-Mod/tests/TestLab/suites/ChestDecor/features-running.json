@@ -7,7 +7,11 @@
     { "do": "hook", "name": "chestdecor.featureRunning", "args": { "id": "decoration" }, "expect": true },
     { "do": "hook", "name": "chestdecor.featureRunning", "args": { "id": "colours" }, "expect": true },
     { "do": "hook", "name": "chestdecor.featureRunning", "args": { "id": "attachments" }, "expect": true },
-    { "do": "hook", "name": "chestdecor.featureRunning", "args": { "id": "camera" }, "expect": true }
+    { "do": "hook", "name": "chestdecor.featureRunning", "args": { "id": "camera" }, "expect": true },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [ { "check": "noErrors", "source": "ChestDecor" } ]
 }
