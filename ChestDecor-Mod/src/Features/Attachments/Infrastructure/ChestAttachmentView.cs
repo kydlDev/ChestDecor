@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -29,6 +30,7 @@ internal sealed class ChestAttachmentView
     /// </summary>
     internal void ShowAttachments(IList<ChestAttachment> list)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.ShowAttachments", 2d, $"ChestAttachmentView.ShowAttachments(list={list})");
         _showBuffer.Clear();
         if (list != null)
             foreach (var a in list)
@@ -38,7 +40,7 @@ internal sealed class ChestAttachmentView
                 _showBuffer.Add(a);
             }
 
-        if (_showBuffer.Count == 0 && _attachHolders.Count == 0) return;
+        if (_showBuffer.Count == 0 && _attachHolders.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.ShowAttachments:43", 2d, $"ChestAttachmentView.ShowAttachments: returns (line 43) - inputs (list={list})"); return; }
         EnsureAttachRoot();
 
         for (int i = 0; i < _showBuffer.Count; i++)
@@ -71,7 +73,8 @@ internal sealed class ChestAttachmentView
 
     private void EnsureAttachRoot()
     {
-        if (_attachRoot != null) return;
+        if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.EnsureAttachRoot", 2d, $"ChestAttachmentView.EnsureAttachRoot: root exists={(_attachRoot != null)}");
+        if (_attachRoot != null) { if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.EnsureAttachRoot:77", 2d, $"ChestAttachmentView.EnsureAttachRoot: returns (line 77) - when _attachRoot != null: _attachRoot={(_attachRoot)}"); return; }
 
         var go = new GameObject("ChestDecor_Attachments");
         go.layer = _owner.ModelRoot.gameObject.layer;
@@ -81,21 +84,22 @@ internal sealed class ChestAttachmentView
 
     private Transform BuildHolder(ChestAttachment a)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.BuildHolder", 2d, $"ChestAttachmentView.BuildHolder(a={a})");
         var prefab = AttachCatalog.ResolvePrefab(a.Prefab);
         if (prefab == null)
         {
             LogMissingOnce(a.Prefab, "was not found (removed mod or renamed prefab?)");
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.BuildHolder:92", 2d, $"ChestAttachmentView.BuildHolder: returns null (line 92) - inputs (a={a})"); return null; }
         }
 
         var model = AttachVisuals.GetModel(prefab);
         if (!model.Valid)
         {
             LogMissingOnce(a.Prefab, "has no model that can be shown");
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.BuildHolder:99", 2d, $"ChestAttachmentView.BuildHolder: returns null (line 99) - inputs (a={a})"); return null; }
         }
 
-        return AttachVisuals.Build(model, a.Prefab, _attachRoot, _attachRoot.gameObject.layer);
+        { var returnedAt102 = AttachVisuals.Build(model, a.Prefab, _attachRoot, _attachRoot.gameObject.layer); if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.BuildHolder:102", 2d, $"ChestAttachmentView.BuildHolder: returns {returnedAt102} (line 102)"); return returnedAt102; }
     }
 
     private static void LogMissingOnce(string prefab, string problem)
@@ -106,7 +110,8 @@ internal sealed class ChestAttachmentView
 
     private static void PlaceHolder(Transform holder, ChestAttachment a)
     {
-        if (holder == null) return;
+        if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.PlaceHolder", 2d, $"ChestAttachmentView.PlaceHolder(holder={holder}, a={a})");
+        if (holder == null) { if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.PlaceHolder:114", 2d, $"ChestAttachmentView.PlaceHolder: returns (line 114) - inputs (holder={holder}, a={a})"); return; }
 
         holder.localPosition = a.Position;
         holder.localRotation = Quaternion.Euler(a.Euler);
@@ -162,17 +167,18 @@ internal sealed class ChestAttachmentView
     /// </summary>
     internal Bounds ExtentOf(ChestAttachment a)
     {
-        if (a == null) return new Bounds(Vector3.zero, Vector3.zero);
+        if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.ExtentOf", 2d, $"ChestAttachmentView.ExtentOf(a={a})");
+        if (a == null) { var returnedAt171 = new Bounds(Vector3.zero, Vector3.zero); if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.ExtentOf:171", 2d, $"ChestAttachmentView.ExtentOf: returns {returnedAt171} (line 171)"); return returnedAt171; }
 
         var prefab = AttachCatalog.ResolvePrefab(a.Prefab);
-        if (prefab == null) return new Bounds(Vector3.zero, Vector3.zero);
+        if (prefab == null) { var returnedAt174 = new Bounds(Vector3.zero, Vector3.zero); if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.ExtentOf:174", 2d, $"ChestAttachmentView.ExtentOf: returns {returnedAt174} (line 174)"); return returnedAt174; }
 
         var model = AttachVisuals.GetModel(prefab);
-        if (!model.Valid) return new Bounds(Vector3.zero, Vector3.zero);
+        if (!model.Valid) { var returnedAt177 = new Bounds(Vector3.zero, Vector3.zero); if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.ExtentOf:177", 2d, $"ChestAttachmentView.ExtentOf: returns {returnedAt177} (line 177)"); return returnedAt177; }
 
         // the same rotation and size PlaceHolder gives the visible copy
         var scale = Mathf.Clamp(a.Scale, ChestAttachment.MinScale, ChestAttachment.MaxScale);
-        return model.ExtentAround(Quaternion.Euler(a.Euler), scale);
+        { var returnedAt181 = model.ExtentAround(Quaternion.Euler(a.Euler), scale); if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.ExtentOf:181", 2d, $"ChestAttachmentView.ExtentOf: returns {returnedAt181} (line 181)"); return returnedAt181; }
     }
 
     /// <summary>
@@ -208,7 +214,7 @@ internal sealed class ChestAttachmentView
         attachment.Position = PlacementLimits.Clamp(resting, chest);
         KydlCore.Common.ModLog.Verbose("ChestAttachmentView: default spot for '" + prefab + "' at " + attachment.Position.ToString("F3") + ", size " + scale.ToString("0.00") +
                                    (attachment.Position == resting ? "" : " (lowered from " + resting.ToString("F3") + " by the placement limit)"));
-        return attachment;
+        { var returnedAt217 = attachment; if (RuleLog.IsOn()) ModLog.Every("ChestAttachmentView.CreateDefault:217", 2d, $"ChestAttachmentView.CreateDefault: returns {returnedAt217} (line 217)"); return returnedAt217; }
     }
 
 }

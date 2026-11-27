@@ -66,6 +66,10 @@
         "chest": "chest"
       },
       "expect": true
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

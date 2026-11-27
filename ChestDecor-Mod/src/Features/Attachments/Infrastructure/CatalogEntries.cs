@@ -8,6 +8,7 @@ using UnityEngine;
 using static ChestDecor.AttachCatalog;
 using static ChestDecor.CatalogEntries;
 using static ChestDecor.CatalogSources;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -31,7 +32,8 @@ internal static class CatalogEntries
 
     internal static AttachEntry MakeItemEntry(GameObject go, ItemLookups lookups)
     {
-        if (go == null) return null;
+        if (RuleLog.IsOn()) ModLog.Every("ItemLookups.MakeItemEntry", 2d, $"ItemLookups.MakeItemEntry(go={go}, lookups={lookups})");
+        if (go == null) { if (RuleLog.IsOn()) ModLog.Every("ItemLookups.MakeItemEntry:36", 2d, $"ItemLookups.MakeItemEntry: returns null (line 36) - inputs (go={go}, lookups={lookups})"); return null; }
         var prices = lookups.Prices;
         var recipes = lookups.Recipes;
         var mobDrops = lookups.MobDrops;
@@ -41,7 +43,7 @@ internal static class CatalogEntries
         var castItems = lookups.CastItems;
 
         var drop = go.GetComponent<ItemDrop>();
-        if (drop == null || drop.m_itemData == null || drop.m_itemData.m_shared == null) return null;
+        if (drop == null || drop.m_itemData == null || drop.m_itemData.m_shared == null) { if (RuleLog.IsOn()) ModLog.Every("ItemLookups.MakeItemEntry:46", 2d, $"ItemLookups.MakeItemEntry: returns null (line 46) - inputs (go={go}, lookups={lookups})"); return null; }
 
         var shared = drop.m_itemData.m_shared;
         var cats = AttachCategory.None;
@@ -123,11 +125,11 @@ internal static class CatalogEntries
         }
 
         cats |= rules;
-        if (cats == AttachCategory.None) return null;
+        if (cats == AttachCategory.None) { if (RuleLog.IsOn()) ModLog.Every("ItemLookups.MakeItemEntry:128", 2d, $"ItemLookups.MakeItemEntry: returns null (line 128) - inputs (go={go}, lookups={lookups})"); return null; }
 
         var entry = BuildItemEntry(go, drop, cats, price, recipes, qualified);
         entry.Sources = string.Join("; ", sources);
-        return entry;
+        { var returnedAt132 = entry; if (RuleLog.IsOn()) ModLog.Every("ItemLookups.MakeItemEntry:132", 2d, $"ItemLookups.MakeItemEntry: returns {returnedAt132} (line 132)"); return returnedAt132; }
     }
 
     internal static AttachEntry BuildItemEntry(GameObject go, ItemDrop drop, AttachCategory cats, int price,
@@ -178,36 +180,40 @@ internal static class CatalogEntries
     /// <summary>One of the wiki's "List of valuables": matched on the prefab name or the shown name, completely.</summary>
     internal static bool IsTraderValuable(GameObject go, ItemDrop.ItemData.SharedData shared)
     {
-        if (ValuableNames.Contains(Normalize(go.name))) return true;
-        return ValuableNames.Contains(Normalize(Localize(shared.m_name, "")));
+        if (RuleLog.IsOn()) ModLog.Every("ItemLookups.IsTraderValuable", 2d, $"ItemLookups.IsTraderValuable(go={go}, shared={shared})");
+        if (ValuableNames.Contains(Normalize(go.name))) { if (RuleLog.IsOn()) ModLog.Every("ItemLookups.IsTraderValuable:184", 2d, $"ItemLookups.IsTraderValuable: returns true (line 184) - inputs (go={go}, shared={shared})"); return true; }
+        { var returnedAt185 = ValuableNames.Contains(Normalize(Localize(shared.m_name, ""))); if (RuleLog.IsOn()) ModLog.Every("ItemLookups.IsTraderValuable:185", 2d, $"ItemLookups.IsTraderValuable: returns {returnedAt185} (line 185)"); return returnedAt185; }
     }
 
     /// <summary>An arrow or bolt the player can craft (an enabled recipe at a station that can be built).</summary>
     internal static bool IsCraftableArrowOrBolt(string name, ItemDrop.ItemData.SharedData shared, Dictionary<string, Recipe> recipes)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ItemLookups.IsCraftableArrowOrBolt", 2d, $"ItemLookups.IsCraftableArrowOrBolt(name={name}, shared={shared}, recipes={recipes})");
         // "Ammo" is what bows and crossbows load. Turret bolts and catapult payloads are AmmoNonEquipable.
-        if (shared.m_itemType.ToString() != "Ammo") return false;
-        if (!recipes.ContainsKey(name)) return false;
+        if (shared.m_itemType.ToString() != "Ammo") { if (RuleLog.IsOn()) ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:193", 2d, $"ItemLookups.IsCraftableArrowOrBolt: returns false (line 193) - inputs (name={name}, shared={shared}, recipes={recipes})"); return false; }
+        if (!recipes.ContainsKey(name)) { if (RuleLog.IsOn()) ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:194", 2d, $"ItemLookups.IsCraftableArrowOrBolt: returns false (line 194) - inputs (name={name}, shared={shared}, recipes={recipes})"); return false; }
 
         var ammoType = shared.m_ammoType ?? "";
-        if (Contains(ammoType, "arrow") || Contains(ammoType, "bolt")) return true;
-        return name.StartsWith("Arrow", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Bolt", StringComparison.OrdinalIgnoreCase);
+        if (Contains(ammoType, "arrow") || Contains(ammoType, "bolt")) { if (RuleLog.IsOn()) ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:197", 2d, $"ItemLookups.IsCraftableArrowOrBolt: returns true (line 197) - inputs (name={name}, shared={shared}, recipes={recipes})"); return true; }
+        { var returnedAt198 = name.StartsWith("Arrow", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Bolt", StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:198", 2d, $"ItemLookups.IsCraftableArrowOrBolt: returns {returnedAt198} (line 198)"); return returnedAt198; }
     }
 
     /// <summary>Food (it feeds the player) or a prefab whose name contains one of the <see cref="FoodWords"/>.</summary>
     internal static bool IsFood(string name, ItemDrop.ItemData.SharedData shared)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ItemLookups.IsFood", 2d, $"ItemLookups.IsFood(name={name}, shared={shared})");
         // "Meadows" in a name (Skeleton_Bow_Meadows) is the biome, not the "mead" drink
         var text = Regex.Replace(name, "meadows", "", RegexOptions.IgnoreCase);
         foreach (var word in FoodWords)
-            if (Contains(text, word)) return true;
+            if (Contains(text, word)) { if (RuleLog.IsOn()) ModLog.Every("ItemLookups.IsFood:208", 2d, $"ItemLookups.IsFood: returns true (line 208) - inputs (name={name}, shared={shared})"); return true; }
 
-        return HasFoodStats(shared);
+        { var returnedAt210 = HasFoodStats(shared); if (RuleLog.IsOn()) ModLog.Every("ItemLookups.IsFood:210", 2d, $"ItemLookups.IsFood: returns {returnedAt210} (line 210)"); return returnedAt210; }
     }
 
     /// <summary>A consumable that feeds the player (food, stamina or eitr value above 0).</summary>
     internal static bool HasFoodStats(ItemDrop.ItemData.SharedData shared)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ItemLookups.HasFoodStats", 2d, $"ItemLookups.HasFoodStats(shared={shared})");
         return shared != null && shared.m_itemType.ToString() == "Consumable" &&
                (shared.m_food > 0f || shared.m_foodStamina > 0f || shared.m_foodEitr > 0f);
     }
@@ -215,6 +221,7 @@ internal static class CatalogEntries
     /// <summary>A plant or bush from the produce rules: shown from its own prefab, paid with a seed, a fruit or Wood.</summary>
     internal static AttachEntry MakePlantEntry(PlantInfo plant)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ItemLookups.MakePlantEntry", 2d, $"ItemLookups.MakePlantEntry(plant={plant})");
         return new AttachEntry
         {
             Prefab = plant.Object.name,
@@ -235,8 +242,9 @@ internal static class CatalogEntries
 
     internal static AttachEntry MakePieceEntry(GameObject go, bool listed)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ItemLookups.MakePieceEntry", 2d, $"ItemLookups.MakePieceEntry(go={go}, listed={listed})");
         var piece = go.GetComponent<Piece>();
-        if (piece == null) return null;
+        if (piece == null) { if (RuleLog.IsOn()) ModLog.Every("ItemLookups.MakePieceEntry:247", 2d, $"ItemLookups.MakePieceEntry: returns null (line 247) - inputs (go={go}, listed={listed})"); return null; }
 
         return new AttachEntry
         {

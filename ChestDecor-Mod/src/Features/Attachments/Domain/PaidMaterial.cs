@@ -1,3 +1,4 @@
+using ChestDecor.Core;
 namespace ChestDecor;
 
 /// <summary>
@@ -12,6 +13,7 @@ public readonly struct PaidMaterial
 
     public PaidMaterial(string prefab, int amount)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("PaidMaterial.PaidMaterial", 2d, $"PaidMaterial.PaidMaterial(prefab={prefab}, amount={amount})");
         Prefab = prefab;
         Amount = amount;
     }

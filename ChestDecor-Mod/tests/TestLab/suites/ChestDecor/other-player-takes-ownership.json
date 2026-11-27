@@ -21,9 +21,9 @@
       "args": {
         "chest": "chest",
         "hex": "AA5500"
-      },
-      "min": 1
+      }
     },
+    { "do": "check", "check": "lastResult", "min": 1, "label": "the hook returned at least 1" },
     {
       "do": "hook",
       "name": "chestdecor.attach",
@@ -64,6 +64,10 @@
     },
     {
       "do": "peerLeave"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

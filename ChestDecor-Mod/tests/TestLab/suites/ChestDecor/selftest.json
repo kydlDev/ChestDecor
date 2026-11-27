@@ -13,6 +13,10 @@
       "name": "chestdecor.selftest",
       "notContains": "FAIL",
       "contains": "PASS"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

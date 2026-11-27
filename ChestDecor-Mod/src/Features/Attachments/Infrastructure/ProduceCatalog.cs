@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -62,12 +63,13 @@ internal static class ProduceCatalog
 
     public static ProduceInfo Collect(ObjectDB db, List<string> excluded)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Sapling.Collect", 2d, $"Sapling.Collect(db={db}, excluded={excluded})");
         var info = new ProduceInfo();
         foreach (var name in KnownItems) info.Items.Add(name);
         foreach (var name in KnownSeeds) info.Seeds.Add(name);
 
         var scene = ZNetScene.instance;
-        if (scene == null || scene.m_prefabs == null) return info;
+        if (scene == null || scene.m_prefabs == null) { var returnedAt72 = info; if (RuleLog.IsOn()) ModLog.Every("Sapling.Collect:72", 2d, $"Sapling.Collect: returns {returnedAt72} (line 72)"); return returnedAt72; }
 
         var wood = db != null ? db.GetItemPrefab("Wood") : null;
 
@@ -262,13 +264,14 @@ internal static class ProduceCatalog
             });
         }
 
-        return info;
+        { var returnedAt267 = info; if (RuleLog.IsOn()) ModLog.Every("Sapling.Collect:267", 2d, $"Sapling.Collect: returns {returnedAt267} (line 267)"); return returnedAt267; }
     }
 
     private static void AddPlant(ProduceInfo info, HashSet<string> taken, PlantInfo plant)
     {
-        if (plant.Object == null || plant.CostItem == null || plant.CostAmount <= 0) return;
-        if (!taken.Add(plant.Object.name)) return;   // the same prefab is never listed twice
+        if (RuleLog.IsOn()) ModLog.Every("Sapling.AddPlant", 2d, $"Sapling.AddPlant(info={info}, taken={taken}, plant={plant})");
+        if (plant.Object == null || plant.CostItem == null || plant.CostAmount <= 0) { if (RuleLog.IsOn()) ModLog.Every("Sapling.AddPlant:273", 2d, $"Sapling.AddPlant: returns (line 273) - inputs (info={info}, taken={taken}, plant={plant})"); return; }
+        if (!taken.Add(plant.Object.name)) { if (RuleLog.IsOn()) ModLog.Every("Sapling.AddPlant:274", 2d, $"Sapling.AddPlant: returns (line 274) - inputs (info={info}, taken={taken}, plant={plant})"); return; }   // the same prefab is never listed twice
 
         info.Plants.Add(plant);
     }
@@ -276,8 +279,9 @@ internal static class ProduceCatalog
     /// <summary>The first real ingredient of a piece (what the game asks for when planting a sapling).</summary>
     private static GameObject FirstRequirement(Piece piece, out int amount)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Sapling.FirstRequirement", 2d, $"Sapling.FirstRequirement(piece={piece})");
         amount = 0;
-        if (piece == null || piece.m_resources == null) return null;
+        if (piece == null || piece.m_resources == null) { if (RuleLog.IsOn()) ModLog.Every("Sapling.FirstRequirement:284", 2d, $"Sapling.FirstRequirement: returns null (line 284) - inputs (piece={piece})"); return null; }
 
         foreach (var req in piece.m_resources)
         {
@@ -285,34 +289,37 @@ internal static class ProduceCatalog
             if (IgnoredIngredients.IsIgnored(req)) continue;
 
             amount = req.m_amount;
-            return req.m_resItem.gameObject;
+            { var returnedAt292 = req.m_resItem.gameObject; if (RuleLog.IsOn()) ModLog.Every("Sapling.FirstRequirement:292", 2d, $"Sapling.FirstRequirement: returns {returnedAt292} (line 292)"); return returnedAt292; }
         }
-        return null;
+        { if (RuleLog.IsOn()) ModLog.Every("Sapling.FirstRequirement:294", 2d, $"Sapling.FirstRequirement: returns null (line 294) - inputs (piece={piece})"); return null; }
     }
 
     private static string ItemNameOf(GameObject item)
     {
-        if (item == null) return null;
+        if (RuleLog.IsOn()) ModLog.Every("Sapling.ItemNameOf", 2d, $"Sapling.ItemNameOf(item={item})");
+        if (item == null) { if (RuleLog.IsOn()) ModLog.Every("Sapling.ItemNameOf:300", 2d, $"Sapling.ItemNameOf: returns null (line 300) - inputs (item={item})"); return null; }
         var drop = item.GetComponent<ItemDrop>();
-        if (drop == null || drop.m_itemData == null || drop.m_itemData.m_shared == null) return null;
+        if (drop == null || drop.m_itemData == null || drop.m_itemData.m_shared == null) { if (RuleLog.IsOn()) ModLog.Every("Sapling.ItemNameOf:302", 2d, $"Sapling.ItemNameOf: returns null (line 302) - inputs (item={item})"); return null; }
         var key = drop.m_itemData.m_shared.m_name;
-        return string.IsNullOrEmpty(key) ? null : key;
+        { var returnedAt304 = string.IsNullOrEmpty(key) ? null : key; if (RuleLog.IsOn()) ModLog.Every("Sapling.ItemNameOf:304", 2d, $"Sapling.ItemNameOf: returns {returnedAt304} (line 304)"); return returnedAt304; }
     }
 
     private static Sprite IconOf(GameObject item)
     {
-        if (item == null) return null;
+        if (RuleLog.IsOn()) ModLog.Every("Sapling.IconOf", 2d, $"Sapling.IconOf(item={item})");
+        if (item == null) { if (RuleLog.IsOn()) ModLog.Every("Sapling.IconOf:310", 2d, $"Sapling.IconOf: returns null (line 310) - inputs (item={item})"); return null; }
         var drop = item.GetComponent<ItemDrop>();
-        if (drop == null || drop.m_itemData == null || drop.m_itemData.m_shared == null) return null;
+        if (drop == null || drop.m_itemData == null || drop.m_itemData.m_shared == null) { if (RuleLog.IsOn()) ModLog.Every("Sapling.IconOf:312", 2d, $"Sapling.IconOf: returns null (line 312) - inputs (item={item})"); return null; }
         var icons = drop.m_itemData.m_shared.m_icons;
-        return icons != null && icons.Length > 0 ? icons[0] : null;
+        { var returnedAt314 = icons != null && icons.Length > 0 ? icons[0] : null; if (RuleLog.IsOn()) ModLog.Every("Sapling.IconOf:314", 2d, $"Sapling.IconOf: returns {returnedAt314} (line 314)"); return returnedAt314; }
     }
 
     /// <summary>Food: a consumable that feeds the player.</summary>
     private static bool IsFood(GameObject item)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Sapling.IsFood", 2d, $"Sapling.IsFood(item={item})");
         var drop = item.GetComponent<ItemDrop>();
-        if (drop == null || drop.m_itemData == null || drop.m_itemData.m_shared == null) return false;
+        if (drop == null || drop.m_itemData == null || drop.m_itemData.m_shared == null) { if (RuleLog.IsOn()) ModLog.Every("Sapling.IsFood:322", 2d, $"Sapling.IsFood: returns false (line 322) - inputs (item={item})"); return false; }
 
         var shared = drop.m_itemData.m_shared;
         return shared.m_itemType.ToString() == "Consumable" &&
@@ -321,6 +328,7 @@ internal static class ProduceCatalog
 
     private static bool Contains(string text, string part)
     {
-        return !string.IsNullOrEmpty(text) && text.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0;
+        if (RuleLog.IsOn()) ModLog.Every("Sapling.Contains", 2d, $"Sapling.Contains(text={text}, part={part})");
+        { var returnedAt332 = !string.IsNullOrEmpty(text) && text.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0; if (RuleLog.IsOn()) ModLog.Every("Sapling.Contains:332", 2d, $"Sapling.Contains: returns {returnedAt332} (line 332)"); return returnedAt332; }
     }
 }

@@ -5,7 +5,11 @@
   "timeout": 300,
   "steps": [
     { "do": "hook", "name": "chestdecor.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "checkpoint", "message": "Press F6, pick Chest Decor. Shared look (dark panel, gold accents, readable text, nothing cut off)? Are all 22 settings there? Esc closes it?" }
+    { "do": "checkpoint", "message": "Press F6, pick Chest Decor. Shared look (dark panel, gold accents, readable text, nothing cut off)? Are all 22 settings there? Esc closes it?" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [ { "check": "noErrors", "source": "ChestDecor" } ]
 }

@@ -6,6 +6,7 @@ using KydlCore.Features.Hub.Contracts;
 using KydlCore.Ui;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -44,22 +45,25 @@ internal static class ChestDecorUI
     // --- pointer / keyboard (the free camera asks) -------------------------------------------------------------------------------
     static Vector2 PanelPoint(IPanel panel)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.PanelPoint", 2d, $"ChestDecorUI.PanelPoint(panel={panel})");
         var m = Input.mousePosition;
-        return RuntimePanelUtils.ScreenToPanel(panel, new Vector2(m.x, Screen.height - m.y));   // screen y is up, panel y is down
+        { var returnedAt50 = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(m.x, Screen.height - m.y)); if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.PanelPoint:50", 2d, $"ChestDecorUI.PanelPoint: returns {returnedAt50} (line 50)"); return returnedAt50; }   // screen y is up, panel y is down
     }
 
     /// True while the mouse is over the decorate window (or one of its open drop-down lists): clicks and the wheel belong to the window.
     internal static bool PointerOverWindow()
     {
-        if (!IsOpen || _view == null || _view.Window.panel == null) return false;
+        if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.PointerOverWindow", 2d, $"ChestDecorUI.PointerOverWindow: window open={(_view != null)}");
+        if (!IsOpen || _view == null || _view.Window.panel == null) { if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.PointerOverWindow:57", 2d, $"ChestDecorUI.PointerOverWindow: returns false (line 57) - when !IsOpen || _view == null || _view.Window.panel == null: IsOpen={(IsOpen)}, _view={(_view)}"); return false; }
         var p = PanelPoint(_view.Window.panel);
-        return _view.Window.worldBound.Contains(p);
+        { var returnedAt59 = _view.Window.worldBound.Contains(p); if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.PointerOverWindow:59", 2d, $"ChestDecorUI.PointerOverWindow: returns {returnedAt59} (line 59)"); return returnedAt59; }
     }
 
     static VisualElement Focused()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.Focused", 2d, $"ChestDecorUI.Focused: window open={(_view != null)}");
         var panel = _view != null ? _view.Window.panel : null;
-        return panel != null && panel.focusController != null ? panel.focusController.focusedElement as VisualElement : null;
+        { var returnedAt66 = panel != null && panel.focusController != null ? panel.focusController.focusedElement as VisualElement : null; if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.Focused:66", 2d, $"ChestDecorUI.Focused: returns {returnedAt66} (line 66)"); return returnedAt66; }
     }
 
     /// True while a text box (hex code, search, a slider's number box) has the keyboard, so letters must not move the camera.
@@ -77,17 +81,17 @@ internal static class ChestDecorUI
     internal static bool ReleaseTextFocus()
     {
         var f = Focused();
-        if (f != null) { f.Blur(); ModLog.Verbose("ChestDecorUI: text box lost the keyboard (click outside the window)"); }
-        return !IsTyping;
+        if (f != null) { f.Blur(); ModLog.Verbose($"ChestDecorUI: text box lost the keyboard (click outside the window), typing now={IsTyping}"); }
+        { var released = !IsTyping; if (RuleLog.IsOn()) ModLog.Verbose($"ChestDecorUI.ReleaseTextFocus: returns {released} (line 85) - a text box had the keyboard={(f != null)}"); return released; }
     }
 
     // --- open / close ------------------------------------------------------------------------------------------------------------
     public static void Open(ChestDecorator decor)
     {
         if (IsOpen) Close();
-        if (KydlCore.Features.Hub.Contracts.KyUi.Root == null) { Toast("Chest Decor: UI is not available yet."); ModLog.Warn("ChestDecorUI: the Core UI root is missing - window not opened"); return; }
+        if (KydlCore.Features.Hub.Contracts.KyUi.Root == null) { Toast("Chest Decor: UI is not available yet."); ModLog.Warn($"ChestDecorUI: the Core UI root is missing - window not opened (colours on={ModSettings.ColoursOn}, attachments on={ModSettings.AttachmentsOn})"); return; }
         var pages = Functions.Pages(ModSettings.ColoursOn, ModSettings.AttachmentsOn);     // a switched-off functionality has no page (PROJECT_RULES 11)
-        if (Functions.FirstPage(pages) < 0) { Toast("Chest Decor: colours and attachments are both switched off in the settings."); ModLog.Verbose("ChestDecorUI: no page is on ([Colours] / [Attachments] Enable off) - window not opened"); return; }
+        if (Functions.FirstPage(pages) < 0) { Toast("Chest Decor: colours and attachments are both switched off in the settings."); ModLog.Verbose($"ChestDecorUI: no page is on ([Colours] / [Attachments] Enable off) - window not opened (colours on={ModSettings.ColoursOn}, attachments on={ModSettings.AttachmentsOn})"); return; }
 
         // the caller took the chest's editor lock; make sure we still are the one editor
         if (!decor.HoldsLock())
@@ -116,7 +120,7 @@ internal static class ChestDecorUI
                 if (pages[0]) ColorsPage.Open(decor, _view.Pages[0]);
                 if (pages[1]) AttachPage.Open(_view.Pages[1]);
                 if (pages[2]) PositionPage.Open(_view.Pages[2]);
-                return _view.Window;
+                { var returnedAt123 = _view.Window; if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.Open:123", 2d, $"ChestDecorUI.Open: returns {returnedAt123} (line 123)"); return returnedAt123; }
             }, OnWindowClosed);
             if (_win == null) throw new InvalidOperationException("KyUi.Open refused the window");
             FreeCamera.Begin();
@@ -132,15 +136,16 @@ internal static class ChestDecorUI
 
     public static void Close()
     {
-        if (!IsOpen) return;
+        if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.Close", 2d, $"ChestDecorUI.Close: window open={(_view != null)}");
+        if (!IsOpen) { if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.Close:140", 2d, $"ChestDecorUI.Close: returns (line 140) - when !IsOpen: IsOpen={(IsOpen)}"); return; }
         Teardown(null);
     }
 
     /// Core closed the window (Escape): do the same clean-up as Close(). Not called again for a window that Teardown closes itself.
     static void OnWindowClosed()
     {
-        if (_win == null) return;
-        ModLog.Verbose("ChestDecorUI: Core closed the window (Escape)");
+        if (_win == null) { if (RuleLog.IsOn()) ModLog.Verbose($"ChestDecorUI.OnWindowClosed: returns (line 147) - when _win == null: _win={(_win)}"); return; }
+        ModLog.Verbose($"ChestDecorUI: Core closed the window (Escape), window open={(_view != null)}");
         Teardown(null);
     }
 
@@ -179,8 +184,8 @@ internal static class ChestDecorUI
     /// Every frame while the window is open (DecorOpener.Tick).
     public static void Tick()
     {
-        if (!IsOpen) return;
-        if (_view == null || _decor == null || Player.m_localPlayer == null) { ModLog.Verbose("ChestDecorUI: chest or player gone - closing"); Close(); return; }
+        if (!IsOpen) { if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.Tick:187", 2d, $"ChestDecorUI.Tick: returns (line 187) - when !IsOpen: IsOpen={(IsOpen)}"); return; }
+        if (_view == null || _decor == null || Player.m_localPlayer == null) { ModLog.Verbose($"ChestDecorUI: chest or player gone - closing (view={(_view != null)}, chest={(_decor != null)}, player={(Player.m_localPlayer != null)})"); Close(); return; }
 
         var dist = Vector3.Distance(Player.m_localPlayer.transform.position, _decor.transform.position);
         float max = ModSettings.MaxWindowDistance.Value;
@@ -194,9 +199,9 @@ internal static class ChestDecorUI
             if (!_decor.Heartbeat())
             {
                 Toast("Another player has taken over this chest. Unsaved changes were dropped.");
-                ModLog.Info("ChestDecorUI: editor lock taken over by another player - window closed, unsaved changes dropped");
+                ModLog.Info($"ChestDecorUI: editor lock taken over by another player - window closed, unsaved changes dropped (chest={(_decor != null ? _decor.name : "none")})");
                 Close();
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.Tick:204", 2d, $"ChestDecorUI.Tick: returns (line 204) - window closed, open now={IsOpen}"); return; }
             }
         }
         AttachPage.Tick();
@@ -216,12 +221,12 @@ internal static class ChestDecorUI
     /// </summary>
     internal static bool CanWriteToChest()
     {
-        if (_decor != null && (_decor.HoldsLock() || (_decor.Heartbeat() && _decor.HoldsLock()))) return _decor.HoldsLock();
+        if (_decor != null && (_decor.HoldsLock() || (_decor.Heartbeat() && _decor.HoldsLock()))) { var returnedAt224 = _decor.HoldsLock(); if (RuleLog.IsOn()) ModLog.Verbose($"ChestDecorUI.CanWriteToChest: returns {returnedAt224} (line 224)"); return returnedAt224; }
         var holder = _decor != null ? _decor.LockHolderName() : null;
         Toast(holder != null ? holder + " has taken over this chest." : "You are no longer editing this chest.");
         ModLog.Info("ChestDecorUI: write refused - lock held by " + (holder ?? "nobody"));
         Close();
-        return IsOpen;
+        { var returnedAt229 = IsOpen; if (RuleLog.IsOn()) ModLog.Verbose($"ChestDecorUI.CanWriteToChest: returns {returnedAt229} (line 229)"); return returnedAt229; }
     }
 
     /// <summary>
@@ -235,7 +240,7 @@ internal static class ChestDecorUI
         var fresh = _decor.LoadSavedAttachments();
         var mine = ChestAttachment.Parse(ChestAttachment.Serialize(SavedAtt), ChestDecorator.HardMaxAttachments);
         bool same = ChestAttachment.Same(fresh, mine);
-        if (same) return same;
+        if (same) { var returnedAt243 = same; if (RuleLog.IsOn()) ModLog.Verbose($"ChestDecorUI.AttachmentsUnchanged: returns {returnedAt243} (line 243)"); return returnedAt243; }
         ModLog.Warn("ChestDecorUI: attachments on the chest changed behind the window (" + mine.Count + " -> " + fresh.Count + ") - reloaded, action cancelled");
         SavedAtt = fresh;
         WorkAtt = ChestAttachment.CloneList(fresh);
@@ -243,7 +248,7 @@ internal static class ChestDecorUI
         AttachPage.RefreshRows();
         PositionPage.Refresh();
         Toast("The chest was changed by someone else. The list was reloaded; nothing was done.");
-        return same;
+        { var returnedAt251 = same; if (RuleLog.IsOn()) ModLog.Verbose($"ChestDecorUI.AttachmentsUnchanged: returns {returnedAt251} (line 251)"); return returnedAt251; }
     }
 
     /// Both checks, for an action that changes the attachments.
@@ -251,9 +256,10 @@ internal static class ChestDecorUI
 
     static string ChestName()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.ChestName", 2d, $"ChestDecorUI.ChestName: chest={(_decor != null)}");
         var raw = _decor != null && _decor.Container != null ? _decor.Container.m_name : "";
-        if (string.IsNullOrEmpty(raw)) return "Chest";
-        return Localization.instance != null ? Localization.instance.Localize(raw) : raw;
+        if (string.IsNullOrEmpty(raw)) { if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.ChestName:261", 2d, $"ChestDecorUI.ChestName: returns \"Chest\" (line 261) - no container name (decor={(_decor != null)})"); return "Chest"; }
+        { var returnedAt262 = Localization.instance != null ? Localization.instance.Localize(raw) : raw; if (RuleLog.IsOn()) ModLog.Every("ChestDecorUI.ChestName:262", 2d, $"ChestDecorUI.ChestName: returns {returnedAt262} (line 262)"); return returnedAt262; }
     }
 
     internal static void Toast(string message)
@@ -265,14 +271,15 @@ internal static class ChestDecorUI
     /// The catalog was invalidated (a setting that decides what is listed changed): show the new list.
     internal static void CatalogChanged()
     {
-        if (!IsOpen) return;
+        if (RuleLog.IsOn()) ModLog.Verbose($"ChestDecorUI.CatalogChanged: window open={IsOpen}");
+        if (!IsOpen) { if (RuleLog.IsOn()) ModLog.Verbose($"ChestDecorUI.CatalogChanged: returns (line 275) - when !IsOpen: IsOpen={(IsOpen)}"); return; }
         AttachPage.RefreshList();
     }
 
     /// A player setting that the open window shows changed (max attachments, costs): refresh what depends on it (hot reload, rule 17).
     internal static void SettingsChanged(string what)
     {
-        if (!IsOpen) return;
+        if (!IsOpen) { if (RuleLog.IsOn()) ModLog.Verbose($"ChestDecorUI.SettingsChanged: returns (line 282) - inputs (what={what})"); return; }
         ModLog.Verbose("ChestDecorUI: '" + what + "' changed - open window refreshed");
         AttachPage.RefreshList();
         PositionPage.Refresh();

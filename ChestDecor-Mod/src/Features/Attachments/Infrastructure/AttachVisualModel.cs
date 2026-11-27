@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using ChestDecor.Core;
+using KydlCore.Common;
 
 namespace ChestDecor;
 
@@ -28,7 +30,8 @@ internal sealed class AttachVisualModel
 
     private static bool SameTurn(Quaternion a, Quaternion b)
     {
-        return Mathf.Approximately(a.x, b.x) && Mathf.Approximately(a.y, b.y) && Mathf.Approximately(a.z, b.z) && Mathf.Approximately(a.w, b.w);
+        if (RuleLog.IsOn()) ModLog.Every("AttachVisualModel.SameTurn", 2d, $"AttachVisualModel.SameTurn(a={a}, b={b})");
+        { var returnedAt34 = Mathf.Approximately(a.x, b.x) && Mathf.Approximately(a.y, b.y) && Mathf.Approximately(a.z, b.z) && Mathf.Approximately(a.w, b.w); if (RuleLog.IsOn()) ModLog.Every("AttachVisualModel.SameTurn:34", 2d, $"AttachVisualModel.SameTurn: returns {returnedAt34} (line 34)"); return returnedAt34; }
     }
 
     /// <summary>
@@ -39,12 +42,13 @@ internal sealed class AttachVisualModel
     /// </summary>
     public Bounds ExtentAround(Quaternion rotation, float scale)
     {
+        if (RuleLog.IsOn()) ModLog.Every("AttachVisualModel.ExtentAround", 2d, $"AttachVisualModel.ExtentAround(rotation={rotation}, scale={scale})");
         var points = _outline ??= BuildOutline();
-        if (points.Length == 0) return new Bounds(Vector3.zero, Vector3.zero);
+        if (points.Length == 0) { var returnedAt47 = new Bounds(Vector3.zero, Vector3.zero); if (RuleLog.IsOn()) ModLog.Every("AttachVisualModel.ExtentAround:47", 2d, $"AttachVisualModel.ExtentAround: returns {returnedAt47} (line 47)"); return returnedAt47; }
 
         // (nearly) exact comparison on purpose: a visibly different turn would move an edge by a few millimetres
         if (_hasExtent && Mathf.Approximately(_extentScale, scale) && SameTurn(_extentRotation, rotation))
-            return _extent;
+            { var returnedAt51 = _extent; if (RuleLog.IsOn()) ModLog.Every("AttachVisualModel.ExtentAround:51", 2d, $"AttachVisualModel.ExtentAround: returns {returnedAt51} (line 51)"); return returnedAt51; }
 
         var m = Matrix4x4.Rotate(rotation);
         var min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
@@ -72,11 +76,12 @@ internal sealed class AttachVisualModel
         _extentScale = scale;
         _extent = result;
         _hasExtent = true;
-        return result;
+        { var returnedAt79 = result; if (RuleLog.IsOn()) ModLog.Every("AttachVisualModel.ExtentAround:79", 2d, $"AttachVisualModel.ExtentAround: returns {returnedAt79} (line 79)"); return returnedAt79; }
     }
 
     private Vector3[] BuildOutline()
     {
+        if (RuleLog.IsOn()) ModLog.Every("AttachVisualModel.BuildOutline", 2d, $"AttachVisualModel.BuildOutline: bounds centre={Bounds.center}, size={Bounds.size}");
         var list = new List<Vector3>();
         var seen = new HashSet<Vector3>();   // exact duplicates (UV seams, hard edges) can't change an extent
         var centre = Bounds.center;
@@ -94,8 +99,9 @@ internal sealed class AttachVisualModel
                 if (mesh.isReadable && mesh.vertexCount > 0 && mesh.vertexCount <= MaxMeshVertices)
                     vertices = mesh.vertices;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                ModLog.Verbose($"AttachVisualModel: {ex.GetType().FullName}: {ex.Message} while reading the mesh vertices - using the bounding box instead");
                 vertices = null;
             }
 
@@ -118,6 +124,6 @@ internal sealed class AttachVisualModel
                 }
             }
         }
-        return list.ToArray();
+        { var returnedAt126 = list.ToArray(); if (RuleLog.IsOn()) ModLog.Every("AttachVisualModel.BuildOutline:126", 2d, $"AttachVisualModel.BuildOutline: returns {returnedAt126} (line 126)"); return returnedAt126; }
     }
 }

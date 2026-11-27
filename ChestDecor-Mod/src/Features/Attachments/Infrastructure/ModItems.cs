@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -53,12 +54,14 @@ internal static class ModItems
     /// Pure rule (unit tested): ChestDecor's own GUID, ignoring case. An empty GUID is not ChestDecor's.
     internal static bool IsOwnGuid(string guid)
     {
-        return !string.IsNullOrEmpty(guid) && string.Equals(guid, Plugin.ModGuid, StringComparison.OrdinalIgnoreCase);
+        if (RuleLog.IsOn()) ModLog.Every("Found.IsOwnGuid", 2d, $"Found.IsOwnGuid(guid={guid})");
+        { var returnedAt58 = !string.IsNullOrEmpty(guid) && string.Equals(guid, Plugin.ModGuid, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("Found.IsOwnGuid:58", 2d, $"Found.IsOwnGuid: returns {returnedAt58} (line 58)"); return returnedAt58; }
     }
 
     /// A mod of the user (KydlCore's rule: "com.kydldev.*" ignoring case, a name after the prefix) other than ChestDecor.
     internal static bool IsUserGuid(string guid)
     {
-        return !IsOwnGuid(guid) && KydlCore.Features.Items.Contracts.KyItems.IsUserGuid(guid);
+        if (RuleLog.IsOn()) ModLog.Verbose($"Found.IsUserGuid(guid={guid})");
+        { var returnedAt65 = !IsOwnGuid(guid) && KydlCore.Features.Items.Contracts.KyItems.IsUserGuid(guid); if (RuleLog.IsOn()) ModLog.Verbose($"Found.IsUserGuid: returns {returnedAt65} (line 65)"); return returnedAt65; }
     }
 }

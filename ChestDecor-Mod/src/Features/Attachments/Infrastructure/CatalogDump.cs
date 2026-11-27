@@ -8,6 +8,7 @@ using UnityEngine;
 using static ChestDecor.AttachCatalog;
 using static ChestDecor.CatalogEntries;
 using static ChestDecor.CatalogSources;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -23,7 +24,7 @@ internal static class CatalogDump
     /// </summary>
     internal static void WriteDump(List<AttachEntry> entries)
     {
-        if (ModSettings.DumpCatalog == null || !ModSettings.DumpCatalog.Value) return;
+        if (ModSettings.DumpCatalog == null || !ModSettings.DumpCatalog.Value) { if (RuleLog.IsOn()) ModLog.Every("CatalogDump.WriteDump:27", 2d, $"CatalogDump.WriteDump: returns (line 27) - inputs (entries={entries})"); return; }
 
         try
         {

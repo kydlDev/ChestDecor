@@ -7,7 +7,11 @@
     { "do": "hook", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.chestdecor" }, "expect": true },
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "name": "kc.hubMods", "contains": "com.kydldev.chestdecor" },
-    { "do": "hook", "name": "kc.hubClose" }
+    { "do": "hook", "name": "kc.hubClose" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [ { "check": "noErrors", "source": "ChestDecor" } ]
 }

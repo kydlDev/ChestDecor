@@ -1,3 +1,5 @@
+using ChestDecor.Core;
+using KydlCore.Common;
 namespace ChestDecor;
 
 /// <summary>
@@ -16,9 +18,10 @@ internal static class Functions
     /// The first page that is shown, or -1 when none is (then the window has nothing to show and is not opened).
     internal static int FirstPage(bool[] pages)
     {
-        if (pages == null) return -1;
-        for (int i = 0; i < pages.Length; i++) if (pages[i]) return i;
-        return -1;
+        if (RuleLog.IsOn()) ModLog.Every("Functions.FirstPage", 2d, $"Functions.FirstPage(pages={pages})");
+        if (pages == null) { if (RuleLog.IsOn()) ModLog.Every("Functions.FirstPage:22", 2d, $"Functions.FirstPage: returns -1 (line 22) - inputs (pages={pages})"); return -1; }
+        for (int i = 0; i < pages.Length; i++) if (pages[i]) { var returnedAt23 = i; if (RuleLog.IsOn()) ModLog.Every("Functions.FirstPage:23", 2d, $"Functions.FirstPage: returns {returnedAt23} (line 23)"); return returnedAt23; }
+        { if (RuleLog.IsOn()) ModLog.Every("Functions.FirstPage:24", 2d, $"Functions.FirstPage: returns -1 (line 24) - inputs (pages={pages})"); return -1; }
     }
 
     /// True when `page` exists and is shown.

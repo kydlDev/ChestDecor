@@ -10,6 +10,6 @@ internal sealed class ColoursFeature : IFeature
     internal static bool Running { get; private set; }
     public string Id { get { return FeatureId; } }
     public bool IsEnabled() { return ModSettings.On && ModSettings.ColoursEnable.Value; }
-    public bool Start() { Running = true; ModLog.Verbose("ColoursFeature: started"); return Running; }
-    public bool Stop() { Running = false; ModLog.Verbose("ColoursFeature: stopped"); return !Running; }
+    public bool Start() { Running = true; ModLog.Verbose($"ColoursFeature: started (running={Running})"); return Running; }
+    public bool Stop() { Running = false; ModLog.Verbose($"ColoursFeature: stopped (running={Running})"); return !Running; }
 }

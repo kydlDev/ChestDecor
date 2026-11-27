@@ -7,6 +7,7 @@ using UnityEngine;
 using static ChestDecor.CatalogDump;
 using static ChestDecor.CatalogEntries;
 using static ChestDecor.CatalogSources;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -89,9 +90,10 @@ internal static class AttachCatalog
 
     public static AttachEntry Find(string prefab)
     {
-        if (string.IsNullOrEmpty(prefab)) return null;
+        if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Find", 2d, $"AttachCatalog.Find(prefab={prefab})");
+        if (string.IsNullOrEmpty(prefab)) { if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Find:94", 2d, $"AttachCatalog.Find: returns null (line 94) - inputs (prefab={prefab})"); return null; }
         EnsureBuilt();
-        return _byName.TryGetValue(prefab, out var entry) ? entry : null;
+        { var returnedAt96 = _byName.TryGetValue(prefab, out var entry) ? entry : null; if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Find:96", 2d, $"AttachCatalog.Find: returns {returnedAt96} (line 96)"); return returnedAt96; }
     }
 
     /// <summary>True once the catalog has been built for the current item database (see <see cref="FindIfBuilt"/>).</summary>
@@ -111,8 +113,9 @@ internal static class AttachCatalog
     /// </summary>
     public static AttachEntry FindIfBuilt(string prefab)
     {
-        if (string.IsNullOrEmpty(prefab) || !IsBuilt) return null;
-        return _byName.TryGetValue(prefab, out var entry) ? entry : null;
+        if (RuleLog.IsOn()) ModLog.Verbose($"AttachCatalog.FindIfBuilt(prefab={prefab})");
+        if (string.IsNullOrEmpty(prefab) || !IsBuilt) { if (RuleLog.IsOn()) ModLog.Verbose($"AttachCatalog.FindIfBuilt: returns null (line 117) - inputs (prefab={prefab})"); return null; }
+        { var returnedAt118 = _byName.TryGetValue(prefab, out var entry) ? entry : null; if (RuleLog.IsOn()) ModLog.Verbose($"AttachCatalog.FindIfBuilt: returns {returnedAt118} (line 118)"); return returnedAt118; }
     }
 
     /// <summary>
@@ -122,8 +125,9 @@ internal static class AttachCatalog
     /// </summary>
     public static bool IsTestEntry(AttachEntry entry)
     {
-        if (entry == null) return false;
-        return Contains(entry.Prefab, "test") || Contains(entry.DisplayName, "test");
+        if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.IsTestEntry", 2d, $"AttachCatalog.IsTestEntry(entry={entry})");
+        if (entry == null) { if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.IsTestEntry:129", 2d, $"AttachCatalog.IsTestEntry: returns false (line 129) - inputs (entry={entry})"); return false; }
+        { var returnedAt130 = Contains(entry.Prefab, "test") || Contains(entry.DisplayName, "test"); if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.IsTestEntry:130", 2d, $"AttachCatalog.IsTestEntry: returns {returnedAt130} (line 130)"); return returnedAt130; }
     }
 
     // Items that are not test items but must never be listed, whatever the settings say. Matched on the prefab
@@ -145,7 +149,8 @@ internal static class AttachCatalog
     /// </summary>
     public static bool IsHiddenEntry(AttachEntry entry)
     {
-        if (entry == null) return false;
+        if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.IsHiddenEntry", 2d, $"AttachCatalog.IsHiddenEntry(entry={entry})");
+        if (entry == null) { if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.IsHiddenEntry:153", 2d, $"AttachCatalog.IsHiddenEntry: returns false (line 153) - inputs (entry={entry})"); return false; }
 
         if (_hiddenTokens == null)
         {
@@ -161,17 +166,19 @@ internal static class AttachCatalog
         var prefab = Normalize(entry.Prefab);
         var shown = Normalize(entry.DisplayName);
         foreach (var token in _hiddenTokens)
-            if (prefab.Contains(token) || shown.Contains(token)) return true;
-        return false;
+            if (prefab.Contains(token) || shown.Contains(token)) { if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.IsHiddenEntry:169", 2d, $"AttachCatalog.IsHiddenEntry: returns true (line 169) - inputs (entry={entry})"); return true; }
+        { if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.IsHiddenEntry:170", 2d, $"AttachCatalog.IsHiddenEntry: returns false (line 170) - inputs (entry={entry})"); return false; }
     }
 
     internal static bool Contains(string text, string part)
     {
-        return !string.IsNullOrEmpty(text) && text.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0;
+        if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Contains", 2d, $"AttachCatalog.Contains(text={text}, part={part})");
+        { var returnedAt176 = !string.IsNullOrEmpty(text) && text.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0; if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Contains:176", 2d, $"AttachCatalog.Contains: returns {returnedAt176} (line 176)"); return returnedAt176; }
     }
 
     public static void Invalidate()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"AttachCatalog.Invalidate: forgetting {_byName.Count} entries, built for a database={(_builtFor != null)}");
         _builtFor = null;
         _builtForScene = null;
         KyListed = 0;
@@ -184,9 +191,10 @@ internal static class AttachCatalog
     /// <summary>Finds a prefab by name without needing the catalog (used when only showing saved attachments).</summary>
     public static GameObject ResolvePrefab(string name)
     {
-        if (string.IsNullOrEmpty(name)) return null;
+        if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.ResolvePrefab", 2d, $"AttachCatalog.ResolvePrefab(name={name})");
+        if (string.IsNullOrEmpty(name)) { if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.ResolvePrefab:195", 2d, $"AttachCatalog.ResolvePrefab: returns null (line 195) - inputs (name={name})"); return null; }
 
-        if (PrefabCache.TryGetValue(name, out var cached) && cached != null) return cached;
+        if (PrefabCache.TryGetValue(name, out var cached) && cached != null) { var returnedAt197 = cached; if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.ResolvePrefab:197", 2d, $"AttachCatalog.ResolvePrefab: returns {returnedAt197} (line 197)"); return returnedAt197; }
 
         GameObject found = null;
         var scene = ZNetScene.instance;
@@ -205,7 +213,7 @@ internal static class AttachCatalog
         }
 
         if (found != null) PrefabCache[name] = found;
-        return found;
+        { var returnedAt216 = found; if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.ResolvePrefab:216", 2d, $"AttachCatalog.ResolvePrefab: returns {returnedAt216} (line 216)"); return returnedAt216; }
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -216,19 +224,20 @@ internal static class AttachCatalog
     /// </summary>
     internal static bool SceneReady()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"AttachCatalog.SceneReady: scene={(ZNetScene.instance != null)}, built for a scene={(_builtForScene != null)}");
         var scene = ZNetScene.instance;
-        return scene != null && scene == _builtForScene;
+        { var returnedAt229 = scene != null && scene == _builtForScene; if (RuleLog.IsOn()) ModLog.Verbose($"AttachCatalog.SceneReady: returns {returnedAt229} (line 229)"); return returnedAt229; }
     }
 
     internal static void EnsureBuilt()
     {
         var db = ObjectDB.instance;
-        if (db == null || db.m_items == null || db.m_items.Count == 0) return;
+        if (db == null || db.m_items == null || db.m_items.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.EnsureBuilt:235", 2d, $"AttachCatalog.EnsureBuilt: returns (line 235) - when db == null || db.m_items == null || db.m_items.Count == 0: db={(db)}"); return; }
 
         // Built for this item database, and (once a scene exists) from that scene's prefabs: nothing to do. While
         // there is no scene the list stays as it is; it is rebuilt the moment one appears.
         if (_builtFor == db && _byName.Count > 0 && (ZNetScene.instance == null || ZNetScene.instance == _builtForScene))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.EnsureBuilt:240", 2d, $"AttachCatalog.EnsureBuilt: returns (line 240) - already built, {_byName.Count} entries"); return; }
 
         _builtFor = db;
         _builtForScene = ZNetScene.instance;
@@ -304,7 +313,7 @@ internal static class AttachCatalog
         entries.Sort((a, b) =>
         {
             var byText = string.Compare(a.DisplayName, b.DisplayName, StringComparison.CurrentCultureIgnoreCase);
-            return byText != 0 ? byText : string.Compare(a.Prefab, b.Prefab, StringComparison.OrdinalIgnoreCase);
+            { var returnedAt316 = byText != 0 ? byText : string.Compare(a.Prefab, b.Prefab, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.EnsureBuilt:316", 2d, $"AttachCatalog.EnsureBuilt: returns {returnedAt316} (line 316)"); return returnedAt316; }
         });
 
         // Listed: things with a recipe the player can follow, plus the items that match an inclusion rule. The
@@ -387,7 +396,7 @@ internal static class AttachCatalog
             if ((item.Categories & AttachCategory.KyItems) != 0) KyListed++;
         }
         if (KyListed > 0) ModLog.Info($"Attachment list: {KyListed} KY-Items from the user's other mods are listed (filter button shown)");
-        else ModLog.Verbose("Attachment list: no KY-Items listed (no other com.kydldev.* mod with items is loaded) - filter button hidden");
+        else ModLog.Verbose($"Attachment list: no KY-Items listed (no other com.kydldev.* mod with items is loaded) - filter button hidden ({entries.Count} entries in the list)");
         ModLog.Info(
             $"Attachment list: {entries.Count} entries ({trophies} trophies, {trader} trader items / valuables, " +
             $"{produceCount} produce incl. {plants} plants, " +
@@ -399,17 +408,19 @@ internal static class AttachCatalog
 
     internal static string Localize(string key, string fallback)
     {
-        if (string.IsNullOrEmpty(key)) return fallback;
+        if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Localize", 2d, $"AttachCatalog.Localize(key={key}, fallback={fallback})");
+        if (string.IsNullOrEmpty(key)) { var returnedAt412 = fallback; if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Localize:412", 2d, $"AttachCatalog.Localize: returns {returnedAt412} (line 412)"); return returnedAt412; }
         try
         {
             var text = Localization.instance.Localize(key);
-            return string.IsNullOrEmpty(text) ? fallback : text;
+            { var returnedAt416 = string.IsNullOrEmpty(text) ? fallback : text; if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Localize:416", 2d, $"AttachCatalog.Localize: returns {returnedAt416} (line 416)"); return returnedAt416; }
         }
-        catch { return fallback; }
+        catch (Exception ex) { ModLog.Verbose($"AttachCatalog.Localize: {ex.GetType().FullName}: {ex.Message} while localising {key} - using the fallback text"); { var returnedAt418 = fallback; if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Localize:418", 2d, $"AttachCatalog.Localize: returns {returnedAt418} (line 418)"); return returnedAt418; } }
     }
     /// <summary>What a row looks like to the player: its name, icon and recipe. Equal signatures are duplicates.</summary>
     internal static string RowSignature(AttachEntry entry)
     {
+        if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.RowSignature", 2d, $"AttachCatalog.RowSignature(entry={entry})");
         var sb = new System.Text.StringBuilder();
         sb.Append(entry.DisplayName).Append('|');
         sb.Append(entry.Icon != null ? entry.Icon.GetInstanceID().ToString() : entry.Prefab).Append('|');
@@ -423,22 +434,24 @@ internal static class AttachCatalog
                 sb.Append(req.m_resItem.gameObject.name).Append('x').Append(req.m_amount).Append(',');
             }
         }
-        return sb.ToString();
+        { var returnedAt437 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.RowSignature:437", 2d, $"AttachCatalog.RowSignature: returns {returnedAt437} (line 437)"); return returnedAt437; }
     }
 
     internal static string Normalize(string text)
     {
-        if (string.IsNullOrEmpty(text)) return "";
+        if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Normalize", 2d, $"AttachCatalog.Normalize(text={text})");
+        if (string.IsNullOrEmpty(text)) { if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Normalize:443", 2d, $"AttachCatalog.Normalize: returns \"\" (line 443) - inputs (text={text})"); return ""; }
 
         var sb = new System.Text.StringBuilder(text.Length);
         foreach (var c in text)
             if (char.IsLetterOrDigit(c)) sb.Append(char.ToLowerInvariant(c));
-        return sb.ToString();
+        { var returnedAt448 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Normalize:448", 2d, $"AttachCatalog.Normalize: returns {returnedAt448} (line 448)"); return returnedAt448; }
     }
 
     internal static string Shorten(List<string> names, int max)
     {
-        if (names.Count <= max) return string.Join(", ", names);
-        return string.Join(", ", names.GetRange(0, max)) + $" +{names.Count - max} more";
+        if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Shorten", 2d, $"AttachCatalog.Shorten(names={names}, max={max})");
+        if (names.Count <= max) { var returnedAt454 = string.Join(", ", names); if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Shorten:454", 2d, $"AttachCatalog.Shorten: returns {returnedAt454} (line 454)"); return returnedAt454; }
+        { var returnedAt455 = string.Join(", ", names.GetRange(0, max)) + $" +{names.Count - max} more"; if (RuleLog.IsOn()) ModLog.Every("AttachCatalog.Shorten:455", 2d, $"AttachCatalog.Shorten: returns {returnedAt455} (line 455)"); return returnedAt455; }
     }
 }

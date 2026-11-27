@@ -53,8 +53,12 @@
                       "name":  "chestdecor.editorOpen",
                       "expect":  false,
                       "label":  "closed again"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

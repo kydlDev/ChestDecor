@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Rendering;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -21,22 +22,24 @@ internal static class AttachVisuals
 
     public static AttachVisualModel GetModel(GameObject prefab)
     {
-        if (prefab == null) return new AttachVisualModel();
+        if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.GetModel", 2d, $"AttachVisuals.GetModel(prefab={prefab})");
+        if (prefab == null) { var returnedAt26 = new AttachVisualModel(); if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.GetModel:26", 2d, $"AttachVisuals.GetModel: returns {returnedAt26} (line 26)"); return returnedAt26; }
 
         var key = prefab.name;
-        if (Cache.TryGetValue(key, out var cached) && IsStillLoaded(cached)) return cached;
+        if (Cache.TryGetValue(key, out var cached) && IsStillLoaded(cached)) { var returnedAt29 = cached; if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.GetModel:29", 2d, $"AttachVisuals.GetModel: returns {returnedAt29} (line 29)"); return returnedAt29; }
 
         var model = Create(prefab);
         Cache[key] = model;
-        return model;
+        { var returnedAt33 = model; if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.GetModel:33", 2d, $"AttachVisuals.GetModel: returns {returnedAt33} (line 33)"); return returnedAt33; }
     }
 
     /// <summary>A cached model whose meshes were unloaded (world change) must be read again.</summary>
     private static bool IsStillLoaded(AttachVisualModel model)
     {
+        if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.IsStillLoaded", 2d, $"AttachVisuals.IsStillLoaded(model={model})");
         foreach (var part in model.Parts)
-            if (part.Mesh == null) return false;
-        return true;
+            if (part.Mesh == null) { if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.IsStillLoaded:41", 2d, $"AttachVisuals.IsStillLoaded: returns false (line 41) - inputs (model={model})"); return false; }
+        { if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.IsStillLoaded:42", 2d, $"AttachVisuals.IsStillLoaded: returns true (line 42) - inputs (model={model})"); return true; }
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -118,7 +121,7 @@ internal static class AttachVisuals
                 ModLog.Warn($"[ModelDiag] {prefab.name}: exception while reading model: {e}");
             model.Parts.Clear();
         }
-        return model;
+        { var returnedAt124 = model; if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.Create:124", 2d, $"AttachVisuals.Create: returns {returnedAt124} (line 124)"); return returnedAt124; }
     }
 
     private static void LogModelDiagnostics(GameObject prefab, Transform root, HashSet<Renderer> skip, LODGroup lodGroup, Dictionary<Renderer, string> lodInfo)
@@ -167,6 +170,7 @@ internal static class AttachVisuals
 
     private static string GetTransformPath(Transform t, Transform root)
     {
+        if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.GetTransformPath", 2d, $"AttachVisuals.GetTransformPath(t={t}, root={root})");
         var parts = new List<string>();
         for (var p = t; p != null; p = p.parent)
         {
@@ -174,7 +178,7 @@ internal static class AttachVisuals
             if (p == root) break;
         }
         parts.Reverse();
-        return string.Join("/", parts);
+        { var returnedAt181 = string.Join("/", parts); if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.GetTransformPath:181", 2d, $"AttachVisuals.GetTransformPath: returns {returnedAt181} (line 181)"); return returnedAt181; }
     }
 
     private static bool Collect(AttachVisualModel model, Transform root, HashSet<Renderer> skip, bool allowAttach, bool allowSkinned,
@@ -218,27 +222,30 @@ internal static class AttachVisuals
     /// <summary>True when the object and every parent up to the prefab root are switched on (as stored in the prefab).</summary>
     private static bool SwitchedOn(Transform t, Transform root)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"AttachVisuals.SwitchedOn(t={t}, root={root})");
         for (var p = t; p != null; p = p.parent)
         {
-            if (!p.gameObject.activeSelf) return false;
+            if (!p.gameObject.activeSelf) { if (RuleLog.IsOn()) ModLog.Verbose($"AttachVisuals.SwitchedOn: returns false (line 228) - inputs (t={t}, root={root})"); return false; }
             if (p == root) break;
         }
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Verbose($"AttachVisuals.SwitchedOn: returns true (line 231) - inputs (t={t}, root={root})"); return true; }
     }
 
     private static bool UnderAttach(Transform t, Transform root)
     {
+        if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.UnderAttach", 2d, $"AttachVisuals.UnderAttach(t={t}, root={root})");
         for (var p = t; p != null && p != root; p = p.parent)
-            if (p.name.StartsWith("attach", StringComparison.OrdinalIgnoreCase)) return true;
-        return false;
+            if (p.name.StartsWith("attach", StringComparison.OrdinalIgnoreCase)) { if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.UnderAttach:238", 2d, $"AttachVisuals.UnderAttach: returns true (line 238) - inputs (t={t}, root={root})"); return true; }
+        { if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.UnderAttach:239", 2d, $"AttachVisuals.UnderAttach: returns false (line 239) - inputs (t={t}, root={root})"); return false; }
     }
 
     private static Matrix4x4 RelativeMatrix(Transform t, Transform root)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"AttachVisuals.RelativeMatrix(t={t}, root={root})");
         var m = Matrix4x4.identity;
         for (var p = t; p != null && p != root; p = p.parent)
             m = Matrix4x4.TRS(p.localPosition, p.localRotation, p.localScale) * m;
-        return m;
+        { var returnedAt248 = m; if (RuleLog.IsOn()) ModLog.Verbose($"AttachVisuals.RelativeMatrix: returns {returnedAt248} (line 248)"); return returnedAt248; }
     }
 
     /// <summary>
@@ -248,6 +255,7 @@ internal static class AttachVisuals
     /// </summary>
     private static void ApplyMatrix(Transform t, Matrix4x4 m)
     {
+        if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.ApplyMatrix", 2d, $"AttachVisuals.ApplyMatrix(t={t}, m={m})");
         t.localPosition = new Vector3(m.m03, m.m13, m.m23);
 
         var x = (Vector3)m.GetColumn(0);
@@ -262,7 +270,7 @@ internal static class AttachVisuals
             // a flattened part has no usable axes: keep what the matrix can still say
             t.localRotation = m.rotation;
             t.localScale = m.lossyScale;
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.ApplyMatrix:273", 2d, $"AttachVisuals.ApplyMatrix: returns (line 273) - inputs (t={t}, m={m})"); return; }
         }
 
         if (Vector3.Dot(Vector3.Cross(x, y), z) < 0f) sx = -sx;   // negative determinant: the part is mirrored
@@ -282,6 +290,7 @@ internal static class AttachVisuals
     /// </summary>
     public static Transform Build(AttachVisualModel model, string name, Transform parent, int layer)
     {
+        if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.Build", 2d, $"AttachVisuals.Build(model={model}, name={name}, parent={parent}, layer={layer})");
         var holder = new GameObject("Attach_" + name);
         holder.layer = layer;
         holder.transform.SetParent(parent, false);
@@ -302,6 +311,6 @@ internal static class AttachVisuals
             go.AddComponent<MeshFilter>().sharedMesh = part.Mesh;
             go.AddComponent<MeshRenderer>().sharedMaterials = part.Materials;
         }
-        return holder.transform;
+        { var returnedAt314 = holder.transform; if (RuleLog.IsOn()) ModLog.Every("AttachVisuals.Build:314", 2d, $"AttachVisuals.Build: returns {returnedAt314} (line 314)"); return returnedAt314; }
     }
 }

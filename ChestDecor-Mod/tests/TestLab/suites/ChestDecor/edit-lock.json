@@ -32,6 +32,10 @@
       },
       "expect": true,
       "label": "released"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

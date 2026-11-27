@@ -1,6 +1,7 @@
-﻿using BepInEx.Configuration;
+using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -72,22 +73,24 @@ internal static class ModSettings
     /// The float the player had in one entry that was renamed (still in the file as an orphan before DropRemoved deletes it); the default when there is none.
     private static float OldFloat(ConfigFile c, string section, string key, float fallback)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.OldFloat(c={c}, section={section}, key={key}, fallback={fallback})");
         System.Reflection.PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
         var dict = orphans != null ? orphans.GetValue(c, null) as System.Collections.IDictionary : null;
         var def = new ConfigDefinition(section, key);
         float v;
         if (dict != null && dict.Contains(def) && float.TryParse((dict[def] as string ?? "").Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v))
         {
-            return v;
+            { var returnedAt83 = v; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.OldFloat: returns {returnedAt83} (line 83)"); return returnedAt83; }
         }
 
-        return fallback;
+        { var returnedAt86 = fallback; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.OldFloat: returns {returnedAt86} (line 86)"); return returnedAt86; }
     }
 
     /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it): the first of the
     /// given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
     private static bool Old(ConfigFile c, params string[] sectionAndKey)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old(c={c})");
         // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same way)
         System.Reflection.PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
         var dict = orphans != null ? orphans.GetValue(c, null) as System.Collections.IDictionary : null;
@@ -97,11 +100,11 @@ internal static class ModSettings
             bool b;
             if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
             {
-                return b;
+                { var returnedAt103 = b; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns {returnedAt103} (line 103)"); return returnedAt103; }
             }
         }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns true (line 107) - inputs (c={c})"); return true; }
     }
 
     /// Expected outcome: every player entry is bound (returns that check).
@@ -196,6 +199,6 @@ internal static class ModSettings
 
         ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", hotkey " + Hotkey.Value + ", max attachments " + MaxAttachments.Value +
                        ", colours " + ColoursEnable.Value + ", attachments " + AttachmentsEnable.Value + ", camera " + FreeCameraEnabled.Value + ", debug log " + DebugLog.Value + ")");
-        return EnableMod != null && Hotkey != null && FreeCameraLookSpeed != null && DebugLog != null;
+        { var returnedAt202 = EnableMod != null && Hotkey != null && FreeCameraLookSpeed != null && DebugLog != null; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Bind: returns {returnedAt202} (line 202)"); return returnedAt202; }
     }
 }

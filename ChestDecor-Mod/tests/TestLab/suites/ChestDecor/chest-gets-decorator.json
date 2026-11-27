@@ -20,10 +20,9 @@
       "name": "chestdecor.slotCount",
       "args": {
         "chest": "chest"
-      },
-      "min": 1,
-      "label": "colour parts found"
+      }
     },
+    { "do": "check", "check": "lastResult", "min": 1, "label": "colour parts found" },
     {
       "do": "hook",
       "name": "chestdecor.canBeDecorated",
@@ -31,6 +30,10 @@
         "chest": "chest"
       },
       "expect": true
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

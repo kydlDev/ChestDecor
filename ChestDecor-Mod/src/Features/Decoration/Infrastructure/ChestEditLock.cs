@@ -1,6 +1,7 @@
 using System;
 using KydlCore.Common;
 using UnityEngine;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -37,28 +38,31 @@ internal sealed class ChestEditLock
     /// <summary>Time shared by all players (the server's), in milliseconds.</summary>
     private static long NowMs()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.NowMs", 2d, $"ChestEditLock.NowMs: znet={(ZNet.instance != null)}");
         var seconds = ZNet.instance != null ? ZNet.instance.GetTimeSeconds() : (double)Time.realtimeSinceStartup;
-        return (long)(seconds * 1000.0);
+        { var returnedAt43 = (long)(seconds * 1000.0); if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.NowMs:43", 2d, $"ChestEditLock.NowMs: returns {returnedAt43} (line 43)"); return returnedAt43; }
     }
 
     /// <summary>True when somebody other than <paramref name="me"/> holds a lock that is still alive.</summary>
     private static bool HeldByOther(ZDO zdo, long me, out string holder)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.HeldByOther", 2d, $"ChestEditLock.HeldByOther(zdo={zdo}, me={me})");
         holder = null;
         var id = zdo.GetLong(LockIdKey, 0L);
-        if (id == 0L || id == me) return false;
+        if (id == 0L || id == me) { if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.HeldByOther:52", 2d, $"ChestEditLock.HeldByOther: returns false (line 52) - inputs (zdo={zdo}, me={me})"); return false; }
 
         // a heartbeat far from "now" in either direction is stale (also covers a time that was reset)
         var age = (NowMs() - zdo.GetLong(LockBeatKey, 0L)) / 1000.0;
-        if (age > LockTimeoutSeconds || age < -LockTimeoutSeconds) return false;
+        if (age > LockTimeoutSeconds || age < -LockTimeoutSeconds) { if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.HeldByOther:56", 2d, $"ChestEditLock.HeldByOther: returns false (line 56) - inputs (zdo={zdo}, me={me})"); return false; }
 
         holder = zdo.GetString(LockNameKey, "");
         if (string.IsNullOrEmpty(holder)) holder = "another player";
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.HeldByOther:60", 2d, $"ChestEditLock.HeldByOther: returns true (line 60) - inputs (zdo={zdo}, me={me})"); return true; }
     }
 
     private void WriteLock(ZDO zdo, long id, string name)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.WriteLock", 2d, $"ChestEditLock.WriteLock(zdo={zdo}, id={id}, name={name})");
         zdo.Set(LockIdKey, id);
         zdo.Set(LockBeatKey, NowMs());
         if (!string.IsNullOrEmpty(name)) zdo.Set(LockNameKey, name);
@@ -71,50 +75,54 @@ internal sealed class ChestEditLock
     /// </summary>
     public ChestDecorator.LockResult TryLock(Player player, out string holder)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.TryLock", 2d, $"ChestEditLock.TryLock(player={player})");
         holder = null;
-        if (player == null || !_owner.ValidZdo) return ChestDecorator.LockResult.Unavailable;
+        if (player == null || !_owner.ValidZdo) { var returnedAt80 = ChestDecorator.LockResult.Unavailable; if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.TryLock:80", 2d, $"ChestEditLock.TryLock: returns {returnedAt80} (line 80)"); return returnedAt80; }
 
         var me = player.GetPlayerID();
-        if (me == 0L) return ChestDecorator.LockResult.Unavailable;
+        if (me == 0L) { var returnedAt83 = ChestDecorator.LockResult.Unavailable; if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.TryLock:83", 2d, $"ChestEditLock.TryLock: returns {returnedAt83} (line 83)"); return returnedAt83; }
 
-        if (HeldByOther(_owner.NView.GetZDO(), me, out holder)) return ChestDecorator.LockResult.Busy;
+        if (HeldByOther(_owner.NView.GetZDO(), me, out holder)) { var returnedAt85 = ChestDecorator.LockResult.Busy; if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.TryLock:85", 2d, $"ChestEditLock.TryLock: returns {returnedAt85} (line 85)"); return returnedAt85; }
 
         _owner.NView.ClaimOwnership();
         var zdo = _owner.NView.GetZDO();
-        if (HeldByOther(zdo, me, out holder)) return ChestDecorator.LockResult.Busy;
+        if (HeldByOther(zdo, me, out holder)) { var returnedAt89 = ChestDecorator.LockResult.Busy; if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.TryLock:89", 2d, $"ChestEditLock.TryLock: returns {returnedAt89} (line 89)"); return returnedAt89; }
 
         WriteLock(zdo, me, player.GetPlayerName());
         _lockId = me;
-        return ChestDecorator.LockResult.Acquired;
+        { var returnedAt93 = ChestDecorator.LockResult.Acquired; if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.TryLock:93", 2d, $"ChestEditLock.TryLock: returns {returnedAt93} (line 93)"); return returnedAt93; }
     }
 
     /// <summary>True when this player is still the registered editor of the chest, as the chest's data says right now.</summary>
     public bool HoldsLock()
     {
-        return _lockId != 0L && _owner.ValidZdo && _owner.NView.GetZDO().GetLong(LockIdKey, 0L) == _lockId;
+        if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.HoldsLock", 2d, $"ChestEditLock.HoldsLock: lockId={_lockId}, zdo valid={_owner.ValidZdo}");
+        { var returnedAt100 = _lockId != 0L && _owner.ValidZdo && _owner.NView.GetZDO().GetLong(LockIdKey, 0L) == _lockId; if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.HoldsLock:100", 2d, $"ChestEditLock.HoldsLock: returns {returnedAt100} (line 100)"); return returnedAt100; }
     }
 
     /// <summary>Name of the player who holds a live lock other than ours, or null.</summary>
     public string LockHolderName()
     {
-        if (!_owner.ValidZdo) return null;
-        return HeldByOther(_owner.NView.GetZDO(), _lockId, out var holder) ? holder : null;
+        if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.LockHolderName", 2d, $"ChestEditLock.LockHolderName: lockId={_lockId}, zdo valid={_owner.ValidZdo}");
+        if (!_owner.ValidZdo) { if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.LockHolderName:107", 2d, $"ChestEditLock.LockHolderName: returns null (line 107) - when !_owner.ValidZdo: _owner.ValidZdo={(_owner.ValidZdo)}"); return null; }
+        { var returnedAt108 = HeldByOther(_owner.NView.GetZDO(), _lockId, out var holder) ? holder : null; if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.LockHolderName:108", 2d, $"ChestEditLock.LockHolderName: returns {returnedAt108} (line 108)"); return returnedAt108; }
     }
 
     /// <summary>Keeps the lock alive. Returns false when somebody else has taken the chest over.</summary>
     public bool Heartbeat()
     {
-        if (_lockId == 0L || !_owner.ValidZdo) return false;
+        if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.Heartbeat", 2d, $"ChestEditLock.Heartbeat: lockId={_lockId}, zdo valid={_owner.ValidZdo}");
+        if (_lockId == 0L || !_owner.ValidZdo) { if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.Heartbeat:115", 2d, $"ChestEditLock.Heartbeat: returns false (line 115) - when _lockId == 0L || !_owner.ValidZdo: _lockId={(_lockId)}, _owner.ValidZdo={(_owner.ValidZdo)}"); return false; }
 
         if (HeldByOther(_owner.NView.GetZDO(), _lockId, out _))
         {
             _lockId = 0L;
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.Heartbeat:120", 2d, $"ChestEditLock.Heartbeat: returns false (line 120) - another player took the chest over, lockId reset to {_lockId}"); return false; }
         }
 
         _owner.NView.ClaimOwnership();   // only the owner's writes reach the other players
         WriteLock(_owner.NView.GetZDO(), _lockId, null);
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.Heartbeat:125", 2d, $"ChestEditLock.Heartbeat: returns true (line 125) - lock {_lockId} renewed"); return true; }
     }
 
     /// <summary>Gives the chest back (only clears the lock if it is still ours).</summary>
@@ -122,13 +130,13 @@ internal sealed class ChestEditLock
     {
         var me = _lockId;
         _lockId = 0L;
-        if (me == 0L) return;
+        if (me == 0L) { if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.Unlock:133", 2d, $"ChestEditLock.Unlock: returns (line 133) - when me == 0L: me={(me)}"); return; }
 
         try
         {
-            if (!_owner.ValidZdo) return;
+            if (!_owner.ValidZdo) { if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.Unlock:137", 2d, $"ChestEditLock.Unlock: returns (line 137) - when !_owner.ValidZdo: _owner.ValidZdo={(_owner.ValidZdo)}"); return; }
             var zdo = _owner.NView.GetZDO();
-            if (zdo.GetLong(LockIdKey, 0L) != me) return;
+            if (zdo.GetLong(LockIdKey, 0L) != me) { if (RuleLog.IsOn()) ModLog.Every("ChestEditLock.Unlock:139", 2d, $"ChestEditLock.Unlock: returns (line 139) - when zdo.GetLong(LockIdKey, 0L) != me: LockIdKey={(LockIdKey)}, me={(me)}"); return; }
 
             _owner.NView.ClaimOwnership();
             zdo.Set(LockIdKey, 0L);

@@ -8,6 +8,7 @@ using UnityEngine;
 using static ChestDecor.AttachCatalog;
 using static ChestDecor.CatalogEntries;
 using static ChestDecor.CatalogSources;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -29,11 +30,12 @@ internal static class CatalogSources
     /// </summary>
     internal static Dictionary<string, int> CollectTraderPrices(out Dictionary<string, List<string>> sellers)
     {
+        if (RuleLog.IsOn()) ModLog.Every("CatalogSources.CollectTraderPrices", 2d, $"CatalogSources.CollectTraderPrices: scene={(ZNetScene.instance != null)}");
         var result = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         sellers = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
 
         var scene = ZNetScene.instance;
-        if (scene == null || scene.m_prefabs == null) return result;
+        if (scene == null || scene.m_prefabs == null) { var returnedAt38 = result; if (RuleLog.IsOn()) ModLog.Every("CatalogSources.CollectTraderPrices:38", 2d, $"CatalogSources.CollectTraderPrices: returns {returnedAt38} (line 38)"); return returnedAt38; }
 
         foreach (var prefab in scene.m_prefabs)
         {
@@ -66,21 +68,22 @@ internal static class CatalogSources
                 if (!who.Contains(prefab.name)) who.Add(prefab.name);
             }
         }
-        return result;
+        { var returnedAt71 = result; if (RuleLog.IsOn()) ModLog.Every("CatalogSources.CollectTraderPrices:71", 2d, $"CatalogSources.CollectTraderPrices: returns {returnedAt71} (line 71)"); return returnedAt71; }
     }
 
     internal static bool IsNonPhysicalTradeItem(Trader.TradeItem item, string prefabName)
     {
-        if (Normalize(item.m_name).Contains(NonPhysicalWord)) return true;
-        if (Normalize(prefabName).Contains(NonPhysicalWord)) return true;
+        if (RuleLog.IsOn()) ModLog.Every("CatalogSources.IsNonPhysicalTradeItem", 2d, $"CatalogSources.IsNonPhysicalTradeItem(item={item}, prefabName={prefabName})");
+        if (Normalize(item.m_name).Contains(NonPhysicalWord)) { if (RuleLog.IsOn()) ModLog.Every("CatalogSources.IsNonPhysicalTradeItem:77", 2d, $"CatalogSources.IsNonPhysicalTradeItem: returns true (line 77) - inputs (item={item}, prefabName={prefabName})"); return true; }
+        if (Normalize(prefabName).Contains(NonPhysicalWord)) { if (RuleLog.IsOn()) ModLog.Every("CatalogSources.IsNonPhysicalTradeItem:78", 2d, $"CatalogSources.IsNonPhysicalTradeItem: returns true (line 78) - inputs (item={item}, prefabName={prefabName})"); return true; }
 
         try
         {
             var shared = item.m_prefab.m_itemData != null ? item.m_prefab.m_itemData.m_shared : null;
-            if (shared != null && Normalize(shared.m_name).Contains(NonPhysicalWord)) return true;
+            if (shared != null && Normalize(shared.m_name).Contains(NonPhysicalWord)) { if (RuleLog.IsOn()) ModLog.Every("CatalogSources.IsNonPhysicalTradeItem:83", 2d, $"CatalogSources.IsNonPhysicalTradeItem: returns true (line 83) - inputs (item={item}, prefabName={prefabName})"); return true; }
         }
-        catch { /* item data not ready: the names above have to do */ }
-        return false;
+        catch (Exception ex) { ModLog.Verbose($"CatalogSources.IsNonPhysicalTradeItem: {ex.GetType().FullName}: {ex.Message} (item data not ready, prefab={prefabName}) - the names above have to do"); }
+        { if (RuleLog.IsOn()) ModLog.Every("CatalogSources.IsNonPhysicalTradeItem:86", 2d, $"CatalogSources.IsNonPhysicalTradeItem: returns false (line 86) - inputs (item={item}, prefabName={prefabName})"); return false; }
     }
 
     /// <summary>
@@ -120,8 +123,9 @@ internal static class CatalogSources
     /// <summary>Item prefab name -> the recipe the player follows to craft it. Only craftable recipes are kept.</summary>
     internal static Dictionary<string, Recipe> CollectRecipes(ObjectDB db)
     {
+        if (RuleLog.IsOn()) ModLog.Every("CatalogSources.CollectRecipes", 2d, $"CatalogSources.CollectRecipes(db={db})");
         var result = new Dictionary<string, Recipe>(StringComparer.OrdinalIgnoreCase);
-        if (db.m_recipes == null) return result;
+        if (db.m_recipes == null) { var returnedAt128 = result; if (RuleLog.IsOn()) ModLog.Every("CatalogSources.CollectRecipes:128", 2d, $"CatalogSources.CollectRecipes: returns {returnedAt128} (line 128)"); return returnedAt128; }
 
         foreach (var r in db.m_recipes)
         {
@@ -130,7 +134,7 @@ internal static class CatalogSources
             var name = r.m_item.gameObject.name;
             if (!result.ContainsKey(name)) result[name] = r;
         }
-        return result;
+        { var returnedAt137 = result; if (RuleLog.IsOn()) ModLog.Every("CatalogSources.CollectRecipes:137", 2d, $"CatalogSources.CollectRecipes: returns {returnedAt137} (line 137)"); return returnedAt137; }
     }
 
     /// <summary>
@@ -139,11 +143,12 @@ internal static class CatalogSources
     /// </summary>
     internal static bool IsCraftable(Recipe r)
     {
-        if (r == null || !r.m_enabled || r.m_item == null) return false;
-        if (!HasIngredients(r.m_resources)) return false;
+        if (RuleLog.IsOn()) ModLog.Every("CatalogSources.IsCraftable", 2d, $"CatalogSources.IsCraftable(r={r})");
+        if (r == null || !r.m_enabled || r.m_item == null) { if (RuleLog.IsOn()) ModLog.Every("CatalogSources.IsCraftable:147", 2d, $"CatalogSources.IsCraftable: returns false (line 147) - inputs (r={r})"); return false; }
+        if (!HasIngredients(r.m_resources)) { if (RuleLog.IsOn()) ModLog.Every("CatalogSources.IsCraftable:148", 2d, $"CatalogSources.IsCraftable: returns false (line 148) - inputs (r={r})"); return false; }
 
         var shared = r.m_item.m_itemData != null ? r.m_item.m_itemData.m_shared : null;
-        if (shared == null || shared.m_icons == null || shared.m_icons.Length == 0) return false;
+        if (shared == null || shared.m_icons == null || shared.m_icons.Length == 0) { if (RuleLog.IsOn()) ModLog.Every("CatalogSources.IsCraftable:151", 2d, $"CatalogSources.IsCraftable: returns false (line 151) - inputs (r={r})"); return false; }
 
         try
         {
@@ -151,20 +156,21 @@ internal static class CatalogSources
             if (station != null)
             {
                 var stationPiece = station.GetComponent<Piece>();
-                if (stationPiece != null && !stationPiece.m_enabled) return false;
+                if (stationPiece != null && !stationPiece.m_enabled) { if (RuleLog.IsOn()) ModLog.Every("CatalogSources.IsCraftable:159", 2d, $"CatalogSources.IsCraftable: returns false (line 159) - inputs (r={r})"); return false; }
             }
         }
-        catch { /* can't read the station: treat the recipe as craftable */ }
+        catch (Exception ex) { ModLog.Verbose($"CatalogSources.IsCraftable: {ex.GetType().FullName}: {ex.Message} while reading the crafting station - treating the recipe as craftable"); }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("CatalogSources.IsCraftable:164", 2d, $"CatalogSources.IsCraftable: returns true (line 164) - inputs (r={r})"); return true; }
     }
 
     internal static bool HasIngredients(Piece.Requirement[] requirements)
     {
-        if (requirements == null) return false;
+        if (RuleLog.IsOn()) ModLog.Every("CatalogSources.HasIngredients", 2d, $"CatalogSources.HasIngredients(requirements={requirements})");
+        if (requirements == null) { if (RuleLog.IsOn()) ModLog.Every("CatalogSources.HasIngredients:170", 2d, $"CatalogSources.HasIngredients: returns false (line 170) - inputs (requirements={requirements})"); return false; }
         foreach (var req in requirements)
-            if (req != null && req.m_resItem != null && req.m_amount > 0 && !IgnoredIngredients.IsIgnored(req)) return true;
-        return false;
+            if (req != null && req.m_resItem != null && req.m_amount > 0 && !IgnoredIngredients.IsIgnored(req)) { if (RuleLog.IsOn()) ModLog.Every("CatalogSources.HasIngredients:172", 2d, $"CatalogSources.HasIngredients: returns true (line 172) - inputs (requirements={requirements})"); return true; }
+        { if (RuleLog.IsOn()) ModLog.Every("CatalogSources.HasIngredients:173", 2d, $"CatalogSources.HasIngredients: returns false (line 173) - inputs (requirements={requirements})"); return false; }
     }
 
     /// <summary>
@@ -173,6 +179,7 @@ internal static class CatalogSources
     /// </summary>
     internal static Dictionary<string, AttachPieceInfo> CollectBuildPieces(ObjectDB db, Dictionary<string, Recipe> recipes)
     {
+        if (RuleLog.IsOn()) ModLog.Every("CatalogSources.CollectBuildPieces", 2d, $"CatalogSources.CollectBuildPieces(db={db}, recipes={recipes})");
         // a table counts as usable when at least one item that carries it has a craftable recipe
         var tables = new Dictionary<PieceTable, bool>();
         foreach (var go in db.m_items)
@@ -219,7 +226,7 @@ internal static class CatalogSources
                 }
             }
         }
-        return result;
+        { var returnedAt229 = result; if (RuleLog.IsOn()) ModLog.Every("CatalogSources.CollectBuildPieces:229", 2d, $"CatalogSources.CollectBuildPieces: returns {returnedAt229} (line 229)"); return returnedAt229; }
     }
 
     /// <summary>
@@ -238,6 +245,7 @@ internal static class CatalogSources
     /// </summary>
     internal static Dictionary<string, string> CollectRawFood(ObjectDB db, out Dictionary<string, CastInfo> castItems)
     {
+        if (RuleLog.IsOn()) ModLog.Every("CatalogSources.CollectRawFood", 2d, $"CatalogSources.CollectRawFood(db={db})");
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         castItems = new Dictionary<string, CastInfo>(StringComparer.OrdinalIgnoreCase);
 
@@ -324,7 +332,7 @@ internal static class CatalogSources
         // for the catalog dump: tells "the table makes nothing" from "the table was not recognised"
         if (db != null && preparationRecipes == 0)
             Excluded.Add("food preparation table: no enabled recipe found at a crafting station whose prefab or shown name contains 'prep'");
-        return result;
+        { var returnedAt335 = result; if (RuleLog.IsOn()) ModLog.Every("CatalogSources.CollectRawFood:335", 2d, $"CatalogSources.CollectRawFood: returns {returnedAt335} (line 335)"); return returnedAt335; }
     }
 
     /// <summary>A cast item: what a cooking station "cooks" into something that is not food, and where it is listed.</summary>
@@ -341,18 +349,20 @@ internal static class CatalogSources
     /// </summary>
     internal static AttachCategory CastCategory(ItemDrop result)
     {
-        if (result == null) return AttachCategory.None;
+        if (RuleLog.IsOn()) ModLog.Every("CastInfo.CastCategory", 2d, $"CastInfo.CastCategory(result={result})");
+        if (result == null) { var returnedAt353 = AttachCategory.None; if (RuleLog.IsOn()) ModLog.Every("CastInfo.CastCategory:353", 2d, $"CastInfo.CastCategory: returns {returnedAt353} (line 353)"); return returnedAt353; }
 
         var shared = result.m_itemData != null ? result.m_itemData.m_shared : null;
-        if (shared == null) return AttachCategory.None;
-        if (IsFood(result.gameObject.name, shared)) return AttachCategory.None;
+        if (shared == null) { var returnedAt356 = AttachCategory.None; if (RuleLog.IsOn()) ModLog.Every("CastInfo.CastCategory:356", 2d, $"CastInfo.CastCategory: returns {returnedAt356} (line 356)"); return returnedAt356; }
+        if (IsFood(result.gameObject.name, shared)) { var returnedAt357 = AttachCategory.None; if (RuleLog.IsOn()) ModLog.Every("CastInfo.CastCategory:357", 2d, $"CastInfo.CastCategory: returns {returnedAt357} (line 357)"); return returnedAt357; }
 
-        return ArmorTypes.Contains(shared.m_itemType.ToString()) ? AttachCategory.Armor : AttachCategory.Weapon;
+        { var returnedAt359 = ArmorTypes.Contains(shared.m_itemType.ToString()) ? AttachCategory.Armor : AttachCategory.Weapon; if (RuleLog.IsOn()) ModLog.Every("CastInfo.CastCategory:359", 2d, $"CastInfo.CastCategory: returns {returnedAt359} (line 359)"); return returnedAt359; }
     }
 
     internal static void AddRawFood(Dictionary<string, string> result, string name, string why)
     {
-        if (string.IsNullOrEmpty(name) || result.ContainsKey(name)) return;
+        if (RuleLog.IsOn()) ModLog.Every("CastInfo.AddRawFood", 2d, $"CastInfo.AddRawFood(result={result}, name={name}, why={why})");
+        if (string.IsNullOrEmpty(name) || result.ContainsKey(name)) { if (RuleLog.IsOn()) ModLog.Every("CastInfo.AddRawFood:365", 2d, $"CastInfo.AddRawFood: returns (line 365) - inputs (result={result}, name={name}, why={why})"); return; }
         result[name] = why;
     }
 
@@ -362,15 +372,17 @@ internal static class CatalogSources
     /// </summary>
     internal static bool IsPreparationRecipe(Recipe recipe)
     {
-        if (recipe == null || !recipe.m_enabled || recipe.m_item == null) return false;
-        if (recipe.m_item.m_itemData == null || recipe.m_item.m_itemData.m_shared == null) return false;
-        return IsPreparationTable(recipe.m_craftingStation);
+        if (RuleLog.IsOn()) ModLog.Every("CastInfo.IsPreparationRecipe", 2d, $"CastInfo.IsPreparationRecipe(recipe={recipe})");
+        if (recipe == null || !recipe.m_enabled || recipe.m_item == null) { if (RuleLog.IsOn()) ModLog.Every("CastInfo.IsPreparationRecipe:376", 2d, $"CastInfo.IsPreparationRecipe: returns false (line 376) - inputs (recipe={recipe})"); return false; }
+        if (recipe.m_item.m_itemData == null || recipe.m_item.m_itemData.m_shared == null) { if (RuleLog.IsOn()) ModLog.Every("CastInfo.IsPreparationRecipe:377", 2d, $"CastInfo.IsPreparationRecipe: returns false (line 377) - inputs (recipe={recipe})"); return false; }
+        { var returnedAt378 = IsPreparationTable(recipe.m_craftingStation); if (RuleLog.IsOn()) ModLog.Every("CastInfo.IsPreparationRecipe:378", 2d, $"CastInfo.IsPreparationRecipe: returns {returnedAt378} (line 378)"); return returnedAt378; }
     }
 
     /// <summary>The food preparation table (prefab name or shown name contains "prep").</summary>
     internal static bool IsPreparationTable(CraftingStation station)
     {
-        if (station == null) return false;
-        return Normalize(station.gameObject.name).Contains("prep") || Normalize(station.m_name).Contains("prep");
+        if (RuleLog.IsOn()) ModLog.Every("CastInfo.IsPreparationTable", 2d, $"CastInfo.IsPreparationTable(station={station})");
+        if (station == null) { if (RuleLog.IsOn()) ModLog.Every("CastInfo.IsPreparationTable:385", 2d, $"CastInfo.IsPreparationTable: returns false (line 385) - inputs (station={station})"); return false; }
+        { var returnedAt386 = Normalize(station.gameObject.name).Contains("prep") || Normalize(station.m_name).Contains("prep"); if (RuleLog.IsOn()) ModLog.Every("CastInfo.IsPreparationTable:386", 2d, $"CastInfo.IsPreparationTable: returns {returnedAt386} (line 386)"); return returnedAt386; }
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using HarmonyLib;
 using KydlCore.Common;
+using ChestDecor.Core;
 
 namespace ChestDecor;
 
@@ -25,7 +26,7 @@ internal static class PatchInstaller
         if (failed > 0)
             ModLog.Warn(failed + " patch(es) could not be applied, probably because the game changed; the rest of " + Plugin.ModName + " still works. Please report this with the game version.");
         else
-            ModLog.Verbose("Plugin: all 6 patch classes applied");
+            ModLog.Verbose($"Plugin: all 6 patch classes applied (failed={failed})");
         return failed;
     }
 
@@ -38,8 +39,8 @@ internal static class PatchInstaller
             ModLog.Verbose("Plugin: patch " + patchClass.Name + " applied (" + (patched != null ? patched.Count : 0) + " method(s))");
             return patched != null && patched.Count > 0 ? 0 : 1;
         }
-        catch (HarmonyException e) { return PatchFailed(patchClass, consequence, onFailure, e); }
-        catch (Exception e) { return PatchFailed(patchClass, consequence, onFailure, e); }
+        catch (HarmonyException e) { { var returnedAt42 = PatchFailed(patchClass, consequence, onFailure, e); if (RuleLog.IsOn()) ModLog.Every("PatchInstaller.TryPatch:42", 2d, $"PatchInstaller.TryPatch: returns {returnedAt42} (line 42)"); return returnedAt42; } }
+        catch (Exception e) { { var returnedAt43 = PatchFailed(patchClass, consequence, onFailure, e); if (RuleLog.IsOn()) ModLog.Every("PatchInstaller.TryPatch:43", 2d, $"PatchInstaller.TryPatch: returns {returnedAt43} (line 43)"); return returnedAt43; } }
     }
 
     static int PatchFailed(Type patchClass, string consequence, Action onFailure, Exception e)

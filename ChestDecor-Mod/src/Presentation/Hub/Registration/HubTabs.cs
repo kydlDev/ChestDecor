@@ -1,5 +1,6 @@
 using BepInEx.Configuration;
 using KydlCore.Common;
+using ChestDecor.Core;
 
 namespace ChestDecor.Presentation.Hub.Registration;
 
@@ -18,7 +19,8 @@ internal static class HubTabs
 
     internal static bool UnregisterModPage()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: tab present before={(global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(ChestDecor.Plugin.ModGuid, SettingsId))}");
         global::KydlCore.Features.Hub.Contracts.KyHub.RemoveTab(ChestDecor.Plugin.ModGuid, SettingsId);
-        return !global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(ChestDecor.Plugin.ModGuid, SettingsId);
+        { var returnedAt24 = !global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(ChestDecor.Plugin.ModGuid, SettingsId); if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: returns {returnedAt24} (line 24)"); return returnedAt24; }
     }
 }
