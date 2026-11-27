@@ -273,13 +273,6 @@ All settings below can also be changed in game: press the KY hub key (F6 by defa
 
 Every setting applies as soon as it changes (in the config editor or when the file is saved), also in an open window. Each part of Chest Decor (Colours, Attachments, Camera) works only when **Enable Mod** and its own **Enable** are both on; the window shows the pages of the parts that are on, and the hotkey does nothing when both Colours and Attachments are off.
 
-### Checking the item list
-The developer option **DumpCatalog** (in the KydlTools dev menu, not in the player config) writes every listed entry (with its categories, cost and where it comes from: which trader
-sells it, which mobs drop it, whether it is a light source or comes from the food preparation table) and every candidate
-that was left out (with the reason) to `BepInEx/cache/ChestDecorDump/AttachCatalog.txt` each time the list is built. The
-log line printed when the list is built also shows how many entries there are per category, including how many Food
-entries come from the food preparation table.
-
 ## Multiplayer
 **One editor per chest.** Only one player at a time can have a chest's Chest Decor window open. If somebody else is
 already editing that chest, pressing the hotkey shows "<n> is already editing this chest." and the window does not
