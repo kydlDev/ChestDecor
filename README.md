@@ -1,4 +1,4 @@
-# ChestDecor (Valheim / BepInEx / Jotunn)
+# ChestDecor (Valheim / BepInEx)
 
 Decorate your chests. Colour them, attach trophies, food, produce, weapons, furniture and more, then move, rotate and
 resize every attached item. Everything is cosmetic and is saved on the chest itself.
@@ -25,7 +25,7 @@ resize every attached item. Everything is cosmetic and is saved on the chest its
 
 ## Requirements and installation
 
-* BepInEx 5 (BepInExPack for Valheim), Jotunn and **KydlCore** (the shared KydlDev base: windows, the KY hub, the KY-Items list; a mod manager installs it for you).
+* BepInEx 5 (BepInExPack for Valheim) and **KydlCore** (the shared KydlDev base: windows, the KY hub, the KY-Items list; a mod manager installs it for you).
 * Put `ChestDecor.dll` in `BepInEx/plugins` (or install with your mod manager). Players who want to see the decorations
   and edit chests need the mod; players without it are not blocked (see *Multiplayer* below).
 * The config file is `BepInEx/config/com.kydldev.chestdecor.cfg`; it is created the first time the game starts with the mod.
@@ -252,11 +252,11 @@ All settings below can also be changed in game: press the KY hub key (F6 by defa
 | Require Chest Access | true | Only chests you could open (private chests, wards) |
 | Only Player Built Chests | true | Ignore world-generated loot chests |
 | Show Hover Hint | true | Add the hotkey hint to the chest hover text |
-| Enable (`Colours`) | true | The Colours page of the window. Off: the page is hidden. Needs EnableAll as well |
+| Enable (`Colours`) | true | The Colours page of the window. Off: the page is hidden. Needs Enable Mod as well |
 | Live Preview (`Colours`) | false | Apply changes instantly while editing (otherwise use Preview) |
 | Split Texture Into Parts (`Colours`) | true | Split a chest's single texture into base / trim parts (off = one part per material) |
 | Default Colour Mode (`Colours`) | Tint | Mode for parts that have no colour yet (`Tint` or `Full`) |
-| Enable (`Attachments`) | true | The Attach items and Position items pages of the window. Off: the pages are hidden (attachments already on chests stay visible). Needs EnableAll as well |
+| Enable (`Attachments`) | true | The Attach items and Position items pages of the window. Off: the pages are hidden (attachments already on chests stay visible). Needs Enable Mod as well |
 | Max Attachments Per Chest (`Attachments`) | 5 | How many items one chest can hold (1 - 8) |
 | Free Attachments (`Attachments`) | false | Attaching costs nothing (admins / testing). Items attached while this is on are never refunded later, even after it is turned off. Items that were paid for earlier are still refunded when removed while this is on |
 | Require Known Recipe (`Attachments`) | true | Only things whose recipe / piece you have already unlocked can be attached |
@@ -264,21 +264,14 @@ All settings below can also be changed in game: press the KY hub key (F6 by defa
 | Ignored Ingredients (`Attachments`) | `BattleIdol,ProtectionIdol` | Ingredients left out of every attachment cost (shown, checked, paid, refunded). Some recipes list these only for upgrading the item. Matches prefab / item name, ignoring case and spaces. The idols `Upgrader1Weapon`..`Upgrader7Weapon` and `Upgrader1Armor`..`Upgrader7Armor` are always left out, whatever this says |
 | Include Tree Saplings (`Attachments`) | true | List the small saplings of trees under **Produce** (planted with the tree's seed, cone or acorn). Never the grown tree. Off = no trees listed at all (tree seeds stay listed as seeds). Takes effect immediately |
 | Extra Decorative Prefabs (`Attachments`) | *(empty)* | Comma separated prefab names to also list under **Decor** (ignored unless the prefab has a craft / build recipe) |
-| Enable (`Camera`) | true | Allow the camera that circles the chest while the window is open. Needs EnableAll as well |
+| Enable (`Camera`) | true | Allow the camera that circles the chest while the window is open. Needs Enable Mod as well |
 | Camera Max Distance (`Camera`) | 5 | Furthest zoom (m) from the chest; closest is always 1 m (3 - 10) |
 | Camera Speed (`Camera`) | 3 | Keys circle at this x 30 degrees/s and zoom at this many m/s, Shift = 3x (0.5 - 20) |
-| Camera Look Sensitivity (`Camera`) | 0.2 | Degrees circled per pixel of right-mouse drag (0.02 - 1) |
-| EnableAll | true | Switches Chest Decor on / off while playing. Off: no hotkey, hint or window; decorated chests keep their look |
+| Camera Turn Sensitivity (`Camera`) | 0.2 | Degrees circled per pixel of right-mouse drag (0.02 - 1) |
+| Enable Mod | true | Switches Chest Decor on / off while playing. Off: no hotkey, hint or window; decorated chests keep their look |
 | Enable (`DebugLog`) | false | Detailed log lines about everything the mod does (for bug reports) |
 
-Every setting applies as soon as it changes (in the config editor or when the file is saved), also in an open window. Each part of Chest Decor (Colours, Attachments, Camera) works only when **EnableAll** and its own **Enable** are both on; the window shows the pages of the parts that are on, and the hotkey does nothing when both Colours and Attachments are off.
-
-### Checking the item list
-The developer option **DumpCatalog** (in the KydlTools dev menu, not in the player config) writes every listed entry (with its categories, cost and where it comes from: which trader
-sells it, which mobs drop it, whether it is a light source or comes from the food preparation table) and every candidate
-that was left out (with the reason) to `BepInEx/cache/ChestDecorDump/AttachCatalog.txt` each time the list is built. The
-log line printed when the list is built also shows how many entries there are per category, including how many Food
-entries come from the food preparation table.
+Every setting applies as soon as it changes (in the config editor or when the file is saved), also in an open window. Each part of Chest Decor (Colours, Attachments, Camera) works only when **Enable Mod** and its own **Enable** are both on; the window shows the pages of the parts that are on, and the hotkey does nothing when both Colours and Attachments are off.
 
 ## Multiplayer
 **One editor per chest.** Only one player at a time can have a chest's Chest Decor window open. If somebody else is
@@ -293,3 +286,11 @@ Colours (and each part's mode) and attachments are stored in the chest's ZDO (ke
 `ChestDecor_Attach`), so they save and sync automatically. The editor lock uses `ChestDecor_EditorId`, `ChestDecor_EditorName`
 and `ChestDecor_EditorBeat`. Players without the mod can't open the window, so they can't edit (or hold) a chest.
 The mod is cosmetic only (`NetworkCompatibility: VersionCheckOnly`, patch-strict): players without it can join and just see normal chests; when both the server and a player have it, the versions must match exactly.
+
+---
+
+![KydlDev](https://raw.githubusercontent.com/kydlDev/.github/main/branding/KydlDev-banner-960x240.png)
+
+## Get help and stay in touch
+Questions, bug reports, ideas or mod requests? Come say hi in the **KydlDev Discord**: **https://discord.gg/tX2CcTNC4W**
+Everyone is welcome, and it is the quickest way to reach me. Source code and issues: https://github.com/kydlDev
