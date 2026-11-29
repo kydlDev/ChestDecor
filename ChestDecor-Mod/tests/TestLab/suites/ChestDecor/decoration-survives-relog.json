@@ -3,7 +3,11 @@
   "description": "Colours and attachments are still on the chest after logging out and back in",
   "timeout": 240,
   "steps": [
-    { "do": "hook", "name": "chestdecor.arena", "contains": "arena at" },
+    {
+      "do": "hook",
+      "name": "chestdecor.arena",
+      "contains": "arena at"
+    },
     {
       "do": "spawn",
       "prefab": "piece_chest_wood",
@@ -23,7 +27,12 @@
         "hex": "00FF00"
       }
     },
-    { "do": "check", "check": "lastResult", "min": 1, "label": "the hook returned at least 1" },
+    {
+      "do": "check",
+      "check": "lastResult",
+      "min": 1,
+      "label": "the hook returned at least 1"
+    },
     {
       "do": "hook",
       "name": "chestdecor.attach",
@@ -70,6 +79,11 @@
     }
   ],
   "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
     {
       "check": "noErrors",
       "source": "ChestDecor"

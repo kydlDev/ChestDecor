@@ -2,9 +2,25 @@
 
 ## 2.0.2
 
-- Changed: needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
-- Changed: much more detailed debug log (`[DebugLog] Enable`): every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
-- Docs: the FAQ has 11 questions.
+### New
+- Gamepad support
+  - While you look at a chest, hold LT + LB and press Y to open the editor (`[General] Customize Pad`, changeable, `None` = off). The hover hint shows the gamepad buttons while a gamepad is in use.
+  - Controller support is offered, but it has not been tested with a real controller yet (only with simulated button presses in the test lab).
+
+### Changed
+- Needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
+- Debug log (`[DebugLog] Enable`): much more detailed. Every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
+
+### Docs
+- The FAQ has 12 questions (new: gamepad); the README lists the gamepad setting.
+
+### Testing
+- Unit tests: 96 passed. Integration tests: 49 passed.
+- Property-based tests (FsCheck, included in the unit tests above): 17 property checks with generated inputs.
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.
+- Performance benchmarks (BenchmarkDotNet): 1.
+- Static analysis (SonarQube): no Medium or High issues.
+- In game with DrakesTestLab: the full suite of 11 tests per run, run 3 times in a row on the release build, all green (the release requirement).
 
 ## 2.0.1
 

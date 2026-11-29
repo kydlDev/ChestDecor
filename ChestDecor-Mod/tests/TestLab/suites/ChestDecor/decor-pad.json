@@ -1,0 +1,64 @@
+{
+  "name": "decor-pad",
+  "description": "KydlCore D-177: the gamepad combo (LT + LB + Y, Customize Pad) is read like the K key: with no chest looked at it is refused (nothing opens). Controller support is offered, not tested with a real controller.",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "chestdecor.arena",
+      "contains": "arena at"
+    },
+    {
+      "do": "hook",
+      "name": "chestdecor.editorOpen",
+      "expect": false,
+      "label": "closed at the start"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padCombos",
+      "contains": "General/Customize Pad",
+      "label": "the combo is bound and listed"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padComboPress",
+      "args": {
+        "id": "General/Customize Pad"
+      },
+      "contains": "General/Customize Pad"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "chestdecor.editorOpen",
+      "expect": false,
+      "label": "no chest looked at: the combo opens nothing"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "logContains",
+      "source": "ChestDecor",
+      "text": "pressed (test press",
+      "expect": true,
+      "label": "the combo was read by the opener"
+    },
+    {
+      "check": "noErrors",
+      "source": "ChestDecor"
+    }
+  ]
+}

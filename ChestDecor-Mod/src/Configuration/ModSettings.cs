@@ -17,6 +17,8 @@ internal static class ModSettings
     // [General]
     public static ConfigEntry<bool> EnableMod;
     public static ConfigEntry<KeyboardShortcut> Hotkey;
+    /// Gamepad combo (KydlCore D-177) for the same action as Hotkey. "None" = off.
+    public static KyPadCombo DecorPad;
     public static ConfigEntry<bool> RequireAccess;
     public static ConfigEntry<bool> OnlyPlayerBuilt;
     public static ConfigEntry<bool> ShowHoverHint;
@@ -116,6 +118,7 @@ internal static class ModSettings
             ConfigOrder.First("Switches Chest Decor on / off while playing. Off: no hotkey, no hover hint and no window; decorated chests keep their look."));
         Hotkey = c.Bind("General", "Customize Hotkey", new KeyboardShortcut(KeyCode.K),
             "Look at a chest and press this key to open the decorate window (colours, attachments, positions).");
+        DecorPad = KyPadCombo.Bind(c, "General", "Customize Pad", "JoyLTrigger+JoyLBumper+JoyButtonY", "Gamepad combo (hold LT + LB, press Y): look at a chest and open the decorate window (same as the Customize Hotkey).");
         RequireAccess = c.Bind("General", "Require Chest Access", true,
             "Only allow decorating chests you could also open (private chests, wards).");
         OnlyPlayerBuilt = c.Bind("General", "Only Player Built Chests", true,

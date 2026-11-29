@@ -56,6 +56,11 @@ internal static class ContainerHoverPatch
     private static string Hint()
     {
         if (RuleLog.IsOn()) ModLog.Every("ContainerHoverPatch.Hint", 2d, $"ContainerHoverPatch.Hint: hotkey={ModSettings.Hotkey.Value}");
+        if (ZInput.IsGamepadActive())
+        {
+            string glyphs = ModSettings.DecorPad.Glyphs();
+            { var padHint = $"\n[<color=yellow><b>{glyphs}</b></color>] Decorate chest"; if (RuleLog.IsOn()) ModLog.Every("ContainerHoverPatch.Hint:pad", 2d, $"ContainerHoverPatch.Hint: returns {padHint} (gamepad)"); return padHint; }
+        }
         var key = ModSettings.Hotkey.Value;
         if (_hint == null || !key.Equals(_hintKey))
         {

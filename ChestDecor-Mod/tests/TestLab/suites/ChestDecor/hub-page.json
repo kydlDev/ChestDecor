@@ -3,15 +3,46 @@
   "description": "The mod is listed in the KY hub (its config entries are the automatic Settings tab) and the hub opens to it",
   "timeout": 60,
   "steps": [
-    { "do": "hook", "name": "chestdecor.arena", "contains": "arena at" },
-    { "do": "hook", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.chestdecor" }, "expect": true },
-    { "do": "wait", "seconds": 1 },
-    { "do": "hook", "name": "kc.hubMods", "contains": "com.kydldev.chestdecor" },
-    { "do": "hook", "name": "kc.hubClose" },
+    {
+      "do": "hook",
+      "name": "chestdecor.arena",
+      "contains": "arena at"
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubOpen",
+      "args": {
+        "mod": "com.kydldev.chestdecor"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubMods",
+      "contains": "com.kydldev.chestdecor"
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubClose"
+    },
     {
       "do": "console",
       "command": "killall"
     }
   ],
-  "asserts": [ { "check": "noErrors", "source": "ChestDecor" } ]
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "ChestDecor"
+    }
+  ]
 }

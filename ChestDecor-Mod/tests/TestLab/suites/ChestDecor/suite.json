@@ -156,6 +156,7 @@
                   "edit-lock",
                   "decoration-survives-relog",
                   "other-player-takes-ownership",
-                  "editor-window-opens"
+                  "editor-window-opens",
+                  "decor-pad"
               ]
 }
