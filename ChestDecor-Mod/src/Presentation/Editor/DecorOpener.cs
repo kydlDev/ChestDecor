@@ -39,7 +39,7 @@ internal static class DecorOpener
         }
 
         var player = Player.m_localPlayer;
-        if (player == null || ModSettings.Hotkey == null || !ModSettings.Hotkey.Value.IsDown()) { var returnedAt42 = ChestDecorUI.IsOpen; if (RuleLog.IsOn()) ModLog.Every("DecorOpener.Tick:42", 2d, $"DecorOpener.Tick: returns {returnedAt42} (line 42)"); return returnedAt42; }
+        if (player == null || ModSettings.Hotkey == null || !(ModSettings.Hotkey.Value.IsDown() || ModSettings.DecorPad.Down())) { var returnedAt42 = ChestDecorUI.IsOpen; if (RuleLog.IsOn()) ModLog.Every("DecorOpener.Tick:42", 2d, $"DecorOpener.Tick: returns {returnedAt42} (line 42)"); return returnedAt42; }
         ModLog.Verbose("DecorOpener: hotkey " + ModSettings.Hotkey.Value + " pressed");
         if (!PlayerCanAct(player)) { ModLog.Verbose($"DecorOpener: the player can't act right now (menu, chat, inventory) - ignored (window open={ChestDecorUI.IsOpen})"); return ChestDecorUI.IsOpen; }
 

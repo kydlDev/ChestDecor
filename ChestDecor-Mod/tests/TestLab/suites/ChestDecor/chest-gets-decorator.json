@@ -3,7 +3,11 @@
   "description": "A chest built by the player gets a decorator with colour parts and can be decorated",
   "timeout": 60,
   "steps": [
-    { "do": "hook", "name": "chestdecor.arena", "contains": "arena at" },
+    {
+      "do": "hook",
+      "name": "chestdecor.arena",
+      "contains": "arena at"
+    },
     {
       "do": "spawn",
       "prefab": "piece_chest_wood",
@@ -22,7 +26,12 @@
         "chest": "chest"
       }
     },
-    { "do": "check", "check": "lastResult", "min": 1, "label": "colour parts found" },
+    {
+      "do": "check",
+      "check": "lastResult",
+      "min": 1,
+      "label": "colour parts found"
+    },
     {
       "do": "hook",
       "name": "chestdecor.canBeDecorated",
@@ -37,6 +46,11 @@
     }
   ],
   "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
     {
       "check": "noErrors",
       "source": "ChestDecor"

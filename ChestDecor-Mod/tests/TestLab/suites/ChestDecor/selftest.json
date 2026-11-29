@@ -3,7 +3,11 @@
   "description": "ChestDecor's own in-game checks pass",
   "timeout": 60,
   "steps": [
-    { "do": "hook", "name": "chestdecor.arena", "contains": "arena at" },
+    {
+      "do": "hook",
+      "name": "chestdecor.arena",
+      "contains": "arena at"
+    },
     {
       "do": "wait",
       "seconds": 6
@@ -20,6 +24,11 @@
     }
   ],
   "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
     {
       "check": "noErrors",
       "source": "ChestDecor"
