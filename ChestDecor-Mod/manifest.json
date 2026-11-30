@@ -4,7 +4,7 @@
   "website_url": "",
   "description": "Decorate your chests: colour them, attach trophies, food, produce, weapons, furniture, lights and KY-Items, then move, rotate and resize each item. Cosmetic only. Paid materials are refunded on removal.",
   "dependencies": [
-    "denikson-BepInExPack_Valheim-5.4.2351",
+    "denikson-BepInExPack_Valheim-5.4.2360",
     "KydlDev-KydlCore-1.2.0"
   ]
 }
