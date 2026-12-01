@@ -9,7 +9,7 @@
 
 ### Changed
 - The BepInExPack dependency is now 5.4.2360 (the latest on Hexium), the same as KydlCore.
-- Needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
+- Needs KydlCore 1.2.0 or newer (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
 - Debug log (`[DebugLog] Enable`): much more detailed. Every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
 
 ### Docs
@@ -82,4 +82,4 @@ First release. See the README for details.
 - **Free camera**: fly around the chest while editing, no admin rights needed.
 - **Multiplayer**: one editor per chest, data stored on the chest, cosmetic only so players without the mod can still join.
 - **Config and debug**: hotkey, limits, ignored ingredients, extra decor prefabs, and a catalog dump for checking the item list.
-- Requires BepInEx 5 and Jotunn.
+- Requires BepInEx 5.

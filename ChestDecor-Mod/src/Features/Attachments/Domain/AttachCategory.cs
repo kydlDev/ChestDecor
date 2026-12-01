@@ -36,7 +36,7 @@ public enum AttachCategory
     /// </summary>
     Produce = 512,
     /// <summary>
-    /// Items and pieces added by the user's other mods (BepInEx GUID "com.kydldev.*", found through Jotunn's ModRegistry), plus every
+    /// Items and pieces added by the user's other mods (BepInEx GUID "com.kydldev.*"), plus every
     /// piece in the shared "KY-Items" build category. They keep their normal categories too (user, 2026-10-26). The filter button is
     /// only shown while at least one of them is listed. See <see cref="KyItems"/>.
     /// </summary>
