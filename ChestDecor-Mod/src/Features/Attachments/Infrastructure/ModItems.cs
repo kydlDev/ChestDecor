@@ -9,7 +9,7 @@ namespace ChestDecor;
 /// <summary>
 /// The user's own items (user, 2026-10-26: "if the player has any of my mods installed, have the items from them show up in the chest decor
 /// categories, with a category KY-Items, only visible if any of my mods with items exist").
-/// Since 2.0.0 the list comes from KydlCore's KY-Items registry (<c>KydlCore.Features.Items.Contracts.KyItems</c>: the Jotunn items / pieces of every
+/// Since 2.0.0 the list comes from KydlCore's KY-Items registry (<c>KydlCore.Features.Items.Contracts.KyItems</c>: the contributed items / pieces of every
 /// "com.kydldev.*" mod, the hammer pieces of the KY-Items build category and what mods registered), so a new mod of the user needs no
 /// change here. ChestDecor leaves out its own entries (nothing to attach to itself) and gives the rest the KyItems flag on top of their
 /// normal categories (the catalog lists them by rule: always, when they have a model).

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace ChestDecor.Ui;
 
 /// <summary>
-/// Player-facing text of the decorate window, English only (user rule: no other languages). Shared by the game (registered with Jotunn in
+/// Player-facing text of the decorate window, English only (user rule: no other languages). Shared by the game (registered in
 /// Plugin.Awake through KydlCore.Common.Loc) and the Unity preview (English). Every key starts with "chestdecor_" so it never clashes with another mod.
 /// {0} {1} are filled in by the caller.
 /// </summary>
@@ -71,7 +71,7 @@ internal static class UiText
         { "chestdecor_note_pos2", "Remove takes the item off the chest (and drops the materials it cost at your feet)." },
     };
 
-    /// English text (the Unity preview; the game reads the same table through Jotunn).
+    /// English text (the Unity preview; the game reads the same table through KydlCore.Common.Loc).
     internal static string English(string key)
     {
         string s;
