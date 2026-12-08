@@ -390,7 +390,7 @@ internal sealed class AttachPage : IAttachActions
     private static AttachRowData RowOf(Player player, AttachEntry entry, bool full)
     {
         bool ok = AttachCost.Evaluate(player, entry, out string reason);
-        string cost = AttachCost.Describe(entry);
+        string cost = AttachCostText.Describe(entry);
         var row = new AttachRowData
         {
             Icon = entry.Icon,
