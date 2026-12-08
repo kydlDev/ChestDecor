@@ -29,11 +29,13 @@ internal static class ChestDecorUI
         WindowId = "editor"; // KyUi window id (Core builds guid + ":" + id); the input lock and Escape belong to Core
 
     internal const float DistanceLogSeconds = 5f;
-
-    internal static DecorWindowView _view;
     private static KyWindow _win; // the window as Core knows it (null while closed)
     private static int _closedFrame = -100;
-    internal static float _nextBeat, _nextDistanceLog;
+
+    internal static DecorWindowView WindowView { get; set; }
+    internal static float NextBeatAt { get; set; }
+
+    internal static float NextDistanceLogAt { get; set; }
 
     // attachments of the open chest: what is saved, and what is shown (saved + unsaved position edits)
     internal static List<ChestAttachment> SavedAtt { get; set; } = new();
@@ -42,7 +44,7 @@ internal static class ChestDecorUI
     /// The chest the window is open for (null while closed). For the pages.
     internal static ChestDecorator Decor { get; private set; }
 
-    internal static ChestDecorTab Tab => _view != null ? (ChestDecorTab)_view.Tab : ChestDecorTab.Colors;
+    internal static ChestDecorTab Tab => WindowView != null ? (ChestDecorTab)WindowView.Tab : ChestDecorTab.Colors;
 
     internal static bool IsOpen { get; private set; }
 
@@ -104,7 +106,7 @@ internal static class ChestDecorUI
         try
         {
             Decor = decor;
-            _nextBeat = Time.unscaledTime + ChestDecorator.LockHeartbeatSeconds;
+            NextBeatAt = Time.unscaledTime + ChestDecorator.LockHeartbeatSeconds;
             SavedAtt = decor.LoadSavedAttachments();
             WorkAtt = ChestAttachment.CloneList(SavedAtt);
             decor.BeginEdit();
@@ -171,29 +173,29 @@ internal static class ChestDecorUI
     /// <summary>Builds the window's content when Core asks for it (the three pages that are on).</summary>
     private static VisualElement BuildWindow(ChestDecorator decor, bool[] pages)
     {
-        _view = new DecorWindowView(T, EditorGuards.ChestName(), Close, OnTab, pages, ModSettings.CameraOn);
+        WindowView = new DecorWindowView(T, EditorGuards.ChestName(), Close, OnTab, pages, ModSettings.CameraOn);
         if (pages[(int)ChestDecorTab.Colors])
         {
-            ColorsPage.Open(decor, _view.Pages[(int)ChestDecorTab.Colors]);
+            ColorsPage.Open(decor, WindowView.Pages[(int)ChestDecorTab.Colors]);
         }
 
         if (pages[(int)ChestDecorTab.Attach])
         {
-            AttachPage.Open(_view.Pages[(int)ChestDecorTab.Attach]);
+            AttachPage.Open(WindowView.Pages[(int)ChestDecorTab.Attach]);
         }
 
         if (pages[(int)ChestDecorTab.Position])
         {
-            PositionPage.Open(_view.Pages[(int)ChestDecorTab.Position]);
+            PositionPage.Open(WindowView.Pages[(int)ChestDecorTab.Position]);
         }
 
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestDecorUI.BuildWindow", RuleLog.StatusSeconds,
-                $"ChestDecorUI.BuildWindow: returns {_view.Window} - pages {string.Join("/", pages)}");
+                $"ChestDecorUI.BuildWindow: returns {WindowView.Window} - pages {string.Join("/", pages)}");
         }
 
-        return _view.Window;
+        return WindowView.Window;
     }
 
     internal static void Close()
@@ -201,7 +203,7 @@ internal static class ChestDecorUI
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestDecorUI.Close", RuleLog.StatusSeconds,
-                $"ChestDecorUI.Close: window open={_view != null}");
+                $"ChestDecorUI.Close: window open={WindowView != null}");
         }
 
         if (!IsOpen)
@@ -232,7 +234,7 @@ internal static class ChestDecorUI
             return;
         }
 
-        ModLog.Verbose($"ChestDecorUI: Core closed the window (Escape), window open={_view != null}");
+        ModLog.Verbose($"ChestDecorUI: Core closed the window (Escape), window open={WindowView != null}");
         Teardown(null);
     }
 
@@ -288,9 +290,9 @@ internal static class ChestDecorUI
             {
                 win.Close(); // off Core's UI root, input lock released with the last window
             }
-            else if (_view != null)
+            else if (WindowView != null)
             {
-                _view.Window.RemoveFromHierarchy();
+                WindowView.Window.RemoveFromHierarchy();
             }
             else
             {
@@ -302,7 +304,7 @@ internal static class ChestDecorUI
             ModLog.Warn("Removing the window failed: " + e.Message);
         }
 
-        _view = null;
+        WindowView = null;
         Decor = null;
         try
         {
@@ -341,7 +343,7 @@ internal static class ChestDecorUI
         {
             ModLog.Verbose($"ChestDecorUI: {closeReason} - closing");
             Close();
-            ModLog.Verbose($"ChestDecorUI.Tick: returns - {closeReason}, window closed={_view == null}");
+            ModLog.Verbose($"ChestDecorUI.Tick: returns - {closeReason}, window closed={WindowView == null}");
             return;
         }
 

@@ -83,7 +83,7 @@ internal static class AttachCatalog
         "DvergerStaffFire", "DvergerStaffHeal", "DvergerStaffIce", "MushroomBlue", "piece_barber"
     };
 
-    internal static string[] _hiddenTokens;
+    internal static string[] HiddenTokenCache { get; set; }
 
     /// <summary>
     ///     How many listed entries carry the KyItems flag (the KY-Items filter button is shown only when this is above

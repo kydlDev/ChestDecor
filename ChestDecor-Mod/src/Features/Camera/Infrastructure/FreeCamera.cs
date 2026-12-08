@@ -35,8 +35,6 @@ internal static class FreeCamera
     private const int MaxFaultStreak = 3; // this many windows in a row switch it off for the session
     internal const float Tolerance = 0.001f; // scroll below this is no input; loop bounds allow this much rounding
     internal const float ZoomLogSteps = 2f; // the zoom is logged when it crosses a half metre
-
-    internal static bool _engaged; // we are driving the camera instead of the game
     private static bool _looking; // right mouse button drag in progress
     private static bool _faulted; // it kept failing (or its patch is missing): stay off for the rest of the session
     private static bool _windowFaulted; // it threw in the window that is open, or was last open
@@ -44,15 +42,18 @@ internal static class FreeCamera
     private static bool _hintShown;
 
     private static Vector3 _lastMouse;
-    internal static float _yaw; // the last accepted (free) spot
-    internal static float _pitch;
-    internal static float _zoom; // metres from the chest's box
-    internal static string _stoppedBy; // for the log: what the last refused move ran into (null = moving freely)
 
     internal static readonly CameraSpot
         Current = new(); // this frame's chest (one instance: nothing allocated per frame)
 
     private static readonly CameraInput Frame = new(); // this frame's camera input
+
+    internal static bool IsEngaged { get; set; } // we are driving the camera instead of the game
+    internal static float ViewYaw { get; set; } // the last accepted (free) spot
+    internal static float ViewPitch { get; set; }
+    internal static float ViewZoom { get; set; } // metres from the chest's box
+
+    internal static string StoppedBy { get; set; } // last refused move ran into this (null = free)
 
     internal static bool IsArmed { get; private set; }
 
@@ -69,7 +70,7 @@ internal static class FreeCamera
         _windowFaulted = false;
 
         IsArmed = !_faulted;
-        _engaged = false;
+        IsEngaged = false;
         _looking = false;
         _lastMouse = Input.mousePosition;
 
@@ -86,13 +87,13 @@ internal static class FreeCamera
     /// <summary>Called when the window closes: the game camera takes over again on the next frame.</summary>
     internal static void End()
     {
-        if (_engaged)
+        if (IsEngaged)
         {
             ModLog.Verbose($"FreeCamera: released to the game camera (armed={IsArmed}, looking={_looking})");
         }
 
         IsArmed = false;
-        _engaged = false;
+        IsEngaged = false;
         _looking = false;
     }
 
@@ -103,7 +104,7 @@ internal static class FreeCamera
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"FreeCamera.Unavailable: faulted={_faulted}, engaged={_engaged}");
+            ModLog.Verbose($"FreeCamera.Unavailable: faulted={_faulted}, engaged={IsEngaged}");
         }
 
         _faulted = true;
@@ -142,12 +143,12 @@ internal static class FreeCamera
 
         if (idle == null && Frame.Reset)
         {
-            if (_engaged)
+            if (IsEngaged)
             {
-                ModLog.Verbose($"FreeCamera: F - back to the game camera (yaw {_yaw:0}, zoom {_zoom:0.0})");
+                ModLog.Verbose($"FreeCamera: F - back to the game camera (yaw {ViewYaw:0}, zoom {ViewZoom:0.0})");
             }
 
-            _engaged = false; // hand the camera back to the game
+            IsEngaged = false; // hand the camera back to the game
             idle = "F pressed";
         }
 
@@ -167,7 +168,7 @@ internal static class FreeCamera
         {
             ModLog.Every("FreeCamera.Apply", RuleLog.StatusSeconds,
                 $"FreeCamera.Apply: camera {(pos.HasValue ? "placed at " + pos.Value : "left to the game")} " +
-                $"(idle: {idle ?? "no"}, engaged {_engaged})");
+                $"(idle: {idle ?? "no"}, engaged {IsEngaged})");
         }
     }
 
@@ -189,7 +190,7 @@ internal static class FreeCamera
         }
         else if (!ModSettings.CameraOn || GameCamera.InFreeFly())
         {
-            _engaged = false;
+            IsEngaged = false;
             _looking = false;
             reason = "camera off or free fly";
         }
@@ -270,7 +271,7 @@ internal static class FreeCamera
     /// </summary>
     private static Vector3? Drive(Transform cam, CameraInput input, float max)
     {
-        bool engaged = _engaged || (input.Any && Engage(cam, Current, max));
+        bool engaged = IsEngaged || (input.Any && Engage(cam, Current, max));
         Vector3? pos = engaged ? Move(input, max) : null;
         if (RuleLog.IsOn())
         {
@@ -291,10 +292,10 @@ internal static class FreeCamera
         float degrees = speed * DegreesPerSpeed * mult * dt;
 
         // A (x = -1) moves the camera to its left around the chest; W (y = +1) goes up and looks down more
-        float yaw = _yaw + input.Look.x * sens - input.Keys.x * degrees;
-        float pitch = CameraOrbit.ClampPitch(_pitch - input.Look.y * sens + input.Keys.y * degrees);
+        float yaw = ViewYaw + input.Look.x * sens - input.Keys.x * degrees;
+        float pitch = CameraOrbit.ClampPitch(ViewPitch - input.Look.y * sens + input.Keys.y * degrees);
         float zoom = CameraOrbit.ClampDistance(
-            _zoom - (input.Scroll * ZoomStep * mult + input.Keys.z * speed * mult * dt),
+            ViewZoom - (input.Scroll * ZoomStep * mult + input.Keys.z * speed * mult * dt),
             max);
         Vector3? pos = CameraPlacement.Place(yaw, pitch, zoom, max);
         if (RuleLog.IsOn())
@@ -319,14 +320,14 @@ internal static class FreeCamera
         float zoom =
             CameraOrbit.ClampDistance(CameraOrbit.BoxDistance(spot.Box, spot.Root.InverseTransformPoint(cam.position)),
                 max);
-        _stoppedBy = null;
+        StoppedBy = null;
         if (!CameraPlacement.FindFreeSpot(spot, yaw, pitch, zoom, out _))
         {
             ModLog.Info(
                 $"FreeCamera: no free spot 1 m or more from the chest (walls / ceiling / floor too close) - the game " +
                 $"camera stays (zoom={zoom}, yaw={yaw}, pitch={pitch})");
             ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_no_camera_room"));
-            _engaged = false;
+            IsEngaged = false;
             {
                 if (RuleLog.IsOn())
                 {
@@ -338,9 +339,10 @@ internal static class FreeCamera
             }
         }
 
-        _engaged = true;
-        ModLog.Verbose("FreeCamera: took over (yaw " + _yaw.ToString("0") + ", pitch " + _pitch.ToString("0") + ", " +
-                       _zoom.ToString("0.0") + " m from the chest)");
+        IsEngaged = true;
+        ModLog.Verbose("FreeCamera: took over (yaw " + ViewYaw.ToString("0") + ", pitch " + ViewPitch.ToString("0") +
+                       ", " +
+                       ViewZoom.ToString("0.0") + " m from the chest)");
         return true;
     }
 }
