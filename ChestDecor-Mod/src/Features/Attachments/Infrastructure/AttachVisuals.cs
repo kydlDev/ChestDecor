@@ -19,7 +19,12 @@ internal static class AttachVisuals
 
     public static void ClearCache()
     {
+        int was = Cache.Count;
         Cache.Clear();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"AttachVisuals.ClearCache: {was} cached model(s) dropped");
+        }
     }
 
     public static AttachVisualModel GetModel(GameObject prefab)

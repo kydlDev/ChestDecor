@@ -14,14 +14,26 @@ internal static class Functions
     /// Expected outcome: true only when both switches are on.
     internal static bool IsOn(bool enableAll, bool own)
     {
-        return enableAll && own;
+        bool returnedAt17 = enableAll && own;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Functions.IsOn:17", 2d, $"Functions.IsOn: returns {returnedAt17}");
+        }
+
+        return returnedAt17;
     }
 
     /// Which of the three window pages are shown: Colours, Attach items, Position items (the last two belong to
     /// Attachments).
     internal static bool[] Pages(bool colours, bool attachments)
     {
-        return new[] { colours, attachments, attachments };
+        bool[] returnedAt24 = new[] { colours, attachments, attachments };
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Functions.Pages:24", 2d, $"Functions.Pages: returns {returnedAt24}");
+        }
+
+        return returnedAt24;
     }
 
     /// The first page that is shown, or -1 when none is (then the window has nothing to show and is not opened).
@@ -72,6 +84,12 @@ internal static class Functions
     /// True when `page` exists and is shown.
     internal static bool PageShown(bool[] pages, int page)
     {
-        return pages != null && page >= 0 && page < pages.Length && pages[page];
+        bool returnedAt75 = pages != null && page >= 0 && page < pages.Length && pages[page];
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Functions.PageShown:75", 2d, $"Functions.PageShown: returns {returnedAt75}");
+        }
+
+        return returnedAt75;
     }
 }

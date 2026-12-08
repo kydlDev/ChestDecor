@@ -45,6 +45,11 @@ internal sealed class PositionPage : IPositionActions
 
     public void Remove(int index)
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PositionPage.Remove", 2d, $"PositionPage.Remove(index={index})");
+        }
+
         AttachmentRemoval.Remove(index);
     }
 
@@ -187,6 +192,11 @@ internal sealed class PositionPage : IPositionActions
 
     internal static void Close()
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PositionPage.Close: page open={_page != null}");
+        }
+
         _page = null;
     }
 
@@ -246,7 +256,12 @@ internal sealed class PositionPage : IPositionActions
 
     private void ShowStatus()
     {
-        _view.ShowStatus(!ChestAttachment.Same(ChestDecorUI.WorkAtt, ChestDecorUI.SavedAtt));
+        bool changed = !ChestAttachment.Same(ChestDecorUI.WorkAtt, ChestDecorUI.SavedAtt);
+        _view.ShowStatus(changed);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"PositionPage.ShowStatus: unsaved changes={changed}");
+        }
     }
 
     private static string NameOf(string prefab)
@@ -316,7 +331,14 @@ internal sealed class PositionPage : IPositionActions
 
     private static string Range(Bounds b, int k)
     {
-        return PlacementLimits.Low(b, k).ToString("0.00") + ".." + PlacementLimits.High(b, k).ToString("0.00");
+        string returnedAt319 = PlacementLimits.Low(b, k).ToString("0.00") + ".." +
+                               PlacementLimits.High(b, k).ToString("0.00");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PositionPage.Range:319", 2d, $"PositionPage.Range: returns {returnedAt319}");
+        }
+
+        return returnedAt319;
     }
 
     /// <summary>
@@ -446,6 +468,12 @@ internal sealed class PositionPage : IPositionActions
     private static float Wrap360(float degrees)
     {
         float d = degrees % 360f;
-        return d < 0f ? d + 360f : d;
+        float returnedAt449 = d < 0f ? d + 360f : d;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PositionPage.Wrap360:449", 2d, $"PositionPage.Wrap360: returns {returnedAt449}");
+        }
+
+        return returnedAt449;
     }
 }

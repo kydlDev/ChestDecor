@@ -1,3 +1,4 @@
+using ChestDecor.Core;
 using KydlCore.Common;
 using KydlCore.Core;
 
@@ -14,7 +15,13 @@ internal sealed class CameraFeature : IFeature
 
     public bool IsEnabled()
     {
-        return ModSettings.On && ModSettings.FreeCameraEnabled.Value;
+        bool returnedAt17 = ModSettings.On && ModSettings.FreeCameraEnabled.Value;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CameraFeature.IsEnabled:17", 2d, $"CameraFeature.IsEnabled: returns {returnedAt17}");
+        }
+
+        return returnedAt17;
     }
 
     public bool Start()

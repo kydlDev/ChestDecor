@@ -311,7 +311,13 @@ public class ChestDecorator : MonoBehaviour
 
     internal static string ZoneKey(string materialKey, int zone)
     {
-        return ChestPartScanner.ZoneKey(materialKey, zone);
+        string returnedAt314 = ChestPartScanner.ZoneKey(materialKey, zone);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorator.ZoneKey:314", 2d, $"ChestDecorator.ZoneKey: returns {returnedAt314}");
+        }
+
+        return returnedAt314;
     }
 
     // ------------------------------------------------------------------------------------------------ Applying colours
@@ -437,6 +443,11 @@ public class ChestDecorator : MonoBehaviour
     /// <summary>While the editor is open, changes from other players must not overwrite the local preview.</summary>
     public void BeginEdit()
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"Slot.BeginEdit: was editing={_editing}");
+        }
+
         _editing = true;
     }
 
@@ -582,7 +593,14 @@ public class ChestDecorator : MonoBehaviour
 
     private bool IsAttachment(Transform t)
     {
-        return _view != null && _view.IsAttachment(t);
+        bool returnedAt585 = _view != null && _view.IsAttachment(t);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorator.IsAttachment:585", 2d,
+                $"ChestDecorator.IsAttachment: returns {returnedAt585}");
+        }
+
+        return returnedAt585;
     }
 
     /// <summary>
@@ -591,6 +609,11 @@ public class ChestDecorator : MonoBehaviour
     /// </summary>
     public void ShowAttachments(IList<ChestAttachment> list)
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorator.ShowAttachments", 2d, $"ChestDecorator.ShowAttachments(list={list})");
+        }
+
         _view.ShowAttachments(list);
     }
 
@@ -599,7 +622,13 @@ public class ChestDecorator : MonoBehaviour
     /// </summary>
     public Bounds ExtentOf(ChestAttachment a)
     {
-        return _view.ExtentOf(a);
+        Bounds returnedAt602 = _view.ExtentOf(a);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorator.ExtentOf:602", 2d, $"ChestDecorator.ExtentOf: returns {returnedAt602}");
+        }
+
+        return returnedAt602;
     }
 
     /// <summary>
@@ -607,31 +636,68 @@ public class ChestDecorator : MonoBehaviour
     /// </summary>
     public ChestAttachment CreateDefault(string prefab, int index)
     {
-        return _view.CreateDefault(prefab, index);
+        ChestAttachment returnedAt610 = _view.CreateDefault(prefab, index);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorator.CreateDefault:610", 2d,
+                $"ChestDecorator.CreateDefault: returns {returnedAt610}");
+        }
+
+        return returnedAt610;
     }
 
     public LockResult TryLock(Player player, out string holder)
     {
-        return _lock.TryLock(player, out holder);
+        LockResult returnedAt615 = _lock.TryLock(player, out holder);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorator.TryLock:615", 2d, $"ChestDecorator.TryLock: returns {returnedAt615}");
+        }
+
+        return returnedAt615;
     }
 
     public bool HoldsLock()
     {
-        return _lock != null && _lock.HoldsLock();
+        bool returnedAt620 = _lock != null && _lock.HoldsLock();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorator.HoldsLock:620", 2d, $"ChestDecorator.HoldsLock: returns {returnedAt620}");
+        }
+
+        return returnedAt620;
     }
 
     public string LockHolderName()
     {
-        return _lock != null ? _lock.LockHolderName() : null;
+        string returnedAt625 = _lock != null ? _lock.LockHolderName() : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorator.LockHolderName:625", 2d,
+                $"ChestDecorator.LockHolderName: returns {returnedAt625}");
+        }
+
+        return returnedAt625;
     }
 
     public bool Heartbeat()
     {
-        return _lock != null && _lock.Heartbeat();
+        bool returnedAt630 = _lock != null && _lock.Heartbeat();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorator.Heartbeat:630", 2d, $"ChestDecorator.Heartbeat: returns {returnedAt630}");
+        }
+
+        return returnedAt630;
     }
 
     public void Unlock()
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ChestDecorator.Unlock: lock held={_lock != null}");
+        }
+
         if (_lock != null)
         {
             _lock.Unlock();

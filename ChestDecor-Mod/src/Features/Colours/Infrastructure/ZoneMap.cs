@@ -48,7 +48,12 @@ internal class ZoneMap
     /// <summary>Forgets every analysed texture (the world was left, or the plugin is being unloaded).</summary>
     public static void Clear()
     {
+        int was = Cache.Count;
         Cache.Clear();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ZoneMap.Clear: {was} split(s) dropped");
+        }
     }
 
     /// <summary>Returns the 2-zone split of this texture, or null if it is a single part / can't be read.</summary>
@@ -410,7 +415,13 @@ internal class ZoneMap
 
     private static float Sq(float v)
     {
-        return v * v;
+        float returnedAt413 = v * v;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ZoneMap.Sq:413", 2d, $"ZoneMap.Sq: returns {returnedAt413}");
+        }
+
+        return returnedAt413;
     }
 
     private static float Smooth(float a, float b, float x)
@@ -521,7 +532,13 @@ internal class ZoneMap
 
     private static byte ToByte(float v)
     {
-        return (byte)(Mathf.Clamp01(v) * 255f + 0.5f);
+        byte returnedAt524 = (byte)(Mathf.Clamp01(v) * 255f + 0.5f);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ZoneMap.ToByte:524", 2d, $"ZoneMap.ToByte: returns {returnedAt524}");
+        }
+
+        return returnedAt524;
     }
 
     // ------------------------------------------------------------------------------------------------ Debug dump

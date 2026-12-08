@@ -37,6 +37,11 @@ internal sealed class ChestEditLock
 
     internal ChestEditLock(ChestDecorator owner)
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestEditLock.ChestEditLock", 2d, $"ChestEditLock.ChestEditLock(owner={owner})");
+        }
+
         _owner = owner;
     }
 

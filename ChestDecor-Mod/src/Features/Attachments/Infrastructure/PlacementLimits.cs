@@ -26,13 +26,25 @@ internal static class PlacementLimits
     /// <summary>Lowest allowed position (the item's middle) on an axis: 10 cm outside the chest's low side.</summary>
     public static float Low(Bounds chest, int axis)
     {
-        return chest.min[axis] - Margin;
+        float returnedAt29 = chest.min[axis] - Margin;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PlacementLimits.Low:29", 2d, $"PlacementLimits.Low: returns {returnedAt29}");
+        }
+
+        return returnedAt29;
     }
 
     /// <summary>Highest allowed position (the item's middle) on an axis: 10 cm outside the chest's high side.</summary>
     public static float High(Bounds chest, int axis)
     {
-        return chest.max[axis] + Margin;
+        float returnedAt35 = chest.max[axis] + Margin;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PlacementLimits.High:35", 2d, $"PlacementLimits.High: returns {returnedAt35}");
+        }
+
+        return returnedAt35;
     }
 
     /// <summary>True when the position is deeper than <see cref="Margin" /> inside the chest.</summary>
@@ -111,7 +123,13 @@ internal static class PlacementLimits
     /// <summary>True when the position breaks neither rule (inside the range, not too deep).</summary>
     public static bool Allowed(Vector3 p, Bounds chest)
     {
-        return ClampToRange(p, chest) == p && !TooDeep(p, chest);
+        bool returnedAt114 = ClampToRange(p, chest) == p && !TooDeep(p, chest);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PlacementLimits.Allowed:114", 2d, $"PlacementLimits.Allowed: returns {returnedAt114}");
+        }
+
+        return returnedAt114;
     }
 
     /// <summary>

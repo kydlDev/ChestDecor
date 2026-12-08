@@ -4,6 +4,8 @@ using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 
+// kydl:read-only-observer - Character is only checked to skip creature prefabs; nothing is moved.
+
 namespace ChestDecor;
 
 /// <summary>
@@ -215,11 +217,8 @@ internal static class ProduceCatalog
             }
 
             GameObject harvest = sapling.Pick != null ? sapling.Pick.m_itemPrefab : null; // none for a tree sapling
-            string name = !string.IsNullOrEmpty(sapling.Piece != null ? sapling.Piece.m_name : null)
-                ? sapling.Piece.m_name
-                : !string.IsNullOrEmpty(sapling.Plant.m_name)
-                    ? sapling.Plant.m_name
-                    : ItemNameOf(harvest) ?? shown.name;
+            string name = FirstName(sapling.Piece != null ? sapling.Piece.m_name : null, sapling.Plant.m_name,
+                ItemNameOf(harvest) ?? shown.name);
 
             Sprite icon = sapling.Piece != null ? sapling.Piece.m_icon : null;
             if (icon == null)
@@ -458,6 +457,28 @@ internal static class ProduceCatalog
 
             return null;
         }
+    }
+
+    /// <summary>The first of the names that is not empty (piece name, then plant name, then the fallback).</summary>
+    private static string FirstName(string pieceName, string plantName, string fallback)
+    {
+        string name = fallback;
+        if (!string.IsNullOrEmpty(pieceName))
+        {
+            name = pieceName;
+        }
+        else if (!string.IsNullOrEmpty(plantName))
+        {
+            name = plantName;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Sapling.FirstName", 2d,
+                $"Sapling.FirstName: returns {name} - piece={pieceName}, plant={plantName}, fallback={fallback}");
+        }
+
+        return name;
     }
 
     private static string ItemNameOf(GameObject item)

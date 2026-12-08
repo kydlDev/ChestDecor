@@ -1,3 +1,4 @@
+using ChestDecor.Core;
 using KydlCore.Common;
 using KydlCore.Core;
 
@@ -14,7 +15,13 @@ internal sealed class DecorationFeature : IFeature
 
     public bool IsEnabled()
     {
-        return ModSettings.On;
+        bool returnedAt17 = ModSettings.On;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DecorationFeature.IsEnabled:17", 2d, $"DecorationFeature.IsEnabled: returns {returnedAt17}");
+        }
+
+        return returnedAt17;
     }
 
     public bool Start()

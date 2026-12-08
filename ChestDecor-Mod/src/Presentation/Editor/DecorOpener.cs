@@ -158,6 +158,7 @@ internal static class DecorOpener
                        (holder != null ? " (holder " + holder + ")" : ""));
         if (result == ChestDecorator.LockResult.Busy)
         {
+            ModLog.Verbose($"DecorOpener.Tick: refused - lock busy, holder={holder}");
             return Refuse(holder + " is already editing this chest.", "busy");
         }
 
