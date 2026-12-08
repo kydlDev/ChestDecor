@@ -23,6 +23,8 @@ internal static class ChestDecorUI
     private const string
         WindowId = "editor"; // KyUi window id (Core builds guid + ":" + id); the input lock and Escape belong to Core
 
+    private const float DistanceLogSeconds = 5f;
+
     private static DecorWindowView _view;
     private static KyWindow _win; // the window as Core knows it (null while closed)
     private static int _closedFrame = -100;
@@ -37,10 +39,10 @@ internal static class ChestDecorUI
 
     internal static ChestDecorTab Tab => _view != null ? (ChestDecorTab)_view.Tab : ChestDecorTab.Colors;
 
-    public static bool IsOpen { get; private set; }
+    internal static bool IsOpen { get; private set; }
 
     /// True while the window is open and for the frame after it closes, so Esc doesn't also open the game menu.
-    public static bool BlocksMenu => IsOpen || Time.frameCount <= _closedFrame + 1;
+    internal static bool BlocksMenu => IsOpen || Time.frameCount <= _closedFrame + 1;
 
     /// True while a text box (hex code, search, a slider's number box) has the keyboard, so letters must not move the
     /// camera.
@@ -184,40 +186,16 @@ internal static class ChestDecorUI
 
     // --- open / close
     // ------------------------------------------------------------------------------------------------------------
-    public static void Open(ChestDecorator decor)
+    internal static void Open(ChestDecorator decor)
     {
         if (IsOpen)
         {
             Close();
         }
 
-        if (KyUi.Root == null)
+        if (!CanOpen(decor, out bool[] pages))
         {
-            Toast(T("chestdecor_toast_ui_not_ready"));
-            ModLog.Warn(
-                $"ChestDecorUI: the Core UI root is missing - window not opened (colours on={ModSettings.ColoursOn}, " +
-                $"attachments on={ModSettings.AttachmentsOn})");
-            return;
-        }
-
-        bool[] pages =
-            Functions.Pages(ModSettings.ColoursOn,
-                ModSettings.AttachmentsOn); // a switched-off functionality has no page (PROJECT_RULES 11)
-        if (Functions.FirstPage(pages) < 0)
-        {
-            Toast(T("chestdecor_toast_all_off"));
-            ModLog.Verbose(
-                $"ChestDecorUI: no page is on ([Colours] / [Attachments] Enable off) - window not opened (colours " +
-                $"on={ModSettings.ColoursOn}, attachments on={ModSettings.AttachmentsOn})");
-            return;
-        }
-
-        // the caller took the chest's editor lock; make sure we still are the one editor
-        if (!decor.HoldsLock())
-        {
-            string holder = decor.LockHolderName();
-            Toast((holder ?? "Another player") + " is already editing this chest.");
-            ModLog.Verbose("ChestDecorUI: lock lost before opening (holder " + (holder ?? "?") + ")");
+            ModLog.Verbose($"ChestDecorUI.Open: returns - not opened for '{decor.name}'");
             return;
         }
 
@@ -234,35 +212,7 @@ internal static class ChestDecorUI
             // Core builds the window AS ChestDecor (KydlCore D-086: the kit's "Ui: ..." lines get the [ChestDecor] tag
             // and follow ChestDecor's debug switch), puts it on its UI root, holds the one input lock and closes it on
             // Escape (then calls OnWindowClosed)
-            _win = KyUi.Open(Plugin.ModGuid, WindowId, () =>
-            {
-                _view = new DecorWindowView(T, ChestName(), Close, OnTab, pages, ModSettings.CameraOn);
-                if (pages[0])
-                {
-                    ColorsPage.Open(decor, _view.Pages[0]);
-                }
-
-                if (pages[1])
-                {
-                    AttachPage.Open(_view.Pages[1]);
-                }
-
-                if (pages[2])
-                {
-                    PositionPage.Open(_view.Pages[2]);
-                }
-
-                {
-                    VisualElement returnedAt123 = _view.Window;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ChestDecorUI.Open:123", RuleLog.StatusSeconds,
-                            $"ChestDecorUI.Open: returns {returnedAt123} (line 123)");
-                    }
-
-                    return returnedAt123;
-                }
-            }, OnWindowClosed);
+            _win = KyUi.Open(Plugin.ModGuid, WindowId, () => BuildWindow(decor, pages), OnWindowClosed);
             if (_win == null)
             {
                 throw new InvalidOperationException("KyUi.Open refused the window");
@@ -280,7 +230,72 @@ internal static class ChestDecorUI
         }
     }
 
-    public static void Close()
+    /// <summary>
+    ///     The window can open: Core's UI root exists, at least one page is on, and this player still holds the chest's
+    ///     editor lock. Tells the player why not otherwise.
+    /// </summary>
+    private static bool CanOpen(ChestDecorator decor, out bool[] pages)
+    {
+        // a switched-off functionality has no page (PROJECT_RULES 11)
+        pages = Functions.Pages(ModSettings.ColoursOn, ModSettings.AttachmentsOn);
+        string why = null;
+        if (KyUi.Root == null)
+        {
+            Toast(T("chestdecor_toast_ui_not_ready"));
+            why = "the Core UI root is missing";
+        }
+        else if (Functions.FirstPage(pages) < 0)
+        {
+            Toast(T("chestdecor_toast_all_off"));
+            why = "no page is on ([Colours] / [Attachments] Enable off)";
+        }
+        else if (!decor.HoldsLock())
+        {
+            // the caller took the chest's editor lock; make sure we still are the one editor
+            string holder = decor.LockHolderName();
+            Toast((holder ?? "Another player") + " is already editing this chest.");
+            why = "lock lost before opening (holder " + (holder ?? "?") + ")";
+        }
+        else
+        {
+            // every check passed: the window may open
+        }
+
+        bool can = why == null;
+        ModLog.Verbose($"ChestDecorUI.CanOpen: returns {can} - {why ?? "ok"} (colours on={ModSettings.ColoursOn}, " +
+                       $"attachments on={ModSettings.AttachmentsOn})");
+        return can;
+    }
+
+    /// <summary>Builds the window's content when Core asks for it (the three pages that are on).</summary>
+    private static VisualElement BuildWindow(ChestDecorator decor, bool[] pages)
+    {
+        _view = new DecorWindowView(T, ChestName(), Close, OnTab, pages, ModSettings.CameraOn);
+        if (pages[(int)ChestDecorTab.Colors])
+        {
+            ColorsPage.Open(decor, _view.Pages[(int)ChestDecorTab.Colors]);
+        }
+
+        if (pages[(int)ChestDecorTab.Attach])
+        {
+            AttachPage.Open(_view.Pages[(int)ChestDecorTab.Attach]);
+        }
+
+        if (pages[(int)ChestDecorTab.Position])
+        {
+            PositionPage.Open(_view.Pages[(int)ChestDecorTab.Position]);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorUI.BuildWindow", RuleLog.StatusSeconds,
+                $"ChestDecorUI.BuildWindow: returns {_view.Window} - pages {string.Join("/", pages)}");
+        }
+
+        return _view.Window;
+    }
+
+    internal static void Close()
     {
         if (RuleLog.IsOn())
         {
@@ -376,6 +391,10 @@ internal static class ChestDecorUI
             {
                 _view.Window.RemoveFromHierarchy();
             }
+            else
+            {
+                // nothing was built: nothing to remove
+            }
         }
         catch (Exception e)
         {
@@ -403,7 +422,7 @@ internal static class ChestDecorUI
     }
 
     /// Every frame while the window is open (DecorOpener.Tick).
-    public static void Tick()
+    internal static void Tick()
     {
         if (!IsOpen)
         {
@@ -416,59 +435,102 @@ internal static class ChestDecorUI
             return;
         }
 
-        if (_view == null || Decor == null || Player.m_localPlayer == null)
+        string closeReason = CloseReason();
+        if (closeReason != null)
         {
-            ModLog.Verbose(
-                $"ChestDecorUI: chest or player gone - closing (view={_view != null}, chest={Decor != null}, " +
-                $"player={Player.m_localPlayer != null})");
+            ModLog.Verbose($"ChestDecorUI: {closeReason} - closing");
             Close();
-            ModLog.Verbose($"ChestDecorUI.Tick: returns - window closed={_view == null}");
+            ModLog.Verbose($"ChestDecorUI.Tick: returns - {closeReason}, window closed={_view == null}");
             return;
         }
 
+        AttachPage.Tick();
+    }
+
+    /// <summary>
+    ///     Why the open window must close now (chest or player gone, player walked away, lock taken over), or null.
+    ///     Keeps the editor lock alive on the way.
+    /// </summary>
+    private static string CloseReason()
+    {
+        string reason = null;
+        if (_view == null || Decor == null || Player.m_localPlayer == null)
+        {
+            reason = $"chest or player gone (view={_view != null}, chest={Decor != null}, " +
+                     $"player={Player.m_localPlayer != null})";
+        }
+        else if (WalkedAway(out string distance))
+        {
+            reason = "player walked away (" + distance + ")";
+        }
+        else if (!KeepLock())
+        {
+            reason = "editor lock taken over by another player";
+        }
+        else
+        {
+            // still near the chest and still its editor: stays open
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorUI.CloseReason", RuleLog.StatusSeconds,
+                $"ChestDecorUI.CloseReason: returns {reason ?? "null (stays open)"}");
+        }
+
+        return reason;
+    }
+
+    /// <summary>The player is farther from the chest than the window allows (logs the distance now and then).</summary>
+    private static bool WalkedAway(out string distance)
+    {
         float dist = Vector3.Distance(Player.m_localPlayer.transform.position, Decor.transform.position);
         float max = ModSettings.MaxWindowDistance.Value;
         if (Time.unscaledTime >= _nextDistanceLog)
         {
-            _nextDistanceLog = Time.unscaledTime + 5f;
+            _nextDistanceLog = Time.unscaledTime + DistanceLogSeconds;
             string camera = FreeCamera.IsArmed ? "armed" : "off";
             ModLog.Verbose("ChestDecorUI: open, player " + dist.ToString("0.0") + " m from the chest (closes beyond " +
                            max + " m), free camera " + (ModSettings.CameraOn ? camera : "disabled in the config"));
         }
 
-        if (dist > max)
+        bool away = dist > max;
+        distance = dist.ToString("0.0") + " m > " + max + " m";
+        if (RuleLog.IsOn())
         {
-            ModLog.Verbose(
-                "ChestDecorUI: player walked away (" + dist.ToString("0.0") + " m > " + max + " m) - closing");
-            Close();
-            ModLog.Verbose($"ChestDecorUI.Tick: returns - walked away, window closed={_view == null}");
-            return;
+            ModLog.Every("ChestDecorUI.WalkedAway", RuleLog.StatusSeconds,
+                $"ChestDecorUI.WalkedAway: returns {away} - {dist:0.0} m, max {max} m");
         }
 
-        // keep the editor lock alive; if somebody else took the chest over, this window must go
+        return away;
+    }
+
+    /// <summary>
+    ///     Sends the editor-lock heartbeat when due. Expected outcome: returns false when another player took the chest
+    ///     over (the player is told; unsaved changes are dropped when the window closes).
+    /// </summary>
+    private static bool KeepLock()
+    {
+        bool held = true;
         if (Time.unscaledTime >= _nextBeat)
         {
             _nextBeat = Time.unscaledTime + ChestDecorator.LockHeartbeatSeconds;
-            if (!Decor.Heartbeat())
+            held = Decor.Heartbeat();
+            if (!held)
             {
                 Toast(T("chestdecor_toast_taken_over"));
-                ModLog.Info(
-                    $"ChestDecorUI: editor lock taken over by another player - window closed, unsaved changes " +
-                    $"dropped (chest={(Decor != null ? Decor.name : "none")})");
-                Close();
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ChestDecorUI.Tick:204", RuleLog.StatusSeconds,
-                            $"ChestDecorUI.Tick: returns (line 204) - window closed, open now={IsOpen}");
-                    }
-
-                    return;
-                }
+                ModLog.Info($"ChestDecorUI: editor lock taken over by another player - window closed, unsaved " +
+                            $"changes dropped (chest={Decor.name})");
             }
         }
 
-        AttachPage.Tick();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorUI.KeepLock", RuleLog.StatusSeconds,
+                $"ChestDecorUI.KeepLock: returns {held} - next beat in {_nextBeat - Time.unscaledTime:0.0} s");
+        }
+
+        return held;
     }
 
     private static void OnTab(int tab)

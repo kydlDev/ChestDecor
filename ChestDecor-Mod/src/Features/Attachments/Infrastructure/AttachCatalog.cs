@@ -62,14 +62,14 @@ internal static class AttachCatalog
     // Why candidates were left out, for the catalog dump.
     internal static readonly List<string> Excluded = new();
 
-    internal static ObjectDB _builtFor;
+    private static ObjectDB _builtFor;
 
     // The scene whose prefabs the trader prices and mob drops were read from. The item database can exist before the
     // scene does (the main menu, a world that is still loading); a list built then has no trader or drop information,
     // so it counts as stale as soon as a different scene (or the first one) shows up.
-    internal static ZNetScene _builtForScene;
-    internal static List<AttachEntry> _entries = new();
-    internal static Dictionary<string, AttachEntry> _byName = new(StringComparer.OrdinalIgnoreCase);
+    private static ZNetScene _builtForScene;
+    private static List<AttachEntry> _entries = new();
+    private static Dictionary<string, AttachEntry> _byName = new(StringComparer.OrdinalIgnoreCase);
     internal static readonly Dictionary<string, GameObject> PrefabCache = new(StringComparer.OrdinalIgnoreCase);
 
     // Items that are not test items but must never be listed, whatever the settings say. Matched on the prefab name and
@@ -83,7 +83,7 @@ internal static class AttachCatalog
         "DvergerStaffFire", "DvergerStaffHeal", "DvergerStaffIce", "MushroomBlue", "piece_barber"
     };
 
-    internal static string[] _hiddenTokens;
+    private static string[] _hiddenTokens;
 
     /// <summary>
     ///     How many listed entries carry the KyItems flag (the KY-Items filter button is shown only when this is above
@@ -101,7 +101,7 @@ internal static class AttachCatalog
         }
     }
 
-    public static IReadOnlyList<AttachEntry> Entries
+    internal static IReadOnlyList<AttachEntry> Entries
     {
         get
         {
@@ -113,7 +113,7 @@ internal static class AttachCatalog
     /// <summary>
     ///     True once the catalog has been built for the current item database (see <see cref="FindIfBuilt" />).
     /// </summary>
-    public static bool IsBuilt
+    internal static bool IsBuilt
     {
         get
         {
@@ -122,7 +122,7 @@ internal static class AttachCatalog
         }
     }
 
-    public static AttachEntry Find(string prefab)
+    internal static AttachEntry Find(string prefab)
     {
         if (RuleLog.IsOn())
         {
@@ -158,7 +158,7 @@ internal static class AttachCatalog
     ///     arbitrary moment (e.g. while a world is still loading). Returns null when it isn't built yet, so check
     ///     <see cref="IsBuilt" /> first to tell "not built yet" from "not in the catalog".
     /// </summary>
-    public static AttachEntry FindIfBuilt(string prefab)
+    internal static AttachEntry FindIfBuilt(string prefab)
     {
         if (RuleLog.IsOn())
         {
@@ -191,7 +191,7 @@ internal static class AttachCatalog
     ///     catalog (so an item that is already attached still resolves its name and refund) but are only listed while
     ///     the "Show Test Items" setting is on.
     /// </summary>
-    public static bool IsTestEntry(AttachEntry entry)
+    internal static bool IsTestEntry(AttachEntry entry)
     {
         if (RuleLog.IsOn())
         {
@@ -226,7 +226,7 @@ internal static class AttachCatalog
     ///     True for the items that are never listed (see <see cref="HiddenNames" />). Like test items they stay in the
     ///     catalog, so an item that is already attached still resolves its name and refund.
     /// </summary>
-    public static bool IsHiddenEntry(AttachEntry entry)
+    internal static bool IsHiddenEntry(AttachEntry entry)
     {
         if (RuleLog.IsOn())
         {
@@ -293,7 +293,7 @@ internal static class AttachCatalog
         }
     }
 
-    public static void Invalidate()
+    internal static void Invalidate()
     {
         if (RuleLog.IsOn())
         {
@@ -314,35 +314,32 @@ internal static class AttachCatalog
     /// <summary>
     ///     Finds a prefab by name without needing the catalog (used when only showing saved attachments).
     /// </summary>
-    public static GameObject ResolvePrefab(string name)
+    internal static GameObject ResolvePrefab(string name)
     {
+        GameObject found = string.IsNullOrEmpty(name) ? null : CachedOrFound(name);
         if (RuleLog.IsOn())
         {
             ModLog.Every("AttachCatalog.ResolvePrefab", RuleLog.StatusSeconds,
-                $"AttachCatalog.ResolvePrefab(name={name})");
+                $"AttachCatalog.ResolvePrefab: returns {found} for '{name}'");
         }
 
-        if (string.IsNullOrEmpty(name))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.ResolvePrefab:195", RuleLog.StatusSeconds,
-                    $"AttachCatalog.ResolvePrefab: returns null (line 195) - inputs (name={name})");
-            }
+        return found;
+    }
 
-            return null;
-        }
-
+    /// <summary>
+    ///     The cached prefab for <paramref name="name" />, else the scene's or the item database's one (then cached).
+    /// </summary>
+    private static GameObject CachedOrFound(string name)
+    {
         if (PrefabCache.TryGetValue(name, out GameObject cached) && cached != null)
         {
-            GameObject returnedAt197 = cached;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.ResolvePrefab:197", RuleLog.StatusSeconds,
-                    $"AttachCatalog.ResolvePrefab: returns {returnedAt197} (line 197)");
+                ModLog.Every("AttachCatalog.CachedOrFound:cached", RuleLog.StatusSeconds,
+                    $"AttachCatalog.CachedOrFound: returns cached {cached} for '{name}'");
             }
 
-            return returnedAt197;
+            return cached;
         }
 
         ZNetScene scene = ZNetScene.instance;
@@ -359,8 +356,8 @@ internal static class AttachCatalog
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCatalog.ResolvePrefab:216", RuleLog.StatusSeconds,
-                $"AttachCatalog.ResolvePrefab: returns {found} for '{name}'");
+            ModLog.Every("AttachCatalog.CachedOrFound:found", RuleLog.StatusSeconds,
+                $"AttachCatalog.CachedOrFound: returns {found} for '{name}', scene ready {scene != null}");
         }
 
         return found;
