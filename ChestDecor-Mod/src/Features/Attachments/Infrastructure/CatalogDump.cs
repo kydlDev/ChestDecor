@@ -42,7 +42,9 @@ internal static class CatalogDump
             string dir = Path.Combine(Paths.CachePath, "ChestDecorDump");
             Directory.CreateDirectory(dir);
             string file = Path.Combine(dir, "AttachCatalog.txt");
+#pragma warning disable S6354 // D-030: dump file stamp: a real clock reading by design
             File.WriteAllText(file, Render(entries, DateTimeOffset.UtcNow));
+#pragma warning restore S6354
             ModLog.Info("Attachment list written to " + file);
         }
         catch (Exception e)

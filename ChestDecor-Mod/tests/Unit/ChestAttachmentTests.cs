@@ -124,6 +124,24 @@ public class ChestAttachmentTests
     // ---- examples: the stored formats that exist in players' worlds
     // ----------------------------------------------------------
 
+    /// A saved attachment equals its original after the round trip (separators in the prefab name become '_').
+    private static bool SameAttachment(Att a, Att b, bool costSame)
+    {
+        bool samePrefab = b.Prefab == a.Prefab.Replace(';', '_').Replace('|', '_');
+        bool sameNumbers = Near(a.Pos, b.Pos, PosTolerance) && Near(a.Euler, b.Euler, PosTolerance) &&
+                           Near(a.Scale, b.Scale, PosTolerance);
+        return samePrefab && sameNumbers && a.Paid == b.Paid && costSame;
+    }
+
+    /// A parsed attachment is inside every limit of the format.
+    private static bool WithinLimits(Att a)
+    {
+        bool shape = a.Prefab.Length > 0 && Finite(a.Pos) && Finite(a.Euler);
+        bool scale = a.Scale >= 0.05f && a.Scale <= 2f;
+        bool cost = a.Cost == null || a.Cost.All(c => c.Key.Length > 0 && c.Value >= 1 && c.Value <= MaxPaid);
+        return shape && scale && cost;
+    }
+
     [Test]
     public void Parse_OldSaveWithoutPaidField_CountsAsPaidWithCostNotRecorded()
     {
@@ -384,9 +402,7 @@ public class ChestAttachmentTests
                 Att a = list[i];
                 Att b = back[i];
                 bool costSame = a.Cost == null ? b.Cost == null : b.Cost != null && a.Cost.SequenceEqual(b.Cost);
-                if (b.Prefab != a.Prefab.Replace(';', '_').Replace('|', '_') || !Near(a.Pos, b.Pos, PosTolerance) ||
-                    !Near(a.Euler, b.Euler, PosTolerance) ||
-                    !Near(a.Scale, b.Scale, PosTolerance) || a.Paid != b.Paid || !costSame)
+                if (!SameAttachment(a, b, costSame))
                 {
                     return false;
                 }
@@ -427,9 +443,7 @@ public class ChestAttachmentTests
         Props.Check(Prop.ForAll(text.ToArbitrary(), Arb.From(Gen.Choose(0, 20)), (data, max) =>
         {
             List<Att> list = Parse(data, max);
-            return list.Count <= max && list.All(a =>
-                a.Prefab.Length > 0 && Finite(a.Pos) && Finite(a.Euler) && a.Scale >= 0.05f && a.Scale <= 2f &&
-                (a.Cost == null || a.Cost.All(c => c.Key.Length > 0 && c.Value >= 1 && c.Value <= MaxPaid)));
+            return list.Count <= max && list.All(WithinLimits);
         }), 500);
     }
 

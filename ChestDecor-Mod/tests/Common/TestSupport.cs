@@ -122,7 +122,9 @@ internal static class ModAssembly
             return _asm = Assembly.Load(new AssemblyName(Path.GetFileNameWithoutExtension(TestPaths.ModDll)));
         }
 
+#pragma warning disable S3885 // D-030: tests load the built DLL by path, there is no assembly name to Load
         return _asm = Assembly.LoadFrom(TestPaths.ModDll);
+#pragma warning restore S3885
     }
 
     private static Assembly CoreAsm()
@@ -140,7 +142,9 @@ internal static class ModAssembly
             }
         }
 
+#pragma warning disable S3885 // D-030: tests load the built DLL by path, there is no assembly name to Load
         return _core = Assembly.LoadFrom(TestPaths.CoreDll);
+#pragma warning restore S3885
     }
 
     public static Type Type(string fullName)

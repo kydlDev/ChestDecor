@@ -130,6 +130,10 @@ public class PatchTargetsTests
             {
                 t.Kind = Convert.ToInt32(arg.Value);
             }
+            else
+            {
+                // any other argument (a string, handled below) does not change the target's kind or arguments
+            }
         }
 
         if (strings.Count == 1)
@@ -140,7 +144,13 @@ public class PatchTargetsTests
         {
             t.Type = t.Type ?? new TypeReference("", strings[0], null, null);
             t.Method = strings[1];
-        } // (string type, string method)
+        }
+        else
+        {
+            // no string argument: the target comes from the other attribute arguments
+        }
+
+        // (string type, string method)
 
         return t;
     }
@@ -196,6 +206,27 @@ public class PatchTargetsTests
         return true;
     }
 
+    /// The methods of one type that match the target's kind (getter, setter, constructor, static constructor, method).
+    private static List<MethodDefinition> Candidates(TypeDefinition ty, Target t)
+    {
+        switch (t.Kind)
+        {
+            case 1:
+                return ty.Properties.Where(p => p.Name == t.Method && p.GetMethod != null).Select(p => p.GetMethod)
+                    .ToList();
+            case 2:
+                return ty.Properties.Where(p => p.Name == t.Method && p.SetMethod != null).Select(p => p.SetMethod)
+                    .ToList();
+            case 3:
+                return ty.Methods.Where(m =>
+                    m.IsConstructor && !m.IsStatic && SameArgs(m, t.Args ?? new List<TypeReference>())).ToList();
+            case 4:
+                return ty.Methods.Where(m => m.IsConstructor && m.IsStatic).ToList();
+            default:
+                return ty.Methods.Where(m => m.Name == t.Method && SameArgs(m, t.Args)).ToList();
+        }
+    }
+
     /// Harmony's GetOriginalMethod: declared members first, then base types; no argument types + several overloads =
     /// ambiguous.
     private static MethodDefinition Find(Target t, out string error)
@@ -210,23 +241,7 @@ public class PatchTargetsTests
 
         for (TypeDefinition ty = type; ty != null; ty = Resolve(ty.BaseType))
         {
-            List<MethodDefinition> hits;
-            switch (t.Kind)
-            {
-                case 1:
-                    hits = ty.Properties.Where(p => p.Name == t.Method && p.GetMethod != null).Select(p => p.GetMethod)
-                        .ToList(); break;
-                case 2:
-                    hits = ty.Properties.Where(p => p.Name == t.Method && p.SetMethod != null).Select(p => p.SetMethod)
-                        .ToList(); break;
-                case 3:
-                    hits = ty.Methods.Where(m =>
-                            m.IsConstructor && !m.IsStatic && SameArgs(m, t.Args ?? new List<TypeReference>()))
-                        .ToList(); break;
-                case 4: hits = ty.Methods.Where(m => m.IsConstructor && m.IsStatic).ToList(); break;
-                default: hits = ty.Methods.Where(m => m.Name == t.Method && SameArgs(m, t.Args)).ToList(); break;
-            }
-
+            List<MethodDefinition> hits = Candidates(ty, t);
             if (hits.Count > 1 && t.Args == null && t.Kind == 0)
             {
                 error = "ambiguous (" + hits.Count + " overloads, give the argument types): " + t;
@@ -274,54 +289,68 @@ public class PatchTargetsTests
                        original.Name + ": ";
         foreach (ParameterDefinition p in patch.Parameters)
         {
-            if (p.CustomAttributes.Any(a => Harmony(a, "HarmonyArgument")))
+            string problem = ParameterProblem(p, original);
+            if (problem != null)
             {
-                continue;
-            }
-
-            string n = p.Name;
-            if (n == "__instance")
-            {
-                if (original.IsStatic)
-                {
-                    errors.Add(where + "__instance on a static method");
-                }
-
-                continue;
-            }
-
-            if (Injected.Contains(n))
-            {
-                continue;
-            }
-
-            if (n.StartsWith("___"))
-            {
-                if (!HasField(original.DeclaringType, n.Substring(3)))
-                {
-                    errors.Add(where + "field '" + n.Substring(3) + "' not found on " +
-                               original.DeclaringType.FullName);
-                }
-
-                continue;
-            }
-
-            if (n.StartsWith("__") && int.TryParse(n.Substring(2), out int index))
-            {
-                if (index >= original.Parameters.Count)
-                {
-                    errors.Add(where + n + " but the method has " + original.Parameters.Count + " parameter(s)");
-                }
-
-                continue;
-            }
-
-            if (original.Parameters.All(o => o.Name != n))
-            {
-                errors.Add(where + "parameter '" + n + "' not found (has: " +
-                           string.Join(", ", original.Parameters.Select(o => o.Name)) + ")");
+                errors.Add(where + problem);
             }
         }
+    }
+
+    /// What is wrong with one patch parameter (a Harmony injection name that does not fit), or null when it is fine.
+    private static string ParameterProblem(ParameterDefinition p, MethodDefinition original)
+    {
+        string n = p.Name;
+        string problem = null;
+        if (p.CustomAttributes.Any(a => Harmony(a, "HarmonyArgument")) || Injected.Contains(n))
+        {
+            return null;
+        }
+
+        if (n == "__instance")
+        {
+            problem = original.IsStatic ? "__instance on a static method" : null;
+        }
+        else if (n.StartsWith("___"))
+        {
+            problem = HasField(original.DeclaringType, n.Substring(3))
+                ? null
+                : "field '" + n.Substring(3) + "' not found on " + original.DeclaringType.FullName;
+        }
+        else if (n.StartsWith("__") && int.TryParse(n.Substring(2), out int index))
+        {
+            problem = index >= original.Parameters.Count
+                ? n + " but the method has " + original.Parameters.Count + " parameter(s)"
+                : null;
+        }
+        else if (original.Parameters.All(o => o.Name != n))
+        {
+            problem = "parameter '" + n + "' not found (has: " +
+                      string.Join(", ", original.Parameters.Select(o => o.Name)) + ")";
+        }
+        else
+        {
+            // a plain name that matches one of the original's parameters: fine
+        }
+
+        return problem;
+    }
+
+    /// True when the patch class names its targets by code (TargetMethod / TargetMethods): listed in ManualTargets.
+    private static bool HasCodeTargets(TypeDefinition c)
+    {
+        return c.Methods.Any(m => m.IsStatic && (m.Name == "TargetMethod" || m.Name == "TargetMethods" ||
+                                                 m.CustomAttributes.Any(a =>
+                                                     Harmony(a, "HarmonyTargetMethod") ||
+                                                     Harmony(a, "HarmonyTargetMethods"))));
+    }
+
+    /// The static Prefix / Postfix / Transpiler / Finalizer methods of a patch class.
+    private static List<MethodDefinition> PatchMethods(TypeDefinition c)
+    {
+        return c.Methods.Where(m =>
+            m.IsStatic && (PatchNames.Contains(m.Name) ||
+                           m.CustomAttributes.Any(a => PatchNames.Any(n => Harmony(a, "Harmony" + n))))).ToList();
     }
 
     [Test]
@@ -339,19 +368,14 @@ public class PatchTargetsTests
         var notChecked = new List<string>();
         foreach (TypeDefinition c in classes)
         {
-            if (c.Methods.Any(m => m.IsStatic && (m.Name == "TargetMethod" || m.Name == "TargetMethods" ||
-                                                  m.CustomAttributes.Any(a =>
-                                                      Harmony(a, "HarmonyTargetMethod") ||
-                                                      Harmony(a, "HarmonyTargetMethods")))))
+            if (HasCodeTargets(c))
             {
                 notChecked.Add(c.FullName + " (TargetMethod(s): list its targets in ManualTargets)");
                 continue;
             }
 
             Target classTarget = Merged(c.CustomAttributes);
-            var patches = c.Methods.Where(m =>
-                m.IsStatic && (PatchNames.Contains(m.Name) ||
-                               m.CustomAttributes.Any(a => PatchNames.Any(n => Harmony(a, "Harmony" + n))))).ToList();
+            List<MethodDefinition> patches = PatchMethods(c);
             if (patches.Count == 0)
             {
                 errors.Add(c.FullName + ": [HarmonyPatch] class without Prefix / Postfix / Transpiler / Finalizer");
