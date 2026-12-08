@@ -2,14 +2,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 using static ChestDecor.CatalogDump;
-using static ChestDecor.CatalogEntries;
-using static ChestDecor.CatalogSources;
-using static ChestDecor.FoodSources;
 
 namespace ChestDecor;
 
@@ -247,46 +245,31 @@ internal static class AttachCatalog
             return false;
         }
 
-        if (_hiddenTokens == null)
-        {
-            var tokens = new List<string>(HiddenNames.Length);
-            foreach (string name in HiddenNames)
-            {
-                string token = Normalize(name);
-                if (token.Length > 0)
-                {
-                    tokens.Add(token);
-                }
-            }
-
-            _hiddenTokens = tokens.ToArray();
-        }
-
         string prefab = Normalize(entry.Prefab);
         string shown = Normalize(entry.DisplayName);
-        foreach (string token in _hiddenTokens)
+        bool hidden = HiddenTokens().Any(token => prefab.Contains(token) || shown.Contains(token));
+        if (RuleLog.IsOn())
         {
-            if (prefab.Contains(token) || shown.Contains(token))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCatalog.IsHiddenEntry:169", RuleLog.StatusSeconds,
-                        $"AttachCatalog.IsHiddenEntry: returns true (line 169) - inputs (entry={entry})");
-                }
-
-                return true;
-            }
+            ModLog.Every("AttachCatalog.IsHiddenEntry:returns", RuleLog.StatusSeconds,
+                $"AttachCatalog.IsHiddenEntry: returns {hidden} - inputs (entry={entry})");
         }
 
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.IsHiddenEntry:170", RuleLog.StatusSeconds,
-                    $"AttachCatalog.IsHiddenEntry: returns false (line 170) - inputs (entry={entry})");
-            }
+        return hidden;
+    }
 
-            return false;
+    /// <summary>
+    ///     The <see cref="HiddenNames" /> normalized once (see <see cref="Normalize" />), empty ones dropped.
+    /// </summary>
+    private static string[] HiddenTokens()
+    {
+        _hiddenTokens ??= HiddenNames.Select(Normalize).Where(token => token.Length > 0).ToArray();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachCatalog.HiddenTokens", RuleLog.StatusSeconds,
+                $"AttachCatalog.HiddenTokens: returns {_hiddenTokens.Length} token(s)");
         }
+
+        return _hiddenTokens;
     }
 
     internal static bool Contains(string text, string part)
@@ -362,23 +345,11 @@ internal static class AttachCatalog
             return returnedAt197;
         }
 
-        GameObject found = null;
         ZNetScene scene = ZNetScene.instance;
-        if (scene != null)
+        GameObject found = scene != null ? scene.GetPrefab(name) : null;
+        if (found == null)
         {
-            found = scene.GetPrefab(name);
-        }
-
-        if (found == null && ObjectDB.instance != null && ObjectDB.instance.m_items != null)
-        {
-            foreach (GameObject go in ObjectDB.instance.m_items)
-            {
-                if (go != null && string.Equals(go.name, name, StringComparison.OrdinalIgnoreCase))
-                {
-                    found = go;
-                    break;
-                }
-            }
+            found = ItemPrefabNamed(name);
         }
 
         if (found != null)
@@ -386,16 +357,28 @@ internal static class AttachCatalog
             PrefabCache[name] = found;
         }
 
+        if (RuleLog.IsOn())
         {
-            GameObject returnedAt216 = found;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.ResolvePrefab:216", RuleLog.StatusSeconds,
-                    $"AttachCatalog.ResolvePrefab: returns {returnedAt216} (line 216)");
-            }
-
-            return returnedAt216;
+            ModLog.Every("AttachCatalog.ResolvePrefab:216", RuleLog.StatusSeconds,
+                $"AttachCatalog.ResolvePrefab: returns {found} for '{name}'");
         }
+
+        return found;
+    }
+
+    /// <summary>The item prefab of the item database with this name (ignoring case), or null.</summary>
+    private static GameObject ItemPrefabNamed(string name)
+    {
+        List<GameObject> items = ObjectDB.instance != null ? ObjectDB.instance.m_items : null;
+        GameObject found = items?.FirstOrDefault(go =>
+            go != null && string.Equals(go.name, name, StringComparison.OrdinalIgnoreCase));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachCatalog.ItemPrefabNamed", RuleLog.StatusSeconds,
+                $"AttachCatalog.ItemPrefabNamed: returns {found} for '{name}' ({items?.Count ?? 0} items)");
+        }
+
+        return found;
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -442,8 +425,8 @@ internal static class AttachCatalog
 
         // Built for this item database, and (once a scene exists) from that scene's prefabs: nothing to do. While there
         // is no scene the list stays as it is; it is rebuilt the moment one appears.
-        if (_builtFor == db && _byName.Count > 0 &&
-            (ZNetScene.instance == null || ZNetScene.instance == _builtForScene))
+        bool sceneSame = ZNetScene.instance == null || ZNetScene.instance == _builtForScene;
+        if (_builtFor == db && _byName.Count > 0 && sceneSame)
         {
             if (RuleLog.IsOn())
             {
@@ -460,287 +443,11 @@ internal static class AttachCatalog
         AttachVisuals.ClearCache();
         AttachCost.ClearCache();
         Excluded.Clear();
-        var entries = new List<AttachEntry>();
         var byName = new Dictionary<string, AttachEntry>(StringComparer.OrdinalIgnoreCase);
-
-        try
-        {
-            Dictionary<string, int> prices = CollectTraderPrices(out Dictionary<string, List<string>> sellers);
-            Dictionary<string, Recipe> recipes = CollectRecipes(db);
-            Dictionary<string, AttachPieceInfo> pieces = CollectBuildPieces(db, recipes);
-            Dictionary<string, List<string>> mobDrops = CollectMobDrops();
-            Dictionary<string, string> rawFood = CollectRawFood(db, out Dictionary<string, CastInfo> castItems);
-            ProduceInfo produce = ProduceCatalog.Collect(db, Excluded);
-
-            // --- items: trophies, trader items (and gems / valuables), ammo, food, mob drops, produce, weapons, armor
-            var lookups = new ItemLookups
-            {
-                Prices = prices,
-                Recipes = recipes,
-                MobDrops = mobDrops,
-                Sellers = sellers,
-                Produce = produce,
-                RawFood = rawFood,
-                CastItems = castItems
-            };
-            foreach (GameObject go in db.m_items)
-            {
-                AttachEntry entry = MakeItemEntry(go, lookups);
-                if (entry == null || entry.Categories == AttachCategory.None)
-                {
-                    continue;
-                }
-
-                if (byName.ContainsKey(entry.Prefab))
-                {
-                    continue;
-                }
-
-                entries.Add(entry);
-                byName[entry.Prefab] = entry;
-            }
-
-            // --- decorative pieces (hammer "Furniture" category, and every light source whatever its category)
-            foreach (AttachPieceInfo info in pieces.Values)
-            {
-                if (!info.Furniture && !info.Light)
-                {
-                    continue;
-                }
-
-                if (byName.ContainsKey(info.Object.name))
-                {
-                    continue;
-                }
-
-                AttachEntry entry = MakePieceEntry(info.Object, info.Listed);
-                if (entry == null)
-                {
-                    continue;
-                }
-
-                entries.Add(entry);
-                byName[entry.Prefab] = entry;
-            }
-
-            // --- plants and bushes (produce): not items and not hammer pieces
-            foreach (PlantInfo plant in produce.Plants)
-            {
-                if (plant.Object == null || byName.ContainsKey(plant.Object.name))
-                {
-                    continue;
-                }
-
-                AttachEntry entry = MakePlantEntry(plant);
-                entries.Add(entry);
-                byName[entry.Prefab] = entry;
-            }
-
-            // --- extra prefabs from the config count as decorative
-            AddExtras(entries, byName, prices, recipes, pieces);
-
-            // --- the user's own items and pieces (other com.kydldev.* mods, the KY-Items build category): KY-Items +
-            // their normal category
-            AddKyItems(entries, byName, prices, recipes, pieces);
-        }
-        catch (Exception e)
-        {
-            ModLog.Warn($"Building the attachment list failed: {e}");
-        }
-
-        foreach (AttachEntry entry in entries)
-        {
-            entry.DisplayName = Localize(entry.SharedName, entry.Prefab);
-            if (entry.IsPlant)
-            {
-                entry.DisplayName += " (plant)"; // tells "Carrot (plant)" from the carrot item
-            }
-        }
-
-        entries.Sort((a, b) =>
-        {
-            int byText = string.Compare(a.DisplayName, b.DisplayName, StringComparison.CurrentCultureIgnoreCase);
-            {
-                int returnedAt316 = byText != 0
-                    ? byText
-                    : string.Compare(a.Prefab, b.Prefab, StringComparison.OrdinalIgnoreCase);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCatalog.EnsureBuilt:316", RuleLog.StatusSeconds,
-                        $"AttachCatalog.EnsureBuilt: returns {returnedAt316} (line 316)");
-                }
-
-                return returnedAt316;
-            }
-        });
-
-        // Listed: things with a recipe the player can follow, plus the items that match an inclusion rule. The hidden
-        // items are never listed; test items only while the "Show Test Items" setting is on. Rows that look identical
-        // (same name, same icon, same recipe) are listed once, but only among recipe-based rows: an item that was asked
-        // for by rule (a trophy, a mob drop, ...) is always listed, because each prefab was wanted by name. Everything
-        // stays in byName so an attachment saved earlier still finds its name and refund.
-        bool showTest = ModSettings.ShowTestItems != null && ModSettings.ShowTestItems.Value;
-        var listed = new List<AttachEntry>();
-        var seenRows = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (AttachEntry entry in entries)
-        {
-            if (!entry.Listed)
-            {
-                continue;
-            }
-
-            // the user's own items are never hidden by the name list (CargoToGo's crates contain "Cargo"): they were
-            // asked for by mod
-            if ((entry.Categories & AttachCategory.KyItems) == 0 && IsHiddenEntry(entry))
-            {
-                entry.Listed = false;
-                Excluded.Add($"{entry.Prefab}: hidden item, never listed");
-                continue;
-            }
-
-            if (!showTest && IsTestEntry(entry))
-            {
-                entry.Listed = false;
-                Excluded.Add($"{entry.Prefab}: test item (listed only when the 'Show Test Items' setting is on)");
-                continue;
-            }
-
-            // Nothing to show means nothing to attach. Items that match an inclusion rule were checked when they were
-            // collected; recipe-based weapons / armor, hammer pieces and extra prefabs were not, and would otherwise
-            // sit in the list with an enabled Attach button that can only answer "no model".
-            if (!AttachVisuals.GetModel(entry.Object).Valid)
-            {
-                entry.Listed = false;
-                Excluded.Add($"{entry.Prefab}: no physical model to show");
-                continue;
-            }
-
-            if (!entry.Qualified && !seenRows.Add(RowSignature(entry)))
-            {
-                entry.Listed = false;
-                continue;
-            }
-
-            listed.Add(entry);
-        }
-
-        entries = listed;
-
-        // Two different prefabs can share one shown name (TrophyDraugr / TrophyDraugrFem both read "Draugr Trophy").
-        // Rule-based rows in such a group get their prefab name appended so they can be told apart.
-        var byLabel = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        foreach (AttachEntry entry in entries)
-        {
-            entry.RowLabel = entry.DisplayName;
-            byLabel[entry.DisplayName] = byLabel.TryGetValue(entry.DisplayName, out int n) ? n + 1 : 1;
-        }
-
-        foreach (AttachEntry entry in entries)
-        {
-            if (entry.Qualified && byLabel[entry.DisplayName] > 1)
-            {
-                entry.RowLabel = entry.DisplayName + " (" + entry.Prefab + ")";
-            }
-        }
-
+        List<AttachEntry> entries = CatalogBuilder.Listed(CatalogBuilder.Collect(db, byName));
         _entries = entries;
         _byName = byName;
-
-        KyListed = 0;
-        int trophies = 0,
-            weapons = 0,
-            armor = 0,
-            trader = 0,
-            decor = 0,
-            ammo = 0,
-            food = 0,
-            drops = 0,
-            produceCount = 0,
-            plants = 0,
-            prepared = 0;
-        foreach (AttachEntry item in entries)
-        {
-            if ((item.Categories & AttachCategory.Trophy) != 0)
-            {
-                trophies++;
-            }
-
-            if ((item.Categories & AttachCategory.Weapon) != 0)
-            {
-                weapons++;
-            }
-
-            if ((item.Categories & AttachCategory.Armor) != 0)
-            {
-                armor++;
-            }
-
-            if ((item.Categories & AttachCategory.Trader) != 0)
-            {
-                trader++;
-            }
-
-            if ((item.Categories & AttachCategory.Decor) != 0)
-            {
-                decor++;
-            }
-
-            if ((item.Categories & AttachCategory.Produce) != 0)
-            {
-                produceCount++;
-            }
-
-            if (item.IsPlant)
-            {
-                plants++;
-            }
-
-            if ((item.Categories & AttachCategory.Ammo) != 0)
-            {
-                ammo++;
-            }
-
-            if ((item.Categories & AttachCategory.Food) != 0)
-            {
-                food++;
-            }
-
-            if ((item.Categories & AttachCategory.Food) != 0 && !string.IsNullOrEmpty(item.Sources) &&
-                item.Sources.IndexOf("food preparation table", StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                prepared++;
-            }
-
-            if ((item.Categories & AttachCategory.Drop) != 0)
-            {
-                drops++;
-            }
-
-            if ((item.Categories & AttachCategory.KyItems) != 0)
-            {
-                KyListed++;
-            }
-        }
-
-        if (KyListed > 0)
-        {
-            ModLog.Info(
-                $"Attachment list: {KyListed} KY-Items from the user's other mods are listed (filter button shown)");
-        }
-        else
-        {
-            ModLog.Verbose(
-                $"Attachment list: no KY-Items listed (no other com.kydldev.* mod with items is loaded) - filter " +
-                $"button hidden ({entries.Count} entries in the list)");
-        }
-
-        ModLog.Info(
-            $"Attachment list: {entries.Count} entries ({trophies} trophies, {trader} trader items / valuables, " +
-            $"{produceCount} produce incl. {plants} plants, " +
-            $"{ammo} arrows / bolts, {food} food ({prepared} from the food preparation table), {drops} mob " +
-            $"drops, {weapons} weapons, {armor} armor, {decor} decorative); " +
-            $"{Excluded.Count} candidates left out");
-
+        KyListed = CatalogBuilder.LogSummary(entries);
         WriteDump(entries);
     }
 

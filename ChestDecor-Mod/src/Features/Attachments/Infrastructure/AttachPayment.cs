@@ -24,6 +24,15 @@ internal static class AttachPayment
     // ------------------------------------------------------------------------------------------------
 
     internal const string CoinsPrefab = "Coins";
+
+    /// <summary>A refund dropped for a player lands this far in front of them (metres) ...</summary>
+    private const float DropForward = 0.8f;
+
+    /// <summary>... at this height above their feet.</summary>
+    private const float DropHeight = 1.2f;
+
+    /// <summary>Random spread (metres) of stacks dropped at the chest, so they don't overlap.</summary>
+    private const float DropSpread = 0.25f;
     // ------------------------------------------------------------------------------------------------ Paying
     // ------------------------------------------------------------------------------------------------
 
@@ -53,71 +62,84 @@ internal static class AttachPayment
 
         try
         {
-            switch (entry.Cost)
+            bool paid = PayCost(player, entry);
+            if (RuleLog.IsOn())
             {
-                case CostKind.Piece:
-                {
-                    bool returnedAt33 = Consume(player,
-                        IgnoredIngredients.Filter(entry.Piece != null ? entry.Piece.m_resources : null));
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("AttachPayment.Pay:33", RuleLog.StatusSeconds,
-                            $"AttachPayment.Pay: returns {returnedAt33} (line 33)");
-                    }
-
-                    return returnedAt33;
-                }
-                case CostKind.Recipe:
-                {
-                    bool returnedAt35 = Consume(player,
-                        IgnoredIngredients.Filter(entry.Recipe != null ? entry.Recipe.m_resources : null));
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("AttachPayment.Pay:35", RuleLog.StatusSeconds,
-                            $"AttachPayment.Pay: returns {returnedAt35} (line 35)");
-                    }
-
-                    return returnedAt35;
-                }
-                default:
-                {
-                    Recipe loose = LooseRecipe(entry);
-                    if (loose != null)
-                    {
-                        bool returnedAt39 = Consume(player, loose.m_resources);
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("AttachPayment.Pay:39", RuleLog.StatusSeconds,
-                                $"AttachPayment.Pay: returns {returnedAt39} (line 39)");
-                        }
-
-                        return returnedAt39;
-                    }
-
-                    // fallback: inventory only
-                    string name = LooseName(entry);
-                    int amount = LooseAmount(entry);
-                    if (string.IsNullOrEmpty(name) || amount <= 0)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("AttachPayment.Pay:44", RuleLog.StatusSeconds,
-                                $"AttachPayment.Pay: returns true (line 44) - inputs (player={player}, entry={entry})");
-                        }
-
-                        return true;
-                    }
-
-                    return TakeAndVerify(player, new Dictionary<string, int> { { name, amount } },
-                        () => player.GetInventory().RemoveItem(name, amount));
-                }
+                ModLog.Every("AttachPayment.Pay:paid", RuleLog.StatusSeconds,
+                    $"AttachPayment.Pay: returns {paid} - {entry.Prefab} ({entry.Cost})");
             }
+
+            return paid;
         }
         catch (Exception e)
         {
-            ModLog.Warn($"Paying for '{entry.Prefab}' failed: {e.Message}");
+            ModLog.Warn($"Paying for '{entry.Prefab}' failed ({e.GetType().FullName}: {e.Message}) in " +
+                        "AttachPayment.Pay - nothing is attached.");
             return false;
         }
+    }
+
+    /// <summary>
+    ///     Takes the entry's cost: its build cost, its recipe, or the loose item (see <see cref="PayLoose" />).
+    /// </summary>
+    private static bool PayCost(Player player, AttachEntry entry)
+    {
+        bool paid;
+        switch (entry.Cost)
+        {
+            case CostKind.Piece:
+                paid = Consume(player, IgnoredIngredients.Filter(entry.Piece != null ? entry.Piece.m_resources : null));
+                break;
+            case CostKind.Recipe:
+                paid = Consume(player,
+                    IgnoredIngredients.Filter(entry.Recipe != null ? entry.Recipe.m_resources : null));
+                break;
+            default:
+                paid = PayLoose(player, entry);
+                break;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPayment.PayCost", RuleLog.StatusSeconds,
+                $"AttachPayment.PayCost: returns {paid} - {entry.Prefab} ({entry.Cost})");
+        }
+
+        return paid;
+    }
+
+    /// <summary>
+    ///     Coins, a material or the item itself: through the game's consume method when a recipe can be made for it,
+    ///     else from the inventory only. Nothing to take counts as paid.
+    /// </summary>
+    private static bool PayLoose(Player player, AttachEntry entry)
+    {
+        Recipe loose = LooseRecipe(entry);
+        if (loose != null)
+        {
+            bool consumed = Consume(player, loose.m_resources);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.PayLoose:recipe", RuleLog.StatusSeconds,
+                    $"AttachPayment.PayLoose: returns {consumed} - {entry.Prefab} through its recipe");
+            }
+
+            return consumed;
+        }
+
+        // fallback: inventory only
+        string name = LooseName(entry);
+        int amount = LooseAmount(entry);
+        bool nothing = string.IsNullOrEmpty(name) || amount <= 0;
+        bool paid = nothing || TakeAndVerify(player, new Dictionary<string, int> { { name, amount } },
+            () => player.GetInventory().RemoveItem(name, amount));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPayment.PayLoose", RuleLog.StatusSeconds,
+                $"AttachPayment.PayLoose: returns {paid} - {amount}x {name} (nothing to take {nothing})");
+        }
+
+        return paid;
     }
 
     internal static bool Consume(Player player, Piece.Requirement[] requirements)
@@ -153,29 +175,45 @@ internal static class AttachPayment
             return true;
         } // nothing to take
 
-        return TakeAndVerify(player, needed, () =>
+        bool taken = TakeAndVerify(player, needed, () => TakeRequirements(player, requirements, needed));
+        if (RuleLog.IsOn())
         {
-            if (ConsumeM != null)
-            {
-                ConsumeM.Invoke(player, BuildArgs(ConsumeM, requirements));
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("AttachPayment.Consume:71", RuleLog.StatusSeconds,
-                            $"AttachPayment.Consume: returns (line 71) - inputs (player={player}, " +
-                            $"requirements={requirements})");
-                    }
+            ModLog.Every("AttachPayment.Consume:taken", RuleLog.StatusSeconds,
+                $"AttachPayment.Consume: returns {taken} - {needed.Count} material(s)");
+        }
 
-                    return;
-                }
+        return taken;
+    }
+
+    /// <summary>
+    ///     Takes the materials through the game's consume method, or from the inventory when it is missing.
+    /// </summary>
+    private static void TakeRequirements(Player player, Piece.Requirement[] requirements,
+        Dictionary<string, int> needed)
+    {
+        if (ConsumeM != null)
+        {
+            ConsumeM.Invoke(player, BuildArgs(ConsumeM, requirements));
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.TakeRequirements:game", RuleLog.StatusSeconds,
+                    $"AttachPayment.TakeRequirements: taken by the game's {ConsumeM.Name}, {needed.Count} material(s)");
             }
 
-            // fallback: inventory only
-            foreach (KeyValuePair<string, int> pair in needed)
-            {
-                player.GetInventory().RemoveItem(pair.Key, pair.Value);
-            }
-        });
+            return;
+        }
+
+        // fallback: inventory only
+        foreach (KeyValuePair<string, int> pair in needed)
+        {
+            player.GetInventory().RemoveItem(pair.Key, pair.Value);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPayment.TakeRequirements", RuleLog.StatusSeconds,
+                $"AttachPayment.TakeRequirements: {needed.Count} material(s) removed from the inventory");
+        }
     }
 
     /// <summary>The total amount of every item (by shared name) that a list of requirements asks for.</summary>
@@ -266,22 +304,19 @@ internal static class AttachPayment
         // A crafting-from-storage mod (AzuCraftyBoxes and similar) takes part of the cost from nearby chests, so the
         // inventory alone can legitimately fall short of the full amount. That can't be measured from here, so with
         // such a mod on the game's consume method the game's own result is trusted.
-        if (ConsumeIsPatchedByAnotherMod())
+        bool trusted = ConsumeIsPatchedByAnotherMod();
+        if (trusted)
         {
-            {
-                bool trusted = true;
-                ModLog.Verbose(
-                    $"Payment check: part of the cost did not come from the inventory; trusting the " +
-                    $"crafting-from-storage mod (result={trusted}).");
-                return trusted;
-            }
+            ModLog.Verbose(
+                $"Payment check: part of the cost did not come from the inventory; trusting the " +
+                $"crafting-from-storage mod (result={trusted}).");
+        }
+        else
+        {
+            ModLog.Warn($"The materials were not taken from the player, so nothing is attached (result={trusted}).");
         }
 
-        {
-            bool attached = false;
-            ModLog.Warn($"The materials were not taken from the player, so nothing is attached (result={attached}).");
-            return attached;
-        }
+        return trusted;
     }
 
     internal static bool ConsumeIsPatchedByAnotherMod()
@@ -301,14 +336,20 @@ internal static class AttachPayment
         try
         {
             Patches info = Harmony.GetPatchInfo(ConsumeM);
-            return info != null &&
-                   (info.Prefixes.Count > 0 || info.Postfixes.Count > 0 || info.Transpilers.Count > 0 ||
-                    info.Finalizers.Count > 0);
+            int patches = info == null
+                ? 0
+                : info.Prefixes.Count + info.Postfixes.Count + info.Transpilers.Count + info.Finalizers.Count;
+            bool patched = patches > 0;
+            ModLog.Verbose($"AttachPayment.ConsumeIsPatchedByAnotherMod: returns {patched} ({patches} patch(es))");
+            return patched;
         }
         catch (Exception e)
         {
-            ModLog.Verbose($"Could not read the patches on ConsumeResources: {e.Message}");
-            return true; // can't tell: don't turn a payment the game made into a failure
+            // can't tell: don't turn a payment the game made into a failure
+            const bool assumed = true;
+            ModLog.Verbose($"Could not read the patches on ConsumeResources ({e.GetType().FullName}: {e.Message}) " +
+                           $"- assuming patched={assumed}.");
+            return assumed;
         }
     }
 
@@ -338,42 +379,59 @@ internal static class AttachPayment
             return returnedAt166;
         }
 
+        if (entry.Cost is CostKind.Piece or CostKind.Recipe)
+        {
+            AddRequirements(result, ListedRequirements(entry));
+        }
+        else
+        {
+            AddLooseCost(result, entry);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPayment.CostOf:190", RuleLog.StatusSeconds,
+                $"AttachPayment.CostOf: returns {result.Count} material(s) for {entry.Prefab} ({entry.Cost})");
+        }
+
+        return result;
+    }
+
+    /// <summary>The build cost of a piece entry or the ingredients of a recipe entry (null when it has none).</summary>
+    private static Piece.Requirement[] ListedRequirements(AttachEntry entry)
+    {
+        Piece.Requirement[] build = entry.Piece != null ? entry.Piece.m_resources : null;
+        Piece.Requirement[] recipe = entry.Recipe != null ? entry.Recipe.m_resources : null;
+        Piece.Requirement[] listed = entry.Cost == CostKind.Piece ? build : recipe;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPayment.ListedRequirements", RuleLog.StatusSeconds,
+                $"AttachPayment.ListedRequirements: returns {listed?.Length ?? 0} requirement(s) ({entry.Cost})");
+        }
+
+        return listed;
+    }
+
+    /// <summary>The coins of a trader item, the cost item of a plant, or the item itself.</summary>
+    private static void AddLooseCost(List<PaidMaterial> result, AttachEntry entry)
+    {
         switch (entry.Cost)
         {
-            case CostKind.Piece:
-                AddRequirements(result, entry.Piece != null ? entry.Piece.m_resources : null);
-                break;
-
-            case CostKind.Recipe:
-                AddRequirements(result, entry.Recipe != null ? entry.Recipe.m_resources : null);
-                break;
-
             case CostKind.Coins:
                 AddMaterial(result, CoinsPrefab, entry.CoinPrice);
                 break;
-
             case CostKind.Material:
-                if (entry.CostItem != null)
-                {
-                    AddMaterial(result, entry.CostItem.name, entry.CostAmount);
-                }
-
+                AddMaterial(result, entry.CostItem != null ? entry.CostItem.name : null, entry.CostAmount);
                 break;
-
             default:
                 AddMaterial(result, entry.Prefab, 1);
                 break;
         }
 
+        if (RuleLog.IsOn())
         {
-            List<PaidMaterial> returnedAt190 = result;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachPayment.CostOf:190", RuleLog.StatusSeconds,
-                    $"AttachPayment.CostOf: returns {returnedAt190} (line 190)");
-            }
-
-            return returnedAt190;
+            ModLog.Every("AttachPayment.AddLooseCost", RuleLog.StatusSeconds,
+                $"AttachPayment.AddLooseCost: {entry.Prefab} ({entry.Cost}) -> {result.Count} material(s)");
         }
     }
 
@@ -680,6 +738,39 @@ internal static class AttachPayment
         }
     }
 
+    /// <summary>How many of the item fit in one stack (at least 1).</summary>
+    private static int MaxStack(GameObject prefab)
+    {
+        ItemDrop probe = prefab.GetComponent<ItemDrop>();
+        bool known = probe != null && probe.m_itemData != null && probe.m_itemData.m_shared != null;
+        int maxStack = known ? Mathf.Max(1, probe.m_itemData.m_shared.m_maxStackSize) : 1;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPayment.MaxStack", RuleLog.StatusSeconds,
+                $"AttachPayment.MaxStack: returns {maxStack} for {prefab.name} (item data {known})");
+        }
+
+        return maxStack;
+    }
+
+    /// <summary>
+    ///     In front of the player at chest height, or (no player) just above <paramref name="center" /> with a little
+    ///     spread so stacks don't overlap.
+    /// </summary>
+    private static Vector3 DropPosition(Player player, Vector3 center)
+    {
+        Vector3 pos = player != null
+            ? player.transform.position + player.transform.forward * DropForward + Vector3.up * DropHeight
+            : center + Vector3.up + Random.insideUnitSphere * DropSpread;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPayment.DropPosition", RuleLog.StatusSeconds,
+                $"AttachPayment.DropPosition: returns {pos} (player {player != null})");
+        }
+
+        return pos;
+    }
+
     /// <summary>
     ///     Spawns up to <paramref name="amount" /> of an item, at the player's feet or (no player) on the ground around
     ///     <paramref name="center" />. Returns how many were really spawned, so a failure part-way is known exactly.
@@ -701,28 +792,12 @@ internal static class AttachPayment
         int spawned = 0;
         try
         {
-            ItemDrop probe = prefab.GetComponent<ItemDrop>();
-            int maxStack = probe != null && probe.m_itemData != null && probe.m_itemData.m_shared != null
-                ? Mathf.Max(1, probe.m_itemData.m_shared.m_maxStackSize)
-                : 1;
-
+            int maxStack = MaxStack(prefab);
             int remaining = amount;
             while (remaining > 0)
             {
                 int stack = Mathf.Min(remaining, maxStack);
-
-                Vector3 pos;
-                if (player != null)
-                {
-                    pos = player.transform.position + player.transform.forward * 0.8f + Vector3.up * 1.2f;
-                }
-                else
-                {
-                    pos = center + Vector3.up +
-                          Random.insideUnitSphere * 0.25f; // a little spread so stacks don't overlap
-                }
-
-                GameObject go = Object.Instantiate(prefab, pos, Quaternion.identity);
+                GameObject go = Object.Instantiate(prefab, DropPosition(player, center), Quaternion.identity);
                 remaining -= stack;
                 spawned += stack;
 
@@ -735,8 +810,8 @@ internal static class AttachPayment
         }
         catch (Exception e)
         {
-            ModLog.Warn(
-                $"Refunding '{label}': handing out '{prefab.name}' failed after {spawned} of {amount}: {e.Message}");
+            ModLog.Warn($"Refunding '{label}': handing out '{prefab.name}' failed after {spawned} of {amount} " +
+                        $"({e.GetType().FullName}: {e.Message}) in AttachPayment.SpawnDrop - the rest stays owed.");
         }
 
         {
