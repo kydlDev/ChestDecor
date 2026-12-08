@@ -1,7 +1,7 @@
 // RefundRecipient.cs - decides who receives the refund when a decorated chest is destroyed
 
 using System;
-using System.Collections.Generic;
+using System.Linq;
 using ChestDecor.Core;
 using KydlCore.Common;
 
@@ -171,129 +171,61 @@ internal static class RefundRecipient
     /// </summary>
     private static Player FindByCharacterOwner(long peerId)
     {
+        Player found = null;
         try
         {
-            List<Player> all = Player.GetAllPlayers();
-            if (all == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"RefundRecipient.FindByCharacterOwner: returns null (line 83) - inputs (peerId={peerId})");
-                }
-
-                return null;
-            }
-
-            foreach (Player player in all)
-            {
-                if (player == null)
-                {
-                    continue;
-                }
-
-                ZNetView nview = player.GetComponent<ZNetView>();
-                if (nview == null || !nview.IsValid())
-                {
-                    continue;
-                }
-
-                ZDO zdo = nview.GetZDO();
-                if (zdo != null && zdo.GetOwner() == peerId)
-                {
-                    Player returnedAt93 = player;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose($"RefundRecipient.FindByCharacterOwner: returns {returnedAt93} (line 93)");
-                    }
-
-                    return returnedAt93;
-                }
-            }
+            found = Player.GetAllPlayers()?.FirstOrDefault(player => CharacterOwner(player) == peerId);
         }
         catch (Exception e)
         {
             ModLog.Verbose($"Looking up the removing player by character owner failed: {e.Message}");
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"RefundRecipient.FindByCharacterOwner: returns null (line 100) - inputs (peerId={peerId})");
-            }
-
-            return null;
+            ModLog.Verbose($"RefundRecipient.FindByCharacterOwner: returns {found} - peerId={peerId}");
         }
+
+        return found;
+    }
+
+    /// <summary>The peer that owns the player's character, or null when it can't be read.</summary>
+    private static long? CharacterOwner(Player player)
+    {
+        ZNetView nview = player != null ? player.GetComponent<ZNetView>() : null;
+        ZDO zdo = nview != null && nview.IsValid() ? nview.GetZDO() : null;
+        long? owner = zdo != null ? zdo.GetOwner() : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"RefundRecipient.CharacterOwner: returns {owner} - player {player}");
+        }
+
+        return owner;
     }
 
     /// <summary>Second way: the connected peer's character, through the network peer list.</summary>
     private static Player FindByPeer(long peerId)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"RefundRecipient.FindByPeer(peerId={peerId})");
-        }
-
+        Player found = null;
         try
         {
-            ZNet net = ZNet.instance;
-            if (net == null || ZDOMan.instance == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"RefundRecipient.FindByPeer: returns null (line 110) - inputs (peerId={peerId})");
-                }
-
-                return null;
-            }
-
-            ZNetPeer peer = net.GetPeer(peerId);
-            if (peer == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"RefundRecipient.FindByPeer: returns null (line 113) - inputs (peerId={peerId})");
-                }
-
-                return null;
-            }
-
-            ZDO characterZdo = ZDOMan.instance.GetZDO(peer.m_characterID);
-            if (characterZdo == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"RefundRecipient.FindByPeer: returns null (line 116) - inputs (peerId={peerId})");
-                }
-
-                return null;
-            }
-
-            long playerId = characterZdo.GetLong(ZDOVars.s_playerID);
-            {
-                Player returnedAt119 = playerId != 0L ? Player.GetPlayer(playerId) : null;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"RefundRecipient.FindByPeer: returns {returnedAt119} (line 119)");
-                }
-
-                return returnedAt119;
-            }
+            ZNetPeer peer = ZNet.instance != null && ZDOMan.instance != null ? ZNet.instance.GetPeer(peerId) : null;
+            ZDO characterZdo = peer != null ? ZDOMan.instance.GetZDO(peer.m_characterID) : null;
+            long playerId = characterZdo != null ? characterZdo.GetLong(ZDOVars.s_playerID) : 0L;
+            found = playerId != 0L ? Player.GetPlayer(playerId) : null;
         }
         catch (Exception ex)
         {
             ModLog.Verbose(
                 $"RefundRecipient.FindByPeer: {ex.GetType().FullName}: {ex.Message} (peerId={peerId}) - no player " +
                 $"found");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"RefundRecipient.FindByPeer: returns null (line 123) - inputs (peerId={peerId})");
-                }
-
-                return null;
-            }
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"RefundRecipient.FindByPeer: returns {found} - peerId={peerId}");
+        }
+
+        return found;
     }
 }
