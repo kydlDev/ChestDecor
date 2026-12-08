@@ -257,18 +257,9 @@ internal static class ProduceCatalog
         bool visible = AttachVisuals.GetModel(shown).Valid;
         if (visible)
         {
-            GameObject harvest = sapling.Pick != null ? sapling.Pick.m_itemPrefab : null; // none for a tree sapling
-            string name = FirstName(sapling.Piece != null ? sapling.Piece.m_name : null, sapling.Plant.m_name,
-                ItemNameOf(harvest) ?? shown.name);
-            AddPlant(run, new PlantInfo
-            {
-                Object = shown,
-                SharedName = name,
-                Icon = FirstIcon(sapling.Piece != null ? sapling.Piece.m_icon : null, harvest, plantCost),
-                CostItem = plantCost,
-                CostAmount = plantAmount,
-                Source = (sapling.Tree ? "tree sapling " : "sapling ") + sapling.Prefab.name + "; " + note
-            });
+            PlantInfo info = SaplingInfo(sapling, shown, plantCost, note);
+            info.CostAmount = plantAmount;
+            AddPlant(run, info);
         }
         else
         {
@@ -283,13 +274,38 @@ internal static class ProduceCatalog
     }
 
     /// <summary>
+    ///     The listing of a Cultivator plant shown as <paramref name="shown" /> (cost amount set by the caller).
+    /// </summary>
+    private static PlantInfo SaplingInfo(Sapling sapling, GameObject shown, GameObject plantCost, string note)
+    {
+        GameObject harvest = sapling.Pick != null ? sapling.Pick.m_itemPrefab : null; // none for a tree sapling
+        Piece piece = sapling.Piece;
+        var info = new PlantInfo
+        {
+            Object = shown,
+            SharedName = FirstName(piece != null ? piece.m_name : null, sapling.Plant.m_name,
+                ItemNameOf(harvest) ?? shown.name),
+            Icon = FirstIcon(piece != null ? piece.m_icon : null, harvest, plantCost),
+            CostItem = plantCost,
+            Source = (sapling.Tree ? "tree sapling " : "sapling ") + sapling.Prefab.name + "; " + note
+        };
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Sapling.SaplingInfo", RuleLog.StatusSeconds,
+                $"Sapling.SaplingInfo: returns '{info.SharedName}' for {sapling.Prefab.name}");
+        }
+
+        return info;
+    }
+
+    /// <summary>
     ///     A wild bush (with or without anything to pick) or another wild pickable that gives produce. Items and
     ///     creatures that merely have "bush" in their name are not plants; trees are never plants.
     /// </summary>
     private static void AddWildPlant(GameObject prefab, Collection run)
     {
         bool candidate = prefab != null && !run.Taken.Contains(prefab.name) && prefab.GetComponent<Plant>() == null;
-        bool isBush = candidate && (Contains(prefab.name, "bush") || Contains(prefab.name, "shrub"));
+        bool isBush = candidate && IsBushName(prefab.name);
         Pickable pick = candidate ? WildPick(prefab, isBush) : null;
         bool plant = (pick != null || isBush) && prefab.GetComponentInChildren<TreeBase>(true) == null;
         if (plant && pick == null)
@@ -310,6 +326,18 @@ internal static class ProduceCatalog
             ModLog.Every("Sapling.AddWildPlant", RuleLog.StatusSeconds,
                 $"Sapling.AddWildPlant: {prefab} -> plant {plant} (bush {isBush}, pickable {pick != null})");
         }
+    }
+
+    /// <summary>True for a prefab name that says bush or shrub.</summary>
+    private static bool IsBushName(string name)
+    {
+        bool bush = Contains(name, "bush") || Contains(name, "shrub");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Sapling.IsBushName", RuleLog.StatusSeconds, $"Sapling.IsBushName: returns {bush} for {name}");
+        }
+
+        return bush;
     }
 
     /// <summary>The prefab's pickable; a bush may keep its pickable on a child.</summary>
@@ -376,10 +404,8 @@ internal static class ProduceCatalog
     {
         GameObject harvest = pick.m_itemPrefab;
         string harvestName = harvest != null ? harvest.name : null;
-        bool gives = harvestName != null &&
-                     (run.Info.Items.Contains(harvestName) || run.Info.Seeds.Contains(harvestName));
-        bool wildMushroom = gives && !isBush && Contains(harvestName, "mushroom");
-        bool wanted = !wildMushroom && (gives || isBush);
+        bool gives = GivesProduce(harvestName, run);
+        bool wanted = gives ? isBush || !Contains(harvestName, "mushroom") : isBush;
         bool fruit = gives || (harvest != null && IsFood(harvest));
         GameObject plantCost = fruit ? harvest : run.Wood;
         if (!wanted)
@@ -396,17 +422,7 @@ internal static class ProduceCatalog
         }
         else
         {
-            AddPlant(run, new PlantInfo
-            {
-                Object = prefab,
-                SharedName = ItemNameOf(harvest) ?? prefab.name,
-                Icon = FirstIcon(null, harvest, plantCost),
-                CostItem = plantCost,
-                CostAmount = OneItem,
-                Source = fruit
-                    ? "wild; planting cost is its fruit, " + harvestName
-                    : "wild bush without a seed or fruit: 1 Wood"
-            });
+            AddPlant(run, WildInfo(prefab, harvest, plantCost, fruit));
         }
 
         if (RuleLog.IsOn())
@@ -414,6 +430,43 @@ internal static class ProduceCatalog
             ModLog.Every("Sapling.AddPickablePlant", RuleLog.StatusSeconds,
                 $"Sapling.AddPickablePlant: {prefab.name} gives {harvestName} (wanted {wanted}, fruit {fruit})");
         }
+    }
+
+    /// <summary>True when the harvest is a known produce item or seed.</summary>
+    private static bool GivesProduce(string harvestName, Collection run)
+    {
+        bool gives = harvestName != null &&
+                     (run.Info.Items.Contains(harvestName) || run.Info.Seeds.Contains(harvestName));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Sapling.GivesProduce", RuleLog.StatusSeconds,
+                $"Sapling.GivesProduce: returns {gives} for {harvestName}");
+        }
+
+        return gives;
+    }
+
+    /// <summary>The listing of a wild pickable: its fruit as the cost, or 1 Wood.</summary>
+    private static PlantInfo WildInfo(GameObject prefab, GameObject harvest, GameObject plantCost, bool fruit)
+    {
+        var info = new PlantInfo
+        {
+            Object = prefab,
+            SharedName = ItemNameOf(harvest) ?? prefab.name,
+            Icon = FirstIcon(null, harvest, plantCost),
+            CostItem = plantCost,
+            CostAmount = OneItem,
+            Source = fruit
+                ? "wild; planting cost is its fruit, " + harvest.name
+                : "wild bush without a seed or fruit: 1 Wood"
+        };
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Sapling.WildInfo", RuleLog.StatusSeconds,
+                $"Sapling.WildInfo: returns '{info.SharedName}' for {prefab.name}");
+        }
+
+        return info;
     }
 
     /// <summary>The same prefab is never listed twice; a plant without a model or a cost is not listed.</summary>
@@ -607,13 +660,13 @@ internal static class ProduceCatalog
 
     private sealed class Sapling
     {
-        public int CostAmount;
-        public GameObject CostItem;
-        public GameObject Grown; // not a tree: the plant that grows (null for a tree)
-        public Pickable Pick; // not a tree: what can be picked from it (null for a tree)
-        public Piece Piece;
-        public Plant Plant;
-        public GameObject Prefab;
-        public bool Tree; // grows into a tree: only the sapling itself is ever shown
+        internal int CostAmount;
+        internal GameObject CostItem;
+        internal GameObject Grown; // not a tree: the plant that grows (null for a tree)
+        internal Pickable Pick; // not a tree: what can be picked from it (null for a tree)
+        internal Piece Piece;
+        internal Plant Plant;
+        internal GameObject Prefab;
+        internal bool Tree; // grows into a tree: only the sapling itself is ever shown
     }
 }
