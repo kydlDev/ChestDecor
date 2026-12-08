@@ -19,6 +19,10 @@ namespace ChestDecor;
 internal static class AttachCost
 {
     internal const string CoinsName = "$item_coins";
+    private const string FreeKey = "chestdecor_cost_free";
+    private const string CanBuildMode = "CanBuild";
+    private const int AnyQuality = -1;
+    private const string UnknownName = "?"; // a material whose item is gone from the game
 
     internal static readonly MethodInfo HaveRecipeItemsM = Find(typeof(Player), "HaveRequirementItems", typeof(Recipe));
     internal static readonly MethodInfo HavePieceM = Find(typeof(Player), "HaveRequirements", typeof(Piece));
@@ -59,74 +63,37 @@ internal static class AttachCost
 
     public static bool Evaluate(Player player, AttachEntry entry, out string reason)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCost.Evaluate", RuleLog.StatusSeconds,
-                $"AttachCost.Evaluate(player={player}, entry={entry})");
-        }
-
         reason = null;
+        bool ok;
         if (player == null || entry == null)
         {
             reason = "Not available";
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.Evaluate:53", RuleLog.StatusSeconds,
-                        $"AttachCost.Evaluate: returns false (line 53) - inputs (player={player}, entry={entry})");
-                }
-
-                return false;
-            }
+            ok = false;
         }
-
-        if (IsFree(player))
+        else if (IsFree(player))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCost.Evaluate:56", RuleLog.StatusSeconds,
-                    $"AttachCost.Evaluate: returns true (line 56) - inputs (player={player}, entry={entry})");
-            }
-
-            return true;
+            ok = true;
         }
-
-        switch (entry.Cost)
+        else if (entry.Cost == CostKind.Piece)
         {
-            case CostKind.Piece:
-            {
-                bool returnedAt60 = CheckPiece(player, entry, out reason);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.Evaluate:60", RuleLog.StatusSeconds,
-                        $"AttachCost.Evaluate: returns {returnedAt60} (line 60)");
-                }
-
-                return returnedAt60;
-            }
-            case CostKind.Recipe:
-            {
-                bool returnedAt61 = CheckRecipe(player, entry, out reason);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.Evaluate:61", RuleLog.StatusSeconds,
-                        $"AttachCost.Evaluate: returns {returnedAt61} (line 61)");
-                }
-
-                return returnedAt61;
-            }
-            default:
-            {
-                bool returnedAt62 = CheckLoose(player, entry, out reason);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.Evaluate:62", RuleLog.StatusSeconds,
-                        $"AttachCost.Evaluate: returns {returnedAt62} (line 62)");
-                }
-
-                return returnedAt62;
-            }
+            ok = CheckPiece(player, entry, out reason);
         }
+        else if (entry.Cost == CostKind.Recipe)
+        {
+            ok = CheckRecipe(player, entry, out reason);
+        }
+        else
+        {
+            ok = CheckLoose(player, entry, out reason);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachCost.Evaluate", RuleLog.StatusSeconds,
+                $"AttachCost.Evaluate: returns {ok} - entry={entry}, cost {entry?.Cost}, reason={reason ?? "<none>"}");
+        }
+
+        return ok;
     }
 
     /// <summary>
@@ -284,25 +251,40 @@ internal static class AttachCost
 
     internal static Recipe LooseRecipe(AttachEntry entry)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCost.LooseRecipe", RuleLog.StatusSeconds, $"AttachCost.LooseRecipe(entry={entry})");
-        }
-
         if (Loose.TryGetValue(entry.Prefab, out Recipe cached) && cached != null)
         {
-            Recipe returnedAt127 = cached;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.LooseRecipe:127", RuleLog.StatusSeconds,
-                    $"AttachCost.LooseRecipe: returns {returnedAt127} (line 127)");
+                ModLog.Every("AttachCost.LooseRecipe", RuleLog.StatusSeconds,
+                    $"AttachCost.LooseRecipe: returns the cached {cached.name} - entry={entry.Prefab}");
             }
 
-            return returnedAt127;
+            return cached;
         }
 
+        GameObject itemObject = LooseItem(entry, out int amount);
+        ItemDrop drop = itemObject != null ? itemObject.GetComponent<ItemDrop>() : null;
+        Recipe recipe = null;
+        if (drop != null && amount > 0)
+        {
+            recipe = ScriptableObject.CreateInstance<Recipe>();
+            recipe.name = "ChestDecor_" + entry.Prefab;
+            recipe.hideFlags = HideFlags.HideAndDontSave;
+            recipe.m_item = drop;
+            recipe.m_enabled = true;
+            recipe.m_resources = new[] { new Piece.Requirement { m_resItem = drop, m_amount = amount } };
+            Loose[entry.Prefab] = recipe;
+        }
+
+        ModLog.Verbose($"AttachCost.LooseRecipe: returns {(recipe != null ? recipe.name : "null")} - entry=" +
+                       $"{entry.Prefab}, item {itemObject}, amount {amount}");
+        return recipe;
+    }
+
+    /// <summary>What a loose cost is paid with: coins, the cost material, or the item itself (and how many).</summary>
+    private static GameObject LooseItem(AttachEntry entry, out int amount)
+    {
         GameObject itemObject;
-        int amount;
         if (entry.Cost == CostKind.Coins)
         {
             itemObject = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab("Coins") : null;
@@ -319,36 +301,8 @@ internal static class AttachCost
             amount = 1;
         }
 
-        ItemDrop drop = itemObject != null ? itemObject.GetComponent<ItemDrop>() : null;
-        if (drop == null || amount <= 0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCost.LooseRecipe:148", RuleLog.StatusSeconds,
-                    $"AttachCost.LooseRecipe: returns null (line 148) - inputs (entry={entry})");
-            }
-
-            return null;
-        }
-
-        Recipe recipe = ScriptableObject.CreateInstance<Recipe>();
-        recipe.name = "ChestDecor_" + entry.Prefab;
-        recipe.hideFlags = HideFlags.HideAndDontSave;
-        recipe.m_item = drop;
-        recipe.m_enabled = true;
-        recipe.m_resources = new[] { new Piece.Requirement { m_resItem = drop, m_amount = amount } };
-
-        Loose[entry.Prefab] = recipe;
-        {
-            Recipe returnedAt158 = recipe;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCost.LooseRecipe:158", RuleLog.StatusSeconds,
-                    $"AttachCost.LooseRecipe: returns {returnedAt158} (line 158)");
-            }
-
-            return returnedAt158;
-        }
+        ModLog.Verbose($"AttachCost.LooseItem: returns {itemObject} x{amount} - cost {entry.Cost}");
+        return itemObject;
     }
 
     internal static bool CheckPiece(Player player, AttachEntry entry, out string reason)
@@ -390,7 +344,7 @@ internal static class AttachCost
         }
 
         // No crafting station is needed: the piece is only an attachment that can't be taken off the chest again.
-        if (!HavePiece(player, piece, "CanBuild"))
+        if (!HavePiece(player, piece, CanBuildMode))
         {
             reason = "Missing materials";
             {
@@ -600,7 +554,8 @@ internal static class AttachCost
     /// </summary>
     internal static bool HavePiece(Player player, Piece piece, string mode)
     {
-        bool canBuildMode = mode == "CanBuild";
+        bool canBuildMode = mode == CanBuildMode;
+        bool have;
 
         // The game can't be asked: materials fall back to an inventory count, but "is it known" must not pass by
         // default, so that check answers no.
@@ -612,18 +567,29 @@ internal static class AttachCost
                     "Player.HaveRequirements was not found, so 'Require Known Recipe' treats every piece as unknown.");
             }
 
-            {
-                bool returnedAt266 = canBuildMode && HaveByHand(player, piece.m_resources);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.HavePiece:266", RuleLog.StatusSeconds,
-                        $"AttachCost.HavePiece: returns {returnedAt266} (line 266)");
-                }
-
-                return returnedAt266;
-            }
+            have = canBuildMode && HaveByHand(player, piece.m_resources);
+        }
+        else
+        {
+            have = AskGameForPiece(player, piece, mode, canBuildMode);
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachCost.HavePiece", RuleLog.StatusSeconds,
+                $"AttachCost.HavePiece: returns {have} - piece={piece.name}, mode={mode}, game method " +
+                $"{HavePieceM != null}");
+        }
+
+        return have;
+    }
+
+    /// <summary>
+    ///     Player.HaveRequirements on the piece without the ignored ingredients (and without its station in CanBuild
+    ///     mode); the piece is put back as it was afterwards.
+    /// </summary>
+    private static bool AskGameForPiece(Player player, Piece piece, string mode, bool canBuildMode)
+    {
         CraftingStation station = piece.m_craftingStation;
         Piece.Requirement[] resources = piece.m_resources;
         piece.m_resources = IgnoredIngredients.Filter(resources); // the game's check must not see the ignored ones
@@ -632,37 +598,21 @@ internal static class AttachCost
             piece.m_craftingStation = null;
         }
 
+        bool have;
         try
         {
-            {
-                bool returnedAt273 = (bool)HavePieceM.Invoke(player, BuildArgs(HavePieceM, piece, mode));
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.HavePiece:273", RuleLog.StatusSeconds,
-                        $"AttachCost.HavePiece: returns {returnedAt273} (line 273)");
-                }
-
-                return returnedAt273;
-            }
+            have = (bool)HavePieceM.Invoke(player, BuildArgs(HavePieceM, piece, mode));
         }
         catch (Exception e)
         {
-            ModLog.Verbose($"HaveRequirements failed: {e.Message}");
+            ModLog.Verbose($"AttachCost.AskGameForPiece: {e.GetType().FullName}: {e.Message} in HaveRequirements " +
+                           $"(piece={piece.name}, mode={mode}) - counting by hand instead");
             if (!canBuildMode)
             {
                 WarnOnce($"Known-piece check failed, treating the piece as unknown: {e.Message}");
             }
 
-            {
-                bool returnedAt278 = canBuildMode && HaveByHand(player, piece.m_resources);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.HavePiece:278", RuleLog.StatusSeconds,
-                        $"AttachCost.HavePiece: returns {returnedAt278} (line 278)");
-                }
-
-                return returnedAt278;
-            }
+            have = canBuildMode && HaveByHand(player, piece.m_resources);
         }
         finally
         {
@@ -673,64 +623,50 @@ internal static class AttachCost
 
             piece.m_resources = resources;
         }
+
+        ModLog.Verbose($"AttachCost.AskGameForPiece: returns {have} - piece={piece.name}, mode={mode}");
+        return have;
     }
 
     /// <summary>Fallback when the game's own check can't be called: look in the player's inventory only.</summary>
     internal static bool HaveByHand(Player player, Piece.Requirement[] requirements, bool skipIgnored = true)
     {
+        string missing = null;
+        if (requirements != null)
+        {
+            foreach (Piece.Requirement req in requirements)
+            {
+                if (Counts(req, skipIgnored) && Count(player, req.m_resItem.m_itemData.m_shared.m_name) < req.m_amount)
+                {
+                    missing = req.m_resItem.name;
+                    break;
+                }
+            }
+        }
+
+        bool have = missing == null;
         if (RuleLog.IsOn())
         {
             ModLog.Every("AttachCost.HaveByHand", RuleLog.StatusSeconds,
-                $"AttachCost.HaveByHand(player={player}, requirements={requirements}, skipIgnored={skipIgnored})");
+                $"AttachCost.HaveByHand: returns {have} - missing {missing ?? "<none>"}, " +
+                $"{requirements?.Length ?? 0} requirement(s), skipIgnored={skipIgnored}");
         }
 
-        if (requirements == null)
+        return have;
+    }
+
+    /// <summary>A requirement that has to be paid: a real item, a positive amount, not an ignored ingredient.</summary>
+    private static bool Counts(Piece.Requirement req, bool skipIgnored)
+    {
+        bool counts = req != null && req.m_resItem != null && req.m_amount > 0 &&
+                      !(skipIgnored && IgnoredIngredients.IsIgnored(req));
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCost.HaveByHand:291", RuleLog.StatusSeconds,
-                    $"AttachCost.HaveByHand: returns true (line 291) - inputs (player={player}, " +
-                    $"requirements={requirements}, skipIgnored={skipIgnored})");
-            }
-
-            return true;
+            ModLog.Every("AttachCost.Counts", RuleLog.StatusSeconds,
+                $"AttachCost.Counts: returns {counts} - item {(req != null ? req.m_resItem : null)}");
         }
 
-        foreach (Piece.Requirement req in requirements)
-        {
-            if (req == null || req.m_resItem == null || req.m_amount <= 0)
-            {
-                continue;
-            }
-
-            if (skipIgnored && IgnoredIngredients.IsIgnored(req))
-            {
-                continue;
-            }
-
-            if (Count(player, req.m_resItem.m_itemData.m_shared.m_name) < req.m_amount)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.HaveByHand:296", RuleLog.StatusSeconds,
-                        $"AttachCost.HaveByHand: returns false (line 296) - inputs (player={player}, " +
-                        $"requirements={requirements}, skipIgnored={skipIgnored})");
-                }
-
-                return false;
-            }
-        }
-
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCost.HaveByHand:298", RuleLog.StatusSeconds,
-                    $"AttachCost.HaveByHand: returns true (line 298) - inputs (player={player}, " +
-                    $"requirements={requirements}, skipIgnored={skipIgnored})");
-            }
-
-            return true;
-        }
+        return counts;
     }
 
 
@@ -739,105 +675,91 @@ internal static class AttachCost
 
     public static string Describe(AttachEntry entry)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCost.Describe", RuleLog.StatusSeconds, $"AttachCost.Describe(entry={entry})");
-        }
-
+        string text;
         if (entry == null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCost.Describe:309", RuleLog.StatusSeconds,
-                    $"AttachCost.Describe: returns \"\" (line 309) - inputs (entry={entry})");
-            }
-
-            return "";
+            text = string.Empty;
+        }
+        else if (IsFree(Player.m_localPlayer))
+        {
+            text = FreeText(); // the setting or the no-cost cheat, like Evaluate / Pay
+        }
+        else
+        {
+            text = DescribeCost(entry);
         }
 
-        if (IsFree(Player.m_localPlayer))
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCost.Describe:310", RuleLog.StatusSeconds,
-                    $"AttachCost.Describe: returns \"Free\" (line 310) - inputs (entry={entry})");
-            }
+            ModLog.Every("AttachCost.Describe", RuleLog.StatusSeconds,
+                $"AttachCost.Describe: returns '{text}' - entry={entry}, cost kind {entry?.Cost}");
+        }
 
-            return "Free";
-        } // the setting or the no-cost cheat, like Evaluate / Pay
+        return text;
+    }
 
+    /// <summary>The cost text of an entry that is not free: coins, the item itself, a material or a recipe.</summary>
+    private static string DescribeCost(AttachEntry entry)
+    {
+        string text;
         switch (entry.Cost)
         {
             case CostKind.Coins:
-            {
-                string returnedAt315 = entry.CoinPrice + " " + Loc(CoinsName);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.Describe:315", RuleLog.StatusSeconds,
-                        $"AttachCost.Describe: returns {returnedAt315} (line 315)");
-                }
-
-                return returnedAt315;
-            }
+                text = entry.CoinPrice + " " + Loc(CoinsName);
+                break;
             case CostKind.Item:
-            {
-                string returnedAt317 = "1x " + entry.DisplayName;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.Describe:317", RuleLog.StatusSeconds,
-                        $"AttachCost.Describe: returns {returnedAt317} (line 317)");
-                }
-
-                return returnedAt317;
-            }
+                text = "1x " + entry.DisplayName;
+                break;
             case CostKind.Material:
                 string name = LooseName(entry);
-                string returnedAt320 = entry.CostAmount + "x " + (string.IsNullOrEmpty(name) ? "?" : Loc(name));
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.Describe:320", RuleLog.StatusSeconds,
-                        $"AttachCost.Describe: returns {returnedAt320} (line 320)");
-                }
-
-                return returnedAt320;
+                text = entry.CostAmount + "x " + (string.IsNullOrEmpty(name) ? UnknownName : Loc(name));
+                break;
             default:
-                Piece.Requirement[] reqs = entry.Requirements;
-                if (reqs == null || reqs.Length == 0)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("AttachCost.Describe:323", RuleLog.StatusSeconds,
-                            $"AttachCost.Describe: returns \"Free\" (line 323) - inputs (entry={entry})");
-                    }
-
-                    return "Free";
-                }
-
-                var sb = new StringBuilder();
-                foreach (Piece.Requirement req in reqs)
-                {
-                    if (req == null || req.m_resItem == null || req.m_amount <= 0)
-                    {
-                        continue;
-                    }
-
-                    if (sb.Length > 0)
-                    {
-                        sb.Append(", ");
-                    }
-
-                    sb.Append(req.m_amount).Append("x ").Append(Loc(req.m_resItem.m_itemData.m_shared.m_name));
-                }
-
-                string returnedAt332 = sb.Length > 0 ? sb.ToString() : "Free";
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.Describe:332", RuleLog.StatusSeconds,
-                        $"AttachCost.Describe: returns {returnedAt332} (line 332)");
-                }
-
-                return returnedAt332;
+                text = DescribeRequirements(entry.Requirements);
+                break;
         }
+
+        ModLog.Verbose($"AttachCost.DescribeCost: returns '{text}' - {entry.Cost}");
+        return text;
+    }
+
+    /// <summary>"2x Wood, 1x Resin" for a recipe or build cost, the free text when it has no real ingredient.</summary>
+    private static string DescribeRequirements(Piece.Requirement[] reqs)
+    {
+        var sb = new StringBuilder();
+        if (reqs != null)
+        {
+            foreach (Piece.Requirement req in reqs)
+            {
+                if (req == null || req.m_resItem == null || req.m_amount <= 0)
+                {
+                    continue;
+                }
+
+                if (sb.Length > 0)
+                {
+                    sb.Append(", ");
+                }
+
+                sb.Append(req.m_amount).Append("x ").Append(Loc(req.m_resItem.m_itemData.m_shared.m_name));
+            }
+        }
+
+        string text = sb.Length > 0 ? sb.ToString() : FreeText();
+        ModLog.Verbose($"AttachCost.DescribeRequirements: returns '{text}' - {reqs?.Length ?? 0} requirement(s)");
+        return text;
+    }
+
+    /// <summary>The "Free" cost text, from the mod's English text table.</summary>
+    private static string FreeText()
+    {
+        string text = ChestDecorUI.T(FreeKey);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachCost.FreeText", RuleLog.StatusSeconds, $"AttachCost.FreeText: returns {text}");
+        }
+
+        return text;
     }
 
     internal static string Loc(string key)
@@ -977,121 +899,93 @@ internal static class AttachCost
 
     internal static MethodInfo Find(Type type, string name, Type firstParam)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCost.Find", RuleLog.StatusSeconds,
-                $"AttachCost.Find(type={type}, name={name}, firstParam={firstParam})");
-        }
-
+        MethodInfo found = null;
         foreach (MethodInfo m in type.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
         {
-            if (m.Name != name)
+            if (m.Name == name && FirstParamMatches(m.GetParameters(), firstParam))
             {
-                continue;
-            }
-
-            ParameterInfo[] ps = m.GetParameters();
-            if (firstParam == null)
-            {
-                if (ps.Length == 0)
-                {
-                    MethodInfo returnedAt375 = m;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("AttachCost.Find:375", RuleLog.StatusSeconds,
-                            $"AttachCost.Find: returns {returnedAt375} (line 375)");
-                    }
-
-                    return returnedAt375;
-                }
-
-                continue;
-            }
-
-            if (ps.Length > 0 && ps[0].ParameterType == firstParam)
-            {
-                MethodInfo returnedAt378 = m;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.Find:378", RuleLog.StatusSeconds,
-                        $"AttachCost.Find: returns {returnedAt378} (line 378)");
-                }
-
-                return returnedAt378;
+                found = m;
+                break;
             }
         }
 
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCost.Find:380", RuleLog.StatusSeconds,
-                    $"AttachCost.Find: returns null (line 380) - inputs (type={type}, name={name}, " +
-                    $"firstParam={firstParam})");
-            }
+        ModLog.Verbose($"AttachCost.Find: returns {(found != null ? found.ToString() : "null")} - {type.Name}.{name}" +
+                       $"({firstParam?.Name ?? "no parameters"})");
+        return found;
+    }
 
-            return null;
-        }
+    /// <summary>
+    ///     No parameters when <paramref name="firstParam" /> is null, else the first one is of that type.
+    /// </summary>
+    private static bool FirstParamMatches(ParameterInfo[] ps, Type firstParam)
+    {
+        bool match = firstParam == null ? ps.Length == 0 : ps.Length > 0 && ps[0].ParameterType == firstParam;
+        ModLog.Verbose($"AttachCost.FirstParamMatches: returns {match} - {ps.Length} parameter(s), wanted " +
+                       $"{firstParam?.Name ?? "none"}");
+        return match;
     }
 
     /// <summary>
     ///     Arguments for a game method whose exact signature differs between versions: the first one is given, the rest
     ///     are filled in by type / name (quality 1, amount 1, no flags, the requested enum mode).
     /// </summary>
-    internal static object[] BuildArgs(MethodInfo method, object first, string enumMode = "CanBuild")
+    internal static object[] BuildArgs(MethodInfo method, object first, string enumMode = CanBuildMode)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCost.BuildArgs", RuleLog.StatusSeconds,
-                $"AttachCost.BuildArgs(method={method}, first={first}, enumMode={enumMode})");
-        }
-
         ParameterInfo[] ps = method.GetParameters();
         object[] args = new object[ps.Length];
         args[0] = first;
-
         for (int i = 1; i < ps.Length; i++)
         {
-            ParameterInfo p = ps[i];
-            Type t = p.ParameterType;
-
-            if (t.IsEnum)
-            {
-                args[i] = Enum.Parse(t, enumMode);
-            }
-            else if (t == typeof(bool))
-            {
-                args[i] = false;
-            }
-            else if (t == typeof(int))
-            {
-                if (p.Name != null && p.Name.IndexOf("itemQuality", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    args[i] = p.HasDefaultValue ? p.DefaultValue : -1;
-                }
-                else
-                {
-                    args[i] = 1; // qualityLevel, amount, multiplier
-                }
-            }
-            else if (p.HasDefaultValue)
-            {
-                args[i] = p.DefaultValue;
-            }
-            else
-            {
-                args[i] = t.IsValueType ? Activator.CreateInstance(t) : null;
-            }
+            args[i] = DefaultArg(ps[i], enumMode);
         }
 
+        ModLog.Verbose($"AttachCost.BuildArgs: returns {args.Length} argument(s) for {method.Name}, mode {enumMode}");
+        return args;
+    }
+
+    /// <summary>
+    ///     One filled-in argument: the enum mode, false, quality / amount 1, the default, or the type's default.
+    /// </summary>
+    private static object DefaultArg(ParameterInfo p, string enumMode)
+    {
+        Type t = p.ParameterType;
+        object value;
+        if (t.IsEnum)
         {
-            object[] returnedAt411 = args;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCost.BuildArgs:411", RuleLog.StatusSeconds,
-                    $"AttachCost.BuildArgs: returns {returnedAt411} (line 411)");
-            }
-
-            return returnedAt411;
+            value = Enum.Parse(t, enumMode);
         }
+        else if (t == typeof(bool))
+        {
+            value = false;
+        }
+        else if (t == typeof(int))
+        {
+            bool itemQuality = p.Name != null && p.Name.IndexOf("itemQuality", StringComparison.OrdinalIgnoreCase) >= 0;
+            value = IntArg(p, itemQuality);
+        }
+        else if (p.HasDefaultValue)
+        {
+            value = p.DefaultValue;
+        }
+        else
+        {
+            value = t.IsValueType ? Activator.CreateInstance(t) : null;
+        }
+
+        ModLog.Verbose($"AttachCost.DefaultArg: returns {value ?? "null"} for {p.Name} ({t.Name})");
+        return value;
+    }
+
+    /// <summary>itemQuality: its default (or -1 = any); qualityLevel, amount, multiplier: 1.</summary>
+    private static object IntArg(ParameterInfo p, bool itemQuality)
+    {
+        object value = 1;
+        if (itemQuality)
+        {
+            value = p.HasDefaultValue ? p.DefaultValue : AnyQuality;
+        }
+
+        ModLog.Verbose($"AttachCost.IntArg: returns {value} for {p.Name}");
+        return value;
     }
 }
