@@ -13,7 +13,7 @@
 - Unit tests: 132 passed.
 - Integration tests: 80 passed.
 - Property-based tests (FsCheck, included in the unit tests above): 18 property checks with generated inputs.
-- Coverage of the testable code: 82.8%. Mutation testing (Stryker): 92.3% of the mutants are caught by the tests (every testable file is above 80%).
+- Coverage of the testable code: 90.8%. Mutation testing (Stryker): 92.3% of the mutants are caught by the tests (every testable file is above 80%).
 - Performance benchmarks (BenchmarkDotNet): 4.
 - Static analysis (SonarQube): no Medium or High issues.
 - TestLab tests (in game with DrakesTestLab): the full suite of 12 tests per run, run 3 times in a row on the release build, all green (the release requirement).
