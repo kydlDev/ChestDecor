@@ -17,6 +17,9 @@ namespace ChestDecor;
 /// </summary>
 internal static class AttachVisuals
 {
+    private const int BoxCorners = 8;
+    private const float MinAxisScale = 1e-6f; // a flattened axis: the matrix cannot be inverted
+
     private static readonly Dictionary<string, AttachVisualModel> Cache = new();
 
     public static void ClearCache()
@@ -121,86 +124,17 @@ internal static class AttachVisuals
 
             // Prefabs with several levels of detail: use the best one only, otherwise all levels would overlap.
             var skip = new HashSet<Renderer>();
-            LODGroup lodGroup = prefab.GetComponentInChildren<LODGroup>(true);
             var lodInfo = new Dictionary<Renderer, string>();
+            LODGroup lodGroup = prefab.GetComponentInChildren<LODGroup>(true);
             if (lodGroup != null)
             {
-                LOD[] lods = lodGroup.GetLODs();
-                for (int i = 1; i < lods.Length; i++)
-                {
-                    if (lods[i].renderers == null)
-                    {
-                        continue;
-                    }
-
-                    foreach (Renderer r in lods[i].renderers)
-                    {
-                        if (r == null)
-                        {
-                            continue;
-                        }
-
-                        skip.Add(r);
-                        lodInfo[r] = $"LOD{i} (skipped)";
-                    }
-                }
-
-                if (lods.Length > 0 && lods[0].renderers != null)
-                {
-                    foreach (Renderer r in lods[0].renderers)
-                    {
-                        if (r == null)
-                        {
-                            continue;
-                        }
-
-                        skip.Remove(r);
-                        lodInfo[r] = "LOD0 (kept)";
-                    }
-                }
+                SkipLowerLods(lodGroup.GetLODs(), skip, lodInfo);
             }
 
-            // Plants and bushes (anything pickable or plantable) keep switched-off child objects for their other states
-            // (picked, growth stages). Only what is switched on shows the plant as it stands in the world, so that
-            // comes first; if that finds nothing, the normal passes below decide.
-            bool plantLike = prefab.GetComponentInChildren<Pickable>(true) != null ||
-                             prefab.GetComponent<Plant>() != null;
-
-            // 1st pass ignores "attach*" children (the model shown while the item is equipped, which would double the
-            // dropped model); 2nd pass takes everything; 3rd pass uses skinned meshes as a last resort.
-            if (!(plantLike && Collect(model, root, skip, false, false, true)))
-            {
-                if (!Collect(model, root, skip, false, false))
-                {
-                    if (!Collect(model, root, skip, true, false))
-                    {
-                        Collect(model, root, skip, true, true);
-                    }
-                }
-            }
-
+            CollectModel(model, prefab, root, skip);
             if (model.Valid)
             {
-                bool any = false;
-                foreach (AttachVisualPart part in model.Parts)
-                {
-                    Bounds mb = part.Mesh.bounds;
-                    for (int i = 0; i < 8; i++)
-                    {
-                        Vector3 corner = mb.center + Vector3.Scale(mb.extents,
-                            new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
-                        Vector3 p = part.Local.MultiplyPoint3x4(corner);
-                        if (!any)
-                        {
-                            model.Bounds = new Bounds(p, Vector3.zero);
-                            any = true;
-                        }
-                        else
-                        {
-                            model.Bounds.Encapsulate(p);
-                        }
-                    }
-                }
+                MeasureBounds(model);
             }
             else if (ModSettings.VerboseModelDiagnostics != null && ModSettings.VerboseModelDiagnostics.Value)
             {
@@ -209,7 +143,7 @@ internal static class AttachVisuals
         }
         catch (Exception e)
         {
-            ModLog.Warn($"Could not read the model of '{prefab.name}': {e.Message}");
+            ModLog.Warn($"Could not read the model of '{prefab.name}': {e.GetType().FullName}: {e.Message}");
             if (ModSettings.VerboseModelDiagnostics != null && ModSettings.VerboseModelDiagnostics.Value)
             {
                 ModLog.Warn($"[ModelDiag] {prefab.name}: exception while reading model: {e}");
@@ -218,16 +152,122 @@ internal static class AttachVisuals
             model.Parts.Clear();
         }
 
+        if (RuleLog.IsOn())
         {
-            AttachVisualModel returnedAt124 = model;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachVisuals.Create:124", RuleLog.StatusSeconds,
-                    $"AttachVisuals.Create: returns {returnedAt124} (line 124)");
-            }
-
-            return returnedAt124;
+            ModLog.Every("AttachVisuals.Create", RuleLog.StatusSeconds,
+                $"AttachVisuals.Create: returns {model.Parts.Count} part(s), valid {model.Valid} - " +
+                $"prefab={prefab.name}");
         }
+
+        return model;
+    }
+
+    /// <summary>Every renderer of LOD1 and lower is skipped, unless LOD0 uses it too.</summary>
+    private static void SkipLowerLods(LOD[] lods, HashSet<Renderer> skip, Dictionary<Renderer, string> lodInfo)
+    {
+        for (int i = 1; i < lods.Length; i++)
+        {
+            foreach (Renderer r in lods[i].renderers ?? new Renderer[0])
+            {
+                if (r != null)
+                {
+                    skip.Add(r);
+                    lodInfo[r] = $"LOD{i} (skipped)";
+                }
+            }
+        }
+
+        if (lods.Length > 0)
+        {
+            foreach (Renderer r in lods[0].renderers ?? new Renderer[0])
+            {
+                if (r != null)
+                {
+                    skip.Remove(r);
+                    lodInfo[r] = "LOD0 (kept)";
+                }
+            }
+        }
+
+        ModLog.Verbose($"AttachVisuals.SkipLowerLods: {skip.Count} renderer(s) skipped of {lods.Length} LOD level(s)");
+    }
+
+    /// <summary>
+    ///     Plants and bushes (anything pickable or plantable) keep switched-off child objects for their other states
+    ///     (picked, growth stages): only what is switched on shows the plant as it stands, so that comes first. Then
+    ///     1st pass ignores "attach*" children (the model shown while the item is equipped, which would double the
+    ///     dropped model); 2nd pass takes everything; 3rd pass uses skinned meshes as a last resort.
+    /// </summary>
+    private static bool CollectModel(AttachVisualModel model, GameObject prefab, Transform root,
+        HashSet<Renderer> skip)
+    {
+        bool plantLike = prefab.GetComponentInChildren<Pickable>(true) != null || prefab.GetComponent<Plant>() != null;
+        bool found = (plantLike && Collect(model, root, skip, false, false, true)) ||
+                     Collect(model, root, skip, false, false) ||
+                     Collect(model, root, skip, true, false) ||
+                     Collect(model, root, skip, true, true);
+        ModLog.Verbose($"AttachVisuals.CollectModel: returns {found} - prefab={prefab.name}, plant-like {plantLike}, " +
+                       $"{model.Parts.Count} part(s)");
+        return found;
+    }
+
+    /// <summary>The model's box: every corner of every part's mesh box, in the prefab's space.</summary>
+    private static void MeasureBounds(AttachVisualModel model)
+    {
+        bool any = false;
+        foreach (AttachVisualPart part in model.Parts)
+        {
+            Bounds mb = part.Mesh.bounds;
+            for (int i = 0; i < BoxCorners; i++)
+            {
+                Vector3 corner = mb.center + Vector3.Scale(mb.extents,
+                    new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
+                Vector3 p = part.Local.MultiplyPoint3x4(corner);
+                if (!any)
+                {
+                    model.Bounds = new Bounds(p, Vector3.zero);
+                    any = true;
+                }
+                else
+                {
+                    model.Bounds.Encapsulate(p);
+                }
+            }
+        }
+
+        ModLog.Verbose($"AttachVisuals.MeasureBounds: {model.Parts.Count} part(s), box {model.Bounds.size:F3} m");
+    }
+
+    /// <summary>
+    ///     The renderer's mesh for the diagnostics, adding why there is none to <paramref name="reasons" />.
+    /// </summary>
+    private static Mesh DiagnoseMesh(Renderer r, List<string> reasons)
+    {
+        Mesh mesh = null;
+        string problem = null;
+        if (r is MeshRenderer)
+        {
+            MeshFilter filter = r.GetComponent<MeshFilter>();
+            mesh = filter != null ? filter.sharedMesh : null;
+            problem = filter == null ? "MeshRenderer-without-MeshFilter" : "MeshFilter.sharedMesh-null";
+        }
+        else if (r is SkinnedMeshRenderer skinned)
+        {
+            mesh = skinned.sharedMesh;
+            problem = "SkinnedMeshRenderer.sharedMesh-null";
+        }
+        else
+        {
+            problem = "renderer-type-not-supported-by-collector";
+        }
+
+        if (mesh == null)
+        {
+            reasons.Add(problem);
+        }
+
+        ModLog.Verbose($"AttachVisuals.DiagnoseMesh: returns {(mesh != null ? mesh.name : "null")} - {r.name}");
+        return mesh;
     }
 
     private static void LogModelDiagnostics(GameObject prefab, Transform root, HashSet<Renderer> skip,
@@ -268,39 +308,7 @@ internal static class AttachVisuals
                 reasons.Add("under-attach");
             }
 
-            Mesh mesh = null;
-            if (r is MeshRenderer)
-            {
-                MeshFilter filter = r.GetComponent<MeshFilter>();
-                if (filter == null)
-                {
-                    reasons.Add("MeshRenderer-without-MeshFilter");
-                }
-                else if (filter.sharedMesh == null)
-                {
-                    reasons.Add("MeshFilter.sharedMesh-null");
-                }
-                else
-                {
-                    mesh = filter.sharedMesh;
-                }
-            }
-            else if (r is SkinnedMeshRenderer skinned)
-            {
-                if (skinned.sharedMesh == null)
-                {
-                    reasons.Add("SkinnedMeshRenderer.sharedMesh-null");
-                }
-                else
-                {
-                    mesh = skinned.sharedMesh;
-                }
-            }
-            else
-            {
-                reasons.Add("renderer-type-not-supported-by-collector");
-            }
-
+            Mesh mesh = DiagnoseMesh(r, reasons);
             Material[] materials = r.sharedMaterials;
             if (materials == null || materials.Length == 0)
             {
@@ -355,63 +363,66 @@ internal static class AttachVisuals
         bool activeOnly = false)
     {
         model.Parts.Clear();
-
         foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
         {
-            if (skip.Contains(r) || !r.enabled)
+            Mesh mesh = Shown(r, root, skip, allowAttach, activeOnly) ? MeshOf(r, allowSkinned) : null;
+            Material[] materials = mesh != null ? r.sharedMaterials : null;
+            if (materials != null && materials.Length > 0)
             {
-                continue;
-            }
-
-            if (activeOnly && !SwitchedOn(r.transform, root))
-            {
-                continue;
-            }
-
-            if (r.shadowCastingMode == ShadowCastingMode.ShadowsOnly)
-            {
-                continue;
-            }
-
-            if (!allowAttach && UnderAttach(r.transform, root))
-            {
-                continue;
-            }
-
-            Mesh mesh = null;
-            if (r is MeshRenderer)
-            {
-                MeshFilter filter = r.GetComponent<MeshFilter>();
-                if (filter != null)
+                model.Parts.Add(new AttachVisualPart
                 {
-                    mesh = filter.sharedMesh;
-                }
+                    Mesh = mesh,
+                    Materials = materials,
+                    Local = RelativeMatrix(r.transform, root)
+                });
             }
-            else if (allowSkinned && r is SkinnedMeshRenderer)
-            {
-                mesh = ((SkinnedMeshRenderer)r).sharedMesh;
-            }
-
-            if (mesh == null)
-            {
-                continue;
-            }
-
-            Material[] materials = r.sharedMaterials;
-            if (materials == null || materials.Length == 0)
-            {
-                continue;
-            }
-
-            model.Parts.Add(new AttachVisualPart
-            {
-                Mesh = mesh,
-                Materials = materials,
-                Local = RelativeMatrix(r.transform, root)
-            });
         }
 
-        return model.Parts.Count > 0;
+        bool found = model.Parts.Count > 0;
+        ModLog.Verbose($"AttachVisuals.Collect: returns {found} - {model.Parts.Count} part(s), attach {allowAttach}, " +
+                       $"skinned {allowSkinned}, active only {activeOnly}");
+        return found;
+    }
+
+    /// <summary>
+    ///     The renderer draws the item as it lies in the world: not a skipped LOD, enabled, switched on (when asked),
+    ///     not a shadow-only helper, not under an "attach*" child (unless allowed).
+    /// </summary>
+    private static bool Shown(Renderer r, Transform root, HashSet<Renderer> skip, bool allowAttach, bool activeOnly)
+    {
+        bool shown = !skip.Contains(r) && r.enabled && (!activeOnly || SwitchedOn(r.transform, root)) &&
+                     r.shadowCastingMode != ShadowCastingMode.ShadowsOnly &&
+                     (allowAttach || !UnderAttach(r.transform, root));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachVisuals.Shown", RuleLog.StatusSeconds,
+                $"AttachVisuals.Shown: returns {shown} - {r.name}");
+        }
+
+        return shown;
+    }
+
+    /// <summary>The mesh of a mesh renderer, or of a skinned one when allowed; null otherwise.</summary>
+    private static Mesh MeshOf(Renderer r, bool allowSkinned)
+    {
+        Mesh mesh = null;
+        if (r is MeshRenderer)
+        {
+            MeshFilter filter = r.GetComponent<MeshFilter>();
+            mesh = filter != null ? filter.sharedMesh : null;
+        }
+        else if (allowSkinned && r is SkinnedMeshRenderer skinned)
+        {
+            mesh = skinned.sharedMesh;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachVisuals.MeshOf", RuleLog.StatusSeconds,
+                $"AttachVisuals.MeshOf: returns {mesh} - {r.name}");
+        }
+
+        return mesh;
     }
 
     /// <summary>
@@ -531,7 +542,7 @@ internal static class AttachVisuals
         float sy = y.magnitude;
         float sz = z.magnitude;
 
-        if (sx < 1e-6f || sy < 1e-6f || sz < 1e-6f)
+        if (sx < MinAxisScale || sy < MinAxisScale || sz < MinAxisScale)
         {
             // a flattened part has no usable axes: keep what the matrix can still say
             t.localRotation = m.rotation;
