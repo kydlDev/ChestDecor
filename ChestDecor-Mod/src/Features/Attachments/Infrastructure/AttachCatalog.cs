@@ -9,6 +9,7 @@ using UnityEngine;
 using static ChestDecor.CatalogDump;
 using static ChestDecor.CatalogEntries;
 using static ChestDecor.CatalogSources;
+using static ChestDecor.FoodSources;
 
 namespace ChestDecor;
 
