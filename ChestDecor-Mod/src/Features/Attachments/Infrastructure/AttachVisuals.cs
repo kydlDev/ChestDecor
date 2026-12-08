@@ -18,7 +18,7 @@ namespace ChestDecor.Features.Attachments.Infrastructure;
 /// </summary>
 internal static class AttachVisuals
 {
-    private const int BoxCorners = 8;
+    internal const int BoxCorners = 8;
     private const float MinAxisScale = 1e-6f; // a flattened axis: the matrix cannot be inverted
 
     private static readonly Dictionary<string, AttachVisualModel> Cache = new();
@@ -243,7 +243,7 @@ internal static class AttachVisuals
     /// <summary>
     ///     Corner <paramref name="i" /> (0..7) of the box: bit 0 = x, bit 1 = y, bit 2 = z on the plus side.
     /// </summary>
-    private static Vector3 Corner(Bounds box, int i)
+    internal static Vector3 Corner(Bounds box, int i)
     {
         var sign = new Vector3(Side(i, 1), Side(i, 2), Side(i, 4));
         Vector3 corner = box.center + Vector3.Scale(box.extents, sign);
