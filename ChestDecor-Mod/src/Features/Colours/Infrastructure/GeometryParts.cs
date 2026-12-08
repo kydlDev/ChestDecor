@@ -23,6 +23,7 @@ internal static class GeometryParts
     private const float MaxDiagonalShare = 0.35f; // a skull is about a quarter of the chest's size, the emblem half
 
     private const string PartSuffix = " decor";
+    private const int TriangleCorners = 3;
 
     /// <summary>Material key (ChestPartScanner.KeyOf) -> the shown name of its decoration part.</summary>
     private static readonly Dictionary<string, string> Parts = new(StringComparer.Ordinal)
@@ -67,8 +68,7 @@ internal static class GeometryParts
     {
         MeshFilter filter = r as MeshRenderer != null ? r.GetComponent<MeshFilter>() : null;
         Material[] mats = r.sharedMaterials;
-        if (filter == null || filter.sharedMesh == null || mats.Length != 1 || mats[0] == null ||
-            !Parts.ContainsKey(ChestPartScanner.KeyOf(mats[0])))
+        if (!CanSplit(filter, mats))
         {
             bool already = mats.Length == 2 && PartName(mats[1]) != null;
             if (RuleLog.IsOn())
@@ -94,6 +94,21 @@ internal static class GeometryParts
     }
 
     /// <summary>The two-submesh copy of <paramref name="source" />, or null when it has no small pieces.</summary>
+    /// <summary>Whether the renderer has a mesh and exactly one listed material.</summary>
+    private static bool CanSplit(MeshFilter filter, Material[] mats)
+    {
+        bool hasMesh = filter != null && filter.sharedMesh != null;
+        bool oneMaterial = mats.Length == 1 && mats[0] != null;
+        bool listed = hasMesh && oneMaterial && Parts.ContainsKey(ChestPartScanner.KeyOf(mats[0]));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("GeometryParts.CanSplit", RuleLog.StatusSeconds,
+                $"GeometryParts.CanSplit: returns {listed} - mesh {hasMesh}, one material {oneMaterial}");
+        }
+
+        return listed;
+    }
+
     private static Mesh SplitOf(Mesh source)
     {
         int id = source.GetInstanceID();
@@ -153,15 +168,15 @@ internal static class GeometryParts
         for (int t = 0; t < small.Length; t++)
         {
             List<int> to = small[t] ? decor : body;
-            to.Add(tris[t * 3]);
-            to.Add(tris[t * 3 + 1]);
-            to.Add(tris[t * 3 + 2]);
+            to.Add(tris[t * TriangleCorners]);
+            to.Add(tris[t * TriangleCorners + 1]);
+            to.Add(tris[t * TriangleCorners + 2]);
         }
 
         if (decor.Count == 0 || body.Count == 0)
         {
-            ModLog.Verbose($"GeometryParts.Build: returns null - '{source.name}' body {body.Count / 3}, " +
-                           $"decoration {decor.Count / 3} triangle(s)");
+            ModLog.Verbose($"GeometryParts.Build: returns null - '{source.name}' body " +
+                           $"{body.Count / TriangleCorners}, decoration {decor.Count / TriangleCorners} triangle(s)");
             return null;
         }
 
@@ -170,8 +185,8 @@ internal static class GeometryParts
         split.subMeshCount = 2;
         split.SetTriangles(body, 0);
         split.SetTriangles(decor, 1);
-        ModLog.Info($"Chest parts: mesh '{source.name}' split into body ({body.Count / 3} triangles) and " +
-                    $"decoration ({decor.Count / 3} triangles)");
+        ModLog.Info($"Chest parts: mesh '{source.name}' split into body ({body.Count / TriangleCorners} " +
+                    $"triangles) and decoration ({decor.Count / TriangleCorners} triangles)");
         return split;
     }
 

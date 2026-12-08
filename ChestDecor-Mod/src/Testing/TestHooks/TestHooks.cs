@@ -22,13 +22,13 @@ internal static class TestHooks
     {
         if (chest == null)
         {
-            throw new Exception("no chest");
+            throw new InvalidOperationException("no chest");
         }
 
         ChestDecorator d = chest.GetComponentInChildren<ChestDecorator>();
         if (d == null)
         {
-            throw new Exception(chest.name + " has no ChestDecorator");
+            throw new InvalidOperationException(chest.name + " has no ChestDecorator");
         }
 
         return d;
@@ -60,7 +60,7 @@ internal static class TestHooks
         Player p = Player.m_localPlayer;
         if (p == null)
         {
-            throw new Exception("no player");
+            throw new InvalidOperationException("no player");
         }
 
         ChestDecorator best = null;
@@ -77,7 +77,7 @@ internal static class TestHooks
 
         if (best == null)
         {
-            throw new Exception("no chest within 30 m");
+            throw new InvalidOperationException("no chest within 30 m");
         }
 
         return best.gameObject;
@@ -107,7 +107,7 @@ internal static class TestHooks
         Color c;
         if (!ColorUtility.TryParseHtmlString("#" + hex.TrimStart('#'), out c))
         {
-            throw new Exception("bad colour " + hex);
+            throw new InvalidOperationException("bad colour " + hex);
         }
 
         var colours = new Dictionary<string, PartColor>();
@@ -118,7 +118,7 @@ internal static class TestHooks
 
         if (!d.Save(colours))
         {
-            throw new Exception("Save returned false");
+            throw new InvalidOperationException("Save returned false");
         }
 
         return colours.Count;
@@ -144,18 +144,18 @@ internal static class TestHooks
         Color c;
         if (!ColorUtility.TryParseHtmlString("#" + hex.TrimStart('#'), out c))
         {
-            throw new Exception("bad colour " + hex);
+            throw new InvalidOperationException("bad colour " + hex);
         }
 
         ChestDecorator.Slot slot = d.Slots.FirstOrDefault(sl => sl.DisplayName == part);
         if (slot == null)
         {
-            throw new Exception("no part '" + part + "' - parts: " + PartNames(chest));
+            throw new InvalidOperationException("no part '" + part + "' - parts: " + PartNames(chest));
         }
 
         if (!d.Save(new Dictionary<string, PartColor> { { slot.Key, new PartColor(c, ColorMode.Tint) } }))
         {
-            throw new Exception("Save returned false");
+            throw new InvalidOperationException("Save returned false");
         }
 
         ModLog.Verbose($"TestHooks.PaintPart: {part} ({slot.Key}) painted {hex}");
@@ -221,7 +221,7 @@ internal static class TestHooks
         list.Add(d.CreateDefault(prefab, list.Count));
         if (!d.SaveAttachments(list))
         {
-            throw new Exception("SaveAttachments returned false");
+            throw new InvalidOperationException("SaveAttachments returned false");
         }
 
         return d.LoadSavedAttachments().Count;
