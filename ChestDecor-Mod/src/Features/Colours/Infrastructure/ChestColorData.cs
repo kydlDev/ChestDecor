@@ -22,7 +22,7 @@ internal static class ChestColorData
 
     internal const string FullSuffix = ",f";
 
-    public static string Serialize(IDictionary<string, PartColor> colors)
+    internal static string Serialize(IDictionary<string, PartColor> colors)
     {
         if (RuleLog.IsOn())
         {
@@ -72,7 +72,7 @@ internal static class ChestColorData
         }
     }
 
-    public static Dictionary<string, PartColor> Parse(string data)
+    internal static Dictionary<string, PartColor> Parse(string data)
     {
         if (RuleLog.IsOn())
         {
@@ -133,7 +133,7 @@ internal static class ChestColorData
         }
     }
 
-    public static bool SameColors(IDictionary<string, PartColor> a, IDictionary<string, PartColor> b)
+    internal static bool SameColors(IDictionary<string, PartColor> a, IDictionary<string, PartColor> b)
     {
         if (RuleLog.IsOn())
         {
@@ -153,7 +153,7 @@ internal static class ChestColorData
         }
     }
 
-    public static Dictionary<string, PartColor> Clone(IDictionary<string, PartColor> source)
+    internal static Dictionary<string, PartColor> Clone(IDictionary<string, PartColor> source)
     {
         if (RuleLog.IsOn())
         {

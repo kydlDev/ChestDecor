@@ -6,7 +6,7 @@ namespace ChestDecor.Features.Decoration.Infrastructure;
 
 internal sealed class ChestDecoratorRendererInfo
 {
-    public string[] Keys; // null entry => not tintable
-    public Material[] Original;
-    public Renderer Renderer;
+    internal string[] Keys; // null entry => not tintable
+    internal Material[] Original;
+    internal Renderer Renderer;
 }

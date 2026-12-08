@@ -22,15 +22,15 @@ internal sealed class ChestEditLock
     // <see cref="LockTimeoutSeconds"/>, so a chest can never stay locked for good.
     // ------------------------------------------------------------------------------------------------
 
-    public const string LockIdKey = "ChestDecor_EditorId";
-    public const string LockNameKey = "ChestDecor_EditorName";
-    public const string LockBeatKey = "ChestDecor_EditorBeat";
+    internal const string LockIdKey = "ChestDecor_EditorId";
+    internal const string LockNameKey = "ChestDecor_EditorName";
+    internal const string LockBeatKey = "ChestDecor_EditorBeat";
 
     /// <summary>How often (seconds) the editor refreshes its heartbeat.</summary>
-    public const float LockHeartbeatSeconds = 2f;
+    internal const float LockHeartbeatSeconds = 2f;
 
     /// <summary>A lock without a heartbeat for this long (seconds) is treated as abandoned.</summary>
-    public const double LockTimeoutSeconds = 10.0;
+    internal const double LockTimeoutSeconds = 10.0;
 
     private readonly ChestDecorator _owner;
 
@@ -143,7 +143,7 @@ internal sealed class ChestEditLock
     ///     so a player who is already editing is not disturbed. Two players asking in the same instant are sorted out
     ///     by <see cref="HoldsLock" />, which the caller checks again once the data has had time to sync.
     /// </summary>
-    public ChestDecorator.LockResult TryLock(Player player, out string holder)
+    internal ChestDecorator.LockResult TryLock(Player player, out string holder)
     {
         if (RuleLog.IsOn())
         {
@@ -153,7 +153,7 @@ internal sealed class ChestEditLock
         holder = null;
         if (player == null || !_owner.ValidZdo)
         {
-            ChestDecorator.LockResult returnedAt80 = ChestDecorator.LockResult.Unavailable;
+            const ChestDecorator.LockResult returnedAt80 = ChestDecorator.LockResult.Unavailable;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestEditLock.TryLock:80", RuleLog.StatusSeconds,
@@ -166,7 +166,7 @@ internal sealed class ChestEditLock
         long me = player.GetPlayerID();
         if (me == 0L)
         {
-            ChestDecorator.LockResult returnedAt83 = ChestDecorator.LockResult.Unavailable;
+            const ChestDecorator.LockResult returnedAt83 = ChestDecorator.LockResult.Unavailable;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestEditLock.TryLock:83", RuleLog.StatusSeconds,
@@ -178,7 +178,7 @@ internal sealed class ChestEditLock
 
         if (HeldByOther(_owner.NView.GetZDO(), me, out holder))
         {
-            ChestDecorator.LockResult returnedAt85 = ChestDecorator.LockResult.Busy;
+            const ChestDecorator.LockResult returnedAt85 = ChestDecorator.LockResult.Busy;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestEditLock.TryLock:85", RuleLog.StatusSeconds,
@@ -192,7 +192,7 @@ internal sealed class ChestEditLock
         ZDO zdo = _owner.NView.GetZDO();
         if (HeldByOther(zdo, me, out holder))
         {
-            ChestDecorator.LockResult returnedAt89 = ChestDecorator.LockResult.Busy;
+            const ChestDecorator.LockResult returnedAt89 = ChestDecorator.LockResult.Busy;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestEditLock.TryLock:89", RuleLog.StatusSeconds,
@@ -205,7 +205,7 @@ internal sealed class ChestEditLock
         WriteLock(zdo, me, player.GetPlayerName());
         _lockId = me;
         {
-            ChestDecorator.LockResult returnedAt93 = ChestDecorator.LockResult.Acquired;
+            const ChestDecorator.LockResult returnedAt93 = ChestDecorator.LockResult.Acquired;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestEditLock.TryLock:93", RuleLog.StatusSeconds,
@@ -219,7 +219,7 @@ internal sealed class ChestEditLock
     /// <summary>
     ///     True when this player is still the registered editor of the chest, as the chest's data says right now.
     /// </summary>
-    public bool HoldsLock()
+    internal bool HoldsLock()
     {
         if (RuleLog.IsOn())
         {
@@ -241,7 +241,7 @@ internal sealed class ChestEditLock
     }
 
     /// <summary>Name of the player who holds a live lock other than ours, or null.</summary>
-    public string LockHolderName()
+    internal string LockHolderName()
     {
         if (RuleLog.IsOn())
         {
@@ -274,7 +274,7 @@ internal sealed class ChestEditLock
     }
 
     /// <summary>Keeps the lock alive. Returns false when somebody else has taken the chest over.</summary>
-    public bool Heartbeat()
+    internal bool Heartbeat()
     {
         if (RuleLog.IsOn())
         {
@@ -323,7 +323,7 @@ internal sealed class ChestEditLock
     }
 
     /// <summary>Gives the chest back (only clears the lock if it is still ours).</summary>
-    public void Unlock()
+    internal void Unlock()
     {
         long me = _lockId;
         _lockId = 0L;

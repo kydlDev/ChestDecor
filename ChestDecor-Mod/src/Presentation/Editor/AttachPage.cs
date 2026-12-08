@@ -270,7 +270,7 @@ internal sealed class AttachPage : IAttachActions
 
         if (id == KyFilterId)
         {
-            AttachCategory returnedAt61 = AttachCategory.KyItems;
+            const AttachCategory returnedAt61 = AttachCategory.KyItems;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachPage.CategoryOf:61", RuleLog.StatusSeconds,

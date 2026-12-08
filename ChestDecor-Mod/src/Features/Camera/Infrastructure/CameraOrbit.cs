@@ -17,26 +17,26 @@ namespace ChestDecor.Features.Camera.Infrastructure;
 internal static class CameraOrbit
 {
     /// <summary>Hard limit: the camera is never closer than this to the chest's box, whatever else happens.</summary>
-    public const float MinDistance = 1f;
+    internal const float MinDistance = 1f;
 
     /// <summary>
     ///     Looking up at the chest from below the floor shows nothing; looking straight down is allowed up to here.
     /// </summary>
-    public const float MinPitch = -60f;
+    internal const float MinPitch = -60f;
 
-    public const float MaxPitch = 85f;
+    internal const float MaxPitch = 85f;
 
     /// <summary>
     ///     Radius around the camera that must be free of walls, ceilings and floors (else the near clip plane shows
     ///     through them).
     /// </summary>
-    public const float Clearance = 0.3f;
+    internal const float Clearance = 0.3f;
 
     /// <summary>
     ///     Unit vector from the orbit centre to the camera. Expected: length 1, pointing opposite to where the camera
     ///     looks.
     /// </summary>
-    public static Vector3 Offset(float yaw, float pitch)
+    internal static Vector3 Offset(float yaw, float pitch)
     {
         if (RuleLog.IsOn())
         {
@@ -60,7 +60,7 @@ internal static class CameraOrbit
     ///     Yaw of a camera at <paramref name="offset" /> from the centre, looking at it (the inverse of
     ///     <see cref="Offset" />).
     /// </summary>
-    public static float YawOf(Vector3 offset)
+    internal static float YawOf(Vector3 offset)
     {
         float returnedAt62 = Mathf.Atan2(-offset.x, -offset.z) * Mathf.Rad2Deg;
         if (RuleLog.IsOn())
@@ -74,7 +74,7 @@ internal static class CameraOrbit
     /// <summary>
     ///     Pitch of a camera at <paramref name="offset" /> from the centre, looking at it, inside the allowed pitch.
     /// </summary>
-    public static float PitchOf(Vector3 offset)
+    internal static float PitchOf(Vector3 offset)
     {
         if (RuleLog.IsOn())
         {
@@ -97,7 +97,7 @@ internal static class CameraOrbit
         }
     }
 
-    public static float ClampPitch(float pitch)
+    internal static float ClampPitch(float pitch)
     {
         float returnedAt92 = Mathf.Clamp(pitch, MinPitch, MaxPitch);
         if (RuleLog.IsOn())
@@ -112,7 +112,7 @@ internal static class CameraOrbit
     /// <summary>
     ///     The zoom (distance from the chest's box) kept between <see cref="MinDistance" /> and the configured maximum.
     /// </summary>
-    public static float ClampDistance(float distance, float max)
+    internal static float ClampDistance(float distance, float max)
     {
         float returnedAt100 = Mathf.Clamp(distance, MinDistance, Mathf.Max(MinDistance, max));
         if (RuleLog.IsOn())
@@ -125,7 +125,7 @@ internal static class CameraOrbit
     }
 
     /// <summary>Distance from a point to a box (0 inside it): to its nearest side, edge or corner.</summary>
-    public static float BoxDistance(Bounds box, Vector3 p)
+    internal static float BoxDistance(Bounds box, Vector3 p)
     {
         if (RuleLog.IsOn())
         {
@@ -157,7 +157,7 @@ internal static class CameraOrbit
     ///     exactly <paramref name="gap" /> from the box. The box distance only grows along such a ray, so a bisection
     ///     finds it. Expected outcome: BoxDistance(centre + dir * result) == gap (within a millimetre).
     /// </summary>
-    public static float ReachFor(Bounds box, Vector3 dir, float gap)
+    internal static float ReachFor(Bounds box, Vector3 dir, float gap)
     {
         if (RuleLog.IsOn())
         {

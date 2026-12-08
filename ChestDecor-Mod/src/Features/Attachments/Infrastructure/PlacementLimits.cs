@@ -21,12 +21,12 @@ namespace ChestDecor.Features.Attachments.Infrastructure;
 internal static class PlacementLimits
 {
     /// <summary>Metres the item's middle may be outside the chest, and metres it may sink into it.</summary>
-    public const float Margin = 0.10f;
+    internal const float Margin = 0.10f;
 
     private const float Eps = 0.0005f;
 
     /// <summary>Lowest allowed position (the item's middle) on an axis: 10 cm outside the chest's low side.</summary>
-    public static float Low(Bounds chest, int axis)
+    internal static float Low(Bounds chest, int axis)
     {
         float returnedAt29 = chest.min[axis] - Margin;
         if (RuleLog.IsOn())
@@ -39,7 +39,7 @@ internal static class PlacementLimits
     }
 
     /// <summary>Highest allowed position (the item's middle) on an axis: 10 cm outside the chest's high side.</summary>
-    public static float High(Bounds chest, int axis)
+    internal static float High(Bounds chest, int axis)
     {
         float returnedAt35 = chest.max[axis] + Margin;
         if (RuleLog.IsOn())
@@ -52,7 +52,7 @@ internal static class PlacementLimits
     }
 
     /// <summary>True when the position is deeper than <see cref="Margin" /> inside the chest.</summary>
-    public static bool TooDeep(Vector3 p, Bounds chest)
+    internal static bool TooDeep(Vector3 p, Bounds chest)
     {
         if (RuleLog.IsOn())
         {
@@ -101,7 +101,7 @@ internal static class PlacementLimits
     }
 
     /// <summary>Only keeps every axis inside its range (<see cref="Low" /> .. <see cref="High" />).</summary>
-    public static Vector3 ClampToRange(Vector3 p, Bounds chest)
+    internal static Vector3 ClampToRange(Vector3 p, Bounds chest)
     {
         if (RuleLog.IsOn())
         {
@@ -127,7 +127,7 @@ internal static class PlacementLimits
     }
 
     /// <summary>True when the position breaks neither rule (inside the range, not too deep).</summary>
-    public static bool Allowed(Vector3 p, Bounds chest)
+    internal static bool Allowed(Vector3 p, Bounds chest)
     {
         bool returnedAt114 = ClampToRange(p, chest) == p && !TooDeep(p, chest);
         if (RuleLog.IsOn())
@@ -144,7 +144,7 @@ internal static class PlacementLimits
     ///     its range; if the move would sink the middle too deep, that axis stops at the allowed depth on the side it
     ///     came from ( <paramref name="previous" /> is where the item was before the move).
     /// </summary>
-    public static Vector3 Clamp(Vector3 p, Bounds chest, int changedAxis, Vector3 previous)
+    internal static Vector3 Clamp(Vector3 p, Bounds chest, int changedAxis, Vector3 previous)
     {
         if (RuleLog.IsOn())
         {
@@ -203,7 +203,7 @@ internal static class PlacementLimits
     ///     Limits a position that was not produced by a slider (a default spot, an old save): pushes it out the
     ///     shortest way.
     /// </summary>
-    public static Vector3 Clamp(Vector3 p, Bounds chest)
+    internal static Vector3 Clamp(Vector3 p, Bounds chest)
     {
         if (RuleLog.IsOn())
         {

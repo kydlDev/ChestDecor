@@ -47,7 +47,7 @@ internal static class LightSources
     ///     True for an item (an ItemDrop prefab) that is a light source. <paramref name="shownName" /> is its localised
     ///     name.
     /// </summary>
-    public static bool IsLightItem(GameObject item, ItemDrop.ItemData.SharedData shared, string shownName)
+    internal static bool IsLightItem(GameObject item, ItemDrop.ItemData.SharedData shared, string shownName)
     {
         if (RuleLog.IsOn())
         {
@@ -107,7 +107,7 @@ internal static class LightSources
     /// <summary>
     ///     True for a hammer piece that is a light source. <paramref name="shownName" /> is its localised name.
     /// </summary>
-    public static bool IsLightPiece(GameObject piece, string shownName)
+    internal static bool IsLightPiece(GameObject piece, string shownName)
     {
         if (RuleLog.IsOn())
         {

@@ -16,21 +16,21 @@ internal sealed class ProduceInfo
     /// <summary>
     ///     Prefab names of fruits, vegetables, grains, fibre plants and mushrooms (and the harvest of seed plants).
     /// </summary>
-    public readonly HashSet<string> Items = new(StringComparer.OrdinalIgnoreCase);
+    internal readonly HashSet<string> Items = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The plants, bushes and (small) tree saplings. Never a full-grown tree.</summary>
-    public readonly List<PlantInfo> Plants = new();
+    internal readonly List<PlantInfo> Plants = new();
 
     /// <summary>
     ///     Prefab names of seeds: the seeds of crops, and what tree saplings are planted with (tree seeds, cones,
     ///     acorns). A seed is a seed whatever it grows into; only the grown trees themselves are never listed.
     /// </summary>
-    public readonly HashSet<string> Seeds = new(StringComparer.OrdinalIgnoreCase);
+    internal readonly HashSet<string> Seeds = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     ///     True when this item belongs in the Produce filter: a fruit, vegetable, mushroom, grain, fibre plant or seed.
     /// </summary>
-    public bool IsProduce(string prefabName, ItemDrop.ItemData.SharedData shared)
+    internal bool IsProduce(string prefabName, ItemDrop.ItemData.SharedData shared)
     {
         if (RuleLog.IsOn())
         {

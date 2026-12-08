@@ -13,8 +13,8 @@ internal sealed class AttachVisualModel
     // Meshes with more vertices than this are measured by their bounding box instead of vertex by vertex.
     private const int MaxMeshVertices = 60000;
 
-    public readonly List<AttachVisualPart> Parts = new();
-    public Bounds Bounds; // in prefab-root space
+    internal readonly List<AttachVisualPart> Parts = new();
+    internal Bounds Bounds; // in prefab-root space
     private Bounds _extent;
     private Quaternion _extentRotation;
     private float _extentScale;
@@ -28,7 +28,7 @@ internal sealed class AttachVisualModel
     // and scale). Built the first time an extent is asked for: the catalog reads the model of every candidate, but only
     // attached items need this.
     private Vector3[] _outline;
-    public bool Valid => Parts.Count > 0;
+    internal bool Valid => Parts.Count > 0;
 
     private static bool SameTurn(Quaternion a, Quaternion b)
     {
@@ -57,7 +57,7 @@ internal sealed class AttachVisualModel
     ///     space the holder sits in (the chest's axes). Not necessarily centred on zero: after a rotation, an item can
     ///     reach further to one side of its position than to the other.
     /// </summary>
-    public Bounds ExtentAround(Quaternion rotation, float scale)
+    internal Bounds ExtentAround(Quaternion rotation, float scale)
     {
         if (RuleLog.IsOn())
         {
