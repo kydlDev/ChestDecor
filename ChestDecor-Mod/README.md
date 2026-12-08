@@ -49,7 +49,8 @@ decorated.
 * Valheim chests use a single material and a single small texture for both the wood and the metal, so the mod analyses
   that texture and splits it into two colour regions, **base** (the larger area, usually the wood) and **trim** (the
   smaller area, usually hinges and bands), which are listed as separate parts. If a texture has no clearly separate
-  second region it stays a single part (setting *Split Texture Into Parts*).
+  second region it stays a single part (setting *Split Texture Into Parts*). The **Grausten chest**'s skulls use the
+  same texture as its stone, so they are found by their shape and listed as their own part, **Skulls**.
 * **Colour mode** (per part, below the colour picker):
   * **Tint** multiplies the colour with the chest's existing texture. Bright, saturated colours show best, and
     very dark textures stay dark.

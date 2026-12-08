@@ -124,6 +124,67 @@ internal static class TestHooks
         return colours.Count;
     }
 
+    /// <summary>The shown names of the chest's colour parts, joined with ", " (in scan order).</summary>
+    [TestHook("chestdecor.partNames")]
+    private static string PartNames(GameObject chest)
+    {
+        string names = string.Join(", ", Of(chest).Slots.Select(sl => sl.DisplayName));
+        ModLog.Verbose($"TestHooks.PartNames: returns {names}");
+        return names;
+    }
+
+    /// <summary>
+    ///     Colours ONE part (by its shown name) with the hex colour in Tint mode through ChestDecorator.Save; the
+    ///     others keep their look. Returns the key of the painted part.
+    /// </summary>
+    [TestHook("chestdecor.paintPart")]
+    private static string PaintPart(GameObject chest, string part, string hex)
+    {
+        ChestDecorator d = Of(chest);
+        Color c;
+        if (!ColorUtility.TryParseHtmlString("#" + hex.TrimStart('#'), out c))
+        {
+            throw new Exception("bad colour " + hex);
+        }
+
+        ChestDecorator.Slot slot = d.Slots.FirstOrDefault(sl => sl.DisplayName == part);
+        if (slot == null)
+        {
+            throw new Exception("no part '" + part + "' - parts: " + PartNames(chest));
+        }
+
+        if (!d.Save(new Dictionary<string, PartColor> { { slot.Key, new PartColor(c, ColorMode.Tint) } }))
+        {
+            throw new Exception("Save returned false");
+        }
+
+        ModLog.Verbose($"TestHooks.PaintPart: {part} ({slot.Key}) painted {hex}");
+        return slot.Key;
+    }
+
+    /// <summary>
+    ///     What a split renderer (body + decoration submesh) shows now: "decor RRGGBB body RRGGBB" (the material
+    ///     colours), or "no split renderer". Proves the decoration got its own colour and the body kept its own.
+    /// </summary>
+    [TestHook("chestdecor.decorTint")]
+    private static string DecorTint(GameObject chest)
+    {
+        foreach (Renderer r in chest.GetComponentsInChildren<Renderer>(true))
+        {
+            Material[] mats = r.sharedMaterials;
+            if (mats.Length == 2 && mats[1] != null && mats[1].name.Contains(" decor") && mats[0] != null)
+            {
+                string text = "decor " + ColorUtility.ToHtmlStringRGB(mats[1].color) + " body " +
+                              ColorUtility.ToHtmlStringRGB(mats[0].color);
+                ModLog.Verbose($"TestHooks.DecorTint: returns {text} - renderer '{r.name}'");
+                return text;
+            }
+        }
+
+        ModLog.Verbose("TestHooks.DecorTint: returns no split renderer");
+        return "no split renderer";
+    }
+
     /// <summary>Number of parts that have a saved colour (read back from the chest's ZDO).</summary>
     [TestHook("chestdecor.savedCount")]
     private static int SavedCount(GameObject chest)

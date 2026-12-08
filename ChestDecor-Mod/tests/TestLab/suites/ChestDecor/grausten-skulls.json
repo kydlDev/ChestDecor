@@ -1,0 +1,27 @@
+{
+  "name": "grausten-skulls",
+  "description": "User 2026-12-08: the Grausten chest's skulls share the stone texture with the body, so they get their own colour part through the mesh (GeometryParts). The part is listed as 'Skulls', painting it changes only the skull material, the stone body keeps its colour; a wood chest gets no such part.",
+  "timeout": 60,
+  "steps": [
+    { "do": "hook", "name": "chestdecor.arena", "contains": "arena at" },
+    { "do": "spawn", "prefab": "piece_chest_grausten", "dz": 3, "owner": "me", "as": "chest" },
+    { "do": "wait", "until": { "check": "hook", "name": "chestdecor.slotCount", "args": { "chest": "chest" }, "min": 1 }, "timeout": 5, "label": "the decorator scanned the Grausten chest" },
+    { "do": "hook", "name": "chestdecor.partNames", "args": { "chest": "chest" }, "contains": "Skulls", "label": "the skulls are their own part" },
+    { "do": "hook", "name": "chestdecor.decorTint", "args": { "chest": "chest" }, "contains": "decor FFFFFF", "label": "skulls look as before until painted" },
+    { "do": "hook", "name": "chestdecor.paintPart", "args": { "chest": "chest", "part": "Skulls", "hex": "FF0000" }, "contains": "decor", "label": "skulls painted red" },
+    { "do": "hook", "name": "chestdecor.decorTint", "args": { "chest": "chest" }, "expect": "decor FF0000 body FFFFFF", "label": "only the skulls turned red, the body kept its colour" },
+    { "do": "hook", "name": "chestdecor.savedHex", "args": { "chest": "chest" }, "expect": "FF0000", "label": "the skull colour is saved in the chest" },
+    { "do": "lookAt", "target": "chest", "down": 0.3 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "screenshot", "name": "grausten-red-skulls", "clean": true },
+    { "do": "spawn", "prefab": "piece_chest_wood", "dx": 3, "dz": 3, "owner": "me", "as": "wood" },
+    { "do": "wait", "until": { "check": "hook", "name": "chestdecor.slotCount", "args": { "chest": "wood" }, "min": 1 }, "timeout": 5 },
+    { "do": "hook", "name": "chestdecor.partNames", "args": { "chest": "wood" }, "notContains": "Skulls", "label": "other chests get no decoration part" },
+    { "do": "hook", "name": "chestdecor.decorTint", "args": { "chest": "wood" }, "expect": "no split renderer" },
+    { "do": "console", "command": "killall" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "ChestDecor" }
+  ]
+}

@@ -329,7 +329,8 @@ internal static class DecorOpener
         {
             NeutralTextures.Clear();
             ZoneMap.Clear();
-            ModLog.Verbose($"DecorOpener: texture caches cleared after leaving a world (scene id {_worldId})");
+            GeometryParts.Clear();
+            ModLog.Verbose($"DecorOpener: texture and mesh caches cleared after leaving a world (scene id {_worldId})");
             return id == _worldId;
         }
         catch (Exception e)
