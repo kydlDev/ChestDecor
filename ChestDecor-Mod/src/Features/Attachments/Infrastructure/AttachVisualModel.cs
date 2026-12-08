@@ -79,7 +79,7 @@ internal sealed class AttachVisualModel
         }
 
         // (nearly) exact comparison on purpose: a visibly different turn would move an edge by a few millimetres
-        if (_hasExtent && Mathf.Approximately(_extentScale, scale) && SameTurn(_extentRotation, rotation))
+        if (IsCached(rotation, scale))
         {
             Bounds returnedAt51 = _extent;
             if (RuleLog.IsOn())
@@ -98,39 +98,11 @@ internal sealed class AttachVisualModel
         for (int i = 0; i < points.Length; i++)
         {
             Vector3 p = points[i];
-            float x = (m.m00 * p.x + m.m01 * p.y + m.m02 * p.z) * scale;
-            float y = (m.m10 * p.x + m.m11 * p.y + m.m12 * p.z) * scale;
-            float z = (m.m20 * p.x + m.m21 * p.y + m.m22 * p.z) * scale;
-
-            if (x < min.x)
-            {
-                min.x = x;
-            }
-
-            if (y < min.y)
-            {
-                min.y = y;
-            }
-
-            if (z < min.z)
-            {
-                min.z = z;
-            }
-
-            if (x > max.x)
-            {
-                max.x = x;
-            }
-
-            if (y > max.y)
-            {
-                max.y = y;
-            }
-
-            if (z > max.z)
-            {
-                max.z = z;
-            }
+            var turned = new Vector3((m.m00 * p.x + m.m01 * p.y + m.m02 * p.z) * scale,
+                (m.m10 * p.x + m.m11 * p.y + m.m12 * p.z) * scale,
+                (m.m20 * p.x + m.m21 * p.y + m.m22 * p.z) * scale);
+            min = Vector3.Min(min, turned);
+            max = Vector3.Max(max, turned);
         }
 
         var result = new Bounds();
@@ -152,6 +124,20 @@ internal sealed class AttachVisualModel
         }
     }
 
+    /// <summary>True when the last measured extent was for this turn and size.</summary>
+    private bool IsCached(Quaternion rotation, float scale)
+    {
+        bool sameSize = _hasExtent && Mathf.Approximately(_extentScale, scale);
+        bool cached = sameSize && SameTurn(_extentRotation, rotation);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachVisualModel.IsCached", RuleLog.StatusSeconds,
+                $"AttachVisualModel.IsCached: returns {cached} - scale {scale}");
+        }
+
+        return cached;
+    }
+
     private Vector3[] BuildOutline()
     {
         if (RuleLog.IsOn())
@@ -166,50 +152,9 @@ internal sealed class AttachVisualModel
 
         foreach (AttachVisualPart part in Parts)
         {
-            Mesh mesh = part.Mesh;
-            if (mesh == null)
+            if (part.Mesh != null)
             {
-                continue;
-            }
-
-            // The real vertices when Unity lets us read them: a tilted round item then really ends where its surface
-            // ends. Otherwise the corners of the mesh's bounding box (never too small).
-            Vector3[] vertices = null;
-            try
-            {
-                if (mesh.isReadable && mesh.vertexCount > 0 && mesh.vertexCount <= MaxMeshVertices)
-                {
-                    vertices = mesh.vertices;
-                }
-            }
-            catch (Exception ex)
-            {
-                ModLog.Verbose(
-                    $"AttachVisualModel: {ex.GetType().FullName}: {ex.Message} while reading the mesh vertices - " +
-                    $"using the bounding box instead");
-                vertices = null;
-            }
-
-            if (vertices != null && vertices.Length > 0)
-            {
-                for (int i = 0; i < vertices.Length; i++)
-                {
-                    Vector3 point = part.Local.MultiplyPoint3x4(vertices[i]) - centre;
-                    if (seen.Add(point))
-                    {
-                        list.Add(point);
-                    }
-                }
-            }
-            else
-            {
-                Bounds mb = mesh.bounds;
-                for (int i = 0; i < 8; i++)
-                {
-                    Vector3 corner = mb.center + Vector3.Scale(mb.extents,
-                        new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
-                    list.Add(part.Local.MultiplyPoint3x4(corner) - centre);
-                }
+                AddOutline(part, centre, list, seen);
             }
         }
 
@@ -223,5 +168,62 @@ internal sealed class AttachVisualModel
 
             return returnedAt126;
         }
+    }
+
+    /// <summary>
+    ///     Adds one part's outline points. The real vertices when Unity lets us read them: a tilted round item then
+    ///     really ends where its surface ends. Otherwise the corners of the mesh's bounding box (never too small).
+    /// </summary>
+    private static void AddOutline(AttachVisualPart part, Vector3 centre, List<Vector3> list, HashSet<Vector3> seen)
+    {
+        Vector3[] vertices = ReadableVertices(part.Mesh);
+        if (vertices.Length > 0)
+        {
+            foreach (Vector3 v in vertices)
+            {
+                Vector3 point = part.Local.MultiplyPoint3x4(v) - centre;
+                if (seen.Add(point))
+                {
+                    list.Add(point);
+                }
+            }
+        }
+        else
+        {
+            for (int i = 0; i < AttachVisuals.BoxCorners; i++)
+            {
+                list.Add(part.Local.MultiplyPoint3x4(AttachVisuals.Corner(part.Mesh.bounds, i)) - centre);
+            }
+        }
+
+        ModLog.Verbose($"AttachVisualModel.AddOutline: {part.Mesh.name}, {vertices.Length} vertices, " +
+                       $"{list.Count} point(s) so far");
+    }
+
+    /// <summary>The mesh's vertices, or none when Unity won't let us read them or there are too many.</summary>
+    private static Vector3[] ReadableVertices(Mesh mesh)
+    {
+        Vector3[] vertices = Array.Empty<Vector3>();
+        try
+        {
+            if (mesh.isReadable && mesh.vertexCount > 0 && mesh.vertexCount <= MaxMeshVertices)
+            {
+                vertices = mesh.vertices;
+            }
+        }
+        catch (Exception ex)
+        {
+            ModLog.Verbose(
+                $"AttachVisualModel: {ex.GetType().FullName}: {ex.Message} while reading the mesh vertices - " +
+                $"using the bounding box instead");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachVisualModel.ReadableVertices", RuleLog.StatusSeconds,
+                $"AttachVisualModel.ReadableVertices: returns {vertices.Length} vertices - {mesh.name}");
+        }
+
+        return vertices;
     }
 }

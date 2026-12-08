@@ -1,6 +1,7 @@
 // ChestAttachmentView.cs - the attached items as they are SHOWN on one chest (split from ChestDecorator, ...
 
 using System.Collections.Generic;
+using System.Linq;
 using ChestDecor.Core;
 using ChestDecor.Features.Decoration.Infrastructure;
 using KydlCore.Common;
@@ -38,61 +39,59 @@ internal sealed class ChestAttachmentView
     ///     Bounding box of the chest itself (attachments excluded), in the chest's local space. Used to set the range
     ///     of the position sliders and to pick a starting spot on top of the chest.
     /// </summary>
-    internal Bounds LocalBounds
+    internal Bounds LocalBounds => _localBounds ??= MeasureLocalBounds();
+
+    /// <summary>The chest's own box (see <see cref="LocalBounds" />), measured once.</summary>
+    private Bounds MeasureLocalBounds()
     {
-        get
+        Transform root = _owner.ModelRoot;
+        Matrix4x4 toLocal = root.worldToLocalMatrix;
+        bool any = false;
+        var bounds = new Bounds(Vector3.zero, Vector3.zero);
+        foreach (MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>(false))
         {
-            if (_localBounds.HasValue)
+            Mesh mesh = ChestMesh(r);
+            for (int i = 0; mesh != null && i < AttachVisuals.BoxCorners; i++)
             {
-                return _localBounds.Value;
+                Vector3 p = (toLocal * r.transform.localToWorldMatrix).MultiplyPoint3x4(
+                    AttachVisuals.Corner(mesh.bounds, i));
+                bounds = any ? Grown(bounds, p) : new Bounds(p, Vector3.zero);
+                any = true;
             }
-
-            Transform root = _owner.ModelRoot;
-            Matrix4x4 toLocal = root.worldToLocalMatrix;
-            bool any = false;
-            var bounds = new Bounds(Vector3.zero, Vector3.zero);
-
-            foreach (MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>(false))
-            {
-                if (r == null || !r.enabled || IsAttachment(r.transform))
-                {
-                    continue;
-                }
-
-                MeshFilter filter = r.GetComponent<MeshFilter>();
-                if (filter == null || filter.sharedMesh == null)
-                {
-                    continue;
-                }
-
-                Bounds mb = filter.sharedMesh.bounds;
-                Matrix4x4 m = toLocal * r.transform.localToWorldMatrix;
-                for (int i = 0; i < 8; i++)
-                {
-                    Vector3 corner = mb.center + Vector3.Scale(mb.extents,
-                        new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
-                    Vector3 p = m.MultiplyPoint3x4(corner);
-                    if (!any)
-                    {
-                        bounds = new Bounds(p, Vector3.zero);
-                        any = true;
-                    }
-                    else
-                    {
-                        bounds.Encapsulate(p);
-                    }
-                }
-            }
-
-            // nothing readable: assume a typical chest so the sliders still have a sensible range
-            if (!any)
-            {
-                bounds = new Bounds(new Vector3(0f, 0.4f, 0f), new Vector3(1f, 0.8f, 0.7f));
-            }
-
-            _localBounds = bounds;
-            return bounds;
         }
+
+        // nothing readable: assume a typical chest so the sliders still have a sensible range
+        Bounds result = any ? bounds : new Bounds(new Vector3(0f, 0.4f, 0f), new Vector3(1f, 0.8f, 0.7f));
+        ModLog.Verbose($"ChestAttachmentView.MeasureLocalBounds: returns {result} - measured {any}");
+        return result;
+    }
+
+    /// <summary>The mesh of a shown chest part, or null (hidden, an attachment, no mesh).</summary>
+    private Mesh ChestMesh(MeshRenderer r)
+    {
+        bool part = r != null && r.enabled && !IsAttachment(r.transform);
+        MeshFilter filter = part ? r.GetComponent<MeshFilter>() : null;
+        Mesh mesh = filter != null ? filter.sharedMesh : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachmentView.ChestMesh", RuleLog.StatusSeconds,
+                $"ChestAttachmentView.ChestMesh: returns {(mesh != null ? mesh.name : "null")} - part {part}");
+        }
+
+        return mesh;
+    }
+
+    /// <summary><paramref name="bounds" /> grown to hold <paramref name="p" />.</summary>
+    private static Bounds Grown(Bounds bounds, Vector3 p)
+    {
+        bounds.Encapsulate(p);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachmentView.Grown", RuleLog.StatusSeconds,
+                $"ChestAttachmentView.Grown: returns {bounds}");
+        }
+
+        return bounds;
     }
 
     /// <summary>
@@ -123,25 +122,7 @@ internal sealed class ChestAttachmentView
                 $"ChestAttachmentView.ShowAttachments(list={list})");
         }
 
-        _showBuffer.Clear();
-        if (list != null)
-        {
-            foreach (ChestAttachment a in list)
-            {
-                if (a == null || string.IsNullOrEmpty(a.Prefab))
-                {
-                    continue;
-                }
-
-                if (_showBuffer.Count >= ChestDecorator.HardMaxAttachments)
-                {
-                    break;
-                }
-
-                _showBuffer.Add(a);
-            }
-        }
-
+        FillShowBuffer(list);
         if (_showBuffer.Count == 0 && _attachHolders.Count == 0)
         {
             if (RuleLog.IsOn())
@@ -154,41 +135,79 @@ internal sealed class ChestAttachmentView
         }
 
         EnsureAttachRoot();
-
         for (int i = 0; i < _showBuffer.Count; i++)
         {
-            ChestAttachment a = _showBuffer[i];
-
-            if (i >= _attachHolders.Count)
-            {
-                _attachHolders.Add(BuildHolder(a));
-                _attachPrefabs.Add(a.Prefab);
-            }
-            else if (_attachPrefabs[i] != a.Prefab || _attachHolders[i] == null)
-            {
-                if (_attachHolders[i] != null)
-                {
-                    Object.Destroy(_attachHolders[i].gameObject);
-                }
-
-                _attachHolders[i] = BuildHolder(a);
-                _attachPrefabs[i] = a.Prefab;
-            }
-
-            PlaceHolder(_attachHolders[i], a);
+            ShowAt(i, _showBuffer[i]);
         }
 
-        while (_attachHolders.Count > _showBuffer.Count)
+        TrimHolders(_showBuffer.Count);
+    }
+
+    /// <summary>The attachments to show: named ones only, at most the hard limit.</summary>
+    private void FillShowBuffer(IList<ChestAttachment> list)
+    {
+        _showBuffer.Clear();
+        if (list != null)
+        {
+            _showBuffer.AddRange(list.Where(a => a != null && !string.IsNullOrEmpty(a.Prefab))
+                .Take(ChestDecorator.HardMaxAttachments));
+        }
+
+        ModLog.Verbose($"ChestAttachmentView.FillShowBuffer: {_showBuffer.Count} of {list?.Count ?? 0} shown");
+    }
+
+    /// <summary>Holder <paramref name="i" /> shows <paramref name="a" />: built, rebuilt or only moved.</summary>
+    private void ShowAt(int i, ChestAttachment a)
+    {
+        if (i >= _attachHolders.Count)
+        {
+            _attachHolders.Add(BuildHolder(a));
+            _attachPrefabs.Add(a.Prefab);
+        }
+        else if (_attachPrefabs[i] != a.Prefab || _attachHolders[i] == null)
+        {
+            DestroyHolder(i);
+            _attachHolders[i] = BuildHolder(a);
+            _attachPrefabs[i] = a.Prefab;
+        }
+        else
+        {
+            // the same item is already shown here: it only moves
+        }
+
+        PlaceHolder(_attachHolders[i], a);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachmentView.ShowAt", RuleLog.StatusSeconds,
+                $"ChestAttachmentView.ShowAt: holder {i} shows {a.Prefab}");
+        }
+    }
+
+    /// <summary>Removes the holders past <paramref name="count" />.</summary>
+    private void TrimHolders(int count)
+    {
+        int before = _attachHolders.Count;
+        while (_attachHolders.Count > count)
         {
             int last = _attachHolders.Count - 1;
-            if (_attachHolders[last] != null)
-            {
-                Object.Destroy(_attachHolders[last].gameObject);
-            }
-
+            DestroyHolder(last);
             _attachHolders.RemoveAt(last);
             _attachPrefabs.RemoveAt(last);
         }
+
+        ModLog.Verbose($"ChestAttachmentView.TrimHolders: {before} -> {_attachHolders.Count} holder(s)");
+    }
+
+    /// <summary>Destroys the model of holder <paramref name="i" /> (an empty slot is fine).</summary>
+    private void DestroyHolder(int i)
+    {
+        Transform holder = _attachHolders[i];
+        if (holder != null)
+        {
+            Object.Destroy(holder.gameObject);
+        }
+
+        ModLog.Verbose($"ChestAttachmentView.DestroyHolder: slot {i}, had a model {holder != null}");
     }
 
     private void EnsureAttachRoot()
@@ -226,45 +245,28 @@ internal sealed class ChestAttachmentView
         }
 
         GameObject prefab = AttachCatalog.ResolvePrefab(a.Prefab);
+        AttachVisualModel model = prefab != null ? AttachVisuals.GetModel(prefab) : null;
+        Transform holder = null;
         if (prefab == null)
         {
             LogMissingOnce(a.Prefab, "was not found (removed mod or renamed prefab?)");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ChestAttachmentView.BuildHolder:92", RuleLog.StatusSeconds,
-                        $"ChestAttachmentView.BuildHolder: returns null (line 92) - inputs (a={a})");
-                }
-
-                return null;
-            }
         }
-
-        AttachVisualModel model = AttachVisuals.GetModel(prefab);
-        if (!model.Valid)
+        else if (!model.Valid)
         {
             LogMissingOnce(a.Prefab, "has no model that can be shown");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ChestAttachmentView.BuildHolder:99", RuleLog.StatusSeconds,
-                        $"ChestAttachmentView.BuildHolder: returns null (line 99) - inputs (a={a})");
-                }
-
-                return null;
-            }
         }
-
+        else
         {
-            Transform returnedAt102 = AttachVisuals.Build(model, a.Prefab, _attachRoot, _attachRoot.gameObject.layer);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestAttachmentView.BuildHolder:102", RuleLog.StatusSeconds,
-                    $"ChestAttachmentView.BuildHolder: returns {returnedAt102} (line 102)");
-            }
-
-            return returnedAt102;
+            holder = AttachVisuals.Build(model, a.Prefab, _attachRoot, _attachRoot.gameObject.layer);
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachmentView.BuildHolder:end", RuleLog.StatusSeconds,
+                $"ChestAttachmentView.BuildHolder: returns {holder} - {a.Prefab}");
+        }
+
+        return holder;
     }
 
     private static void LogMissingOnce(string prefab, string problem)
