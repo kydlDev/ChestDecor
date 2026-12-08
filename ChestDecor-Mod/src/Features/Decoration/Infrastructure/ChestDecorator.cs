@@ -440,9 +440,8 @@ public class ChestDecorator : MonoBehaviour
 
         // nothing to refresh for a chest the player is nowhere near (no data is read at all)
         Player local = Player.m_localPlayer;
-        if (local != null)
+        if (local != null && (transform.position - local.transform.position).sqrMagnitude > PollRange * PollRange)
         {
-            if ((transform.position - local.transform.position).sqrMagnitude > PollRange * PollRange)
             {
                 if (RuleLog.IsOn())
                 {
@@ -815,6 +814,10 @@ public class ChestDecorator : MonoBehaviour
         else if (!NView.IsOwner())
         {
             reason = "not the owner";
+        }
+        else
+        {
+            // refunds on, valid chest, ours: nothing to skip
         }
 
         ModLog.Verbose($"ChestDecorator.RefundSkipReason: returns {reason ?? "<none>"}");

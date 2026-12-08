@@ -623,7 +623,7 @@ internal static class FreeCamera
     /// <summary>One frame's chest and the checks for a camera spot around it.</summary>
     private sealed class Spot
     {
-        public Bounds Box { get; private set; } // the chest, in Root's space
+        internal Bounds Box { get; private set; } // the chest, in Root's space
         public Vector3 Centre { get; private set; } // the chest's middle, world
         public Transform Player { get; private set; }
         public Transform Root { get; private set; }

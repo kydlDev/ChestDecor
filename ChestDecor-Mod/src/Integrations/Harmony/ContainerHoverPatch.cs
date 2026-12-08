@@ -29,7 +29,7 @@ internal static class ContainerHoverPatch
     private static KeyboardShortcut _hintKey;
     private static string _hint;
 
-    private static void Postfix(Container __instance, ref string __result)
+    internal static void Postfix(Container __instance, ref string __result)
     {
         if (RuleLog.IsOn())
         {

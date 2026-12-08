@@ -135,6 +135,10 @@ internal static class FoodSources
             // the station makes a weapon, armor or other non-food item: its input is a cast, not food
             castItems[fromName] = new CastInfo { Category = castCategory, Why = "cast at " + stationName };
         }
+        else
+        {
+            // the cast is already known from another station
+        }
 
         ModLog.Verbose($"FoodSources.AddConversion: returns true - {fromName} at {stationName}, cast {castCategory}");
         return true;
@@ -270,8 +274,8 @@ internal static class FoodSources
     /// </summary>
     internal static bool IsPreparationRecipe(Recipe recipe)
     {
-        bool real = recipe != null && recipe.m_enabled && recipe.m_item != null &&
-                    recipe.m_item.m_itemData != null && recipe.m_item.m_itemData.m_shared != null;
+        bool enabled = recipe != null && recipe.m_enabled && recipe.m_item != null;
+        bool real = enabled && recipe.m_item.m_itemData?.m_shared != null;
         bool prep = real && IsPreparationTable(recipe.m_craftingStation);
         if (RuleLog.IsOn())
         {

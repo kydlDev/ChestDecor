@@ -19,6 +19,12 @@ internal static class CameraOrbit
     /// <summary>Hard limit: the camera is never closer than this to the chest's box, whatever else happens.</summary>
     internal const float MinDistance = 1f;
 
+    /// <summary>x, y and z.</summary>
+    private const int Axes = 3;
+
+    /// <summary>Halvings of the search range: more than a float can tell apart.</summary>
+    private const int BisectionSteps = 32;
+
     /// <summary>
     ///     Looking up at the chest from below the floor shows nothing; looking straight down is allowed up to here.
     /// </summary>
@@ -134,7 +140,7 @@ internal static class CameraOrbit
         }
 
         float sum = 0f;
-        for (int k = 0; k < 3; k++)
+        for (int k = 0; k < Axes; k++)
         {
             float d = Mathf.Max(Mathf.Max(box.min[k] - p[k], 0f), p[k] - box.max[k]);
             sum += d * d;
@@ -167,7 +173,7 @@ internal static class CameraOrbit
 
         float lo = 0f, hi = box.extents.magnitude + gap + 0.01f;
         // Stryker disable once Equality : one bisection step more or less is below float precision here
-        for (int i = 0; i < 32; i++)
+        for (int i = 0; i < BisectionSteps; i++)
         {
             float mid = (lo + hi) * 0.5f;
             // Stryker disable once all : a box is symmetric about its middle (so + / - dir give the same distance) and

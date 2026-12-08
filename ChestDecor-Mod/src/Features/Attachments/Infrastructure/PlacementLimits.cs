@@ -25,6 +25,9 @@ internal static class PlacementLimits
 
     private const float Eps = 0.0005f;
 
+    /// <summary>x, y and z.</summary>
+    private const int Axes = 3;
+
     /// <summary>Lowest allowed position (the item's middle) on an axis: 10 cm outside the chest's low side.</summary>
     internal static float Low(Bounds chest, int axis)
     {
@@ -60,7 +63,7 @@ internal static class PlacementLimits
                 $"PlacementLimits.TooDeep(p={p}, chest={chest})");
         }
 
-        for (int k = 0; k < 3; k++)
+        for (int k = 0; k < Axes; k++)
         {
             float innerLow = chest.min[k] + Margin;
             float innerHigh = chest.max[k] - Margin;
@@ -109,7 +112,7 @@ internal static class PlacementLimits
                 $"PlacementLimits.ClampToRange(p={p}, chest={chest})");
         }
 
-        for (int k = 0; k < 3; k++)
+        for (int k = 0; k < Axes; k++)
         {
             p[k] = Mathf.Clamp(p[k], Low(chest, k), High(chest, k));
         }
@@ -228,7 +231,7 @@ internal static class PlacementLimits
         int bestAxis = 0;
         float bestTarget = 0f;
         float bestDistance = float.MaxValue;
-        for (int k = 0; k < 3; k++)
+        for (int k = 0; k < Axes; k++)
         {
             float innerLow = chest.min[k] + Margin;
             float innerHigh = chest.max[k] - Margin;

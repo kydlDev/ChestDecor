@@ -15,7 +15,7 @@ namespace ChestDecor.Integrations.Harmony;
 [HarmonyPatch(typeof(GameCamera), "LateUpdate")]
 internal static class GameCameraLateUpdatePatch
 {
-    private static void Postfix(GameCamera __instance)
+    internal static void Postfix(GameCamera __instance)
     {
         if (RuleLog.IsOn())
         {
