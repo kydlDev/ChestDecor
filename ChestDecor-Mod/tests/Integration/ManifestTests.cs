@@ -183,4 +183,16 @@ public class ManifestTests
         int height = (b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23];
         Assert.That(new[] { width, height }, Is.EqualTo(new[] { 256, 256 }), "Hexium requires exactly 256x256");
     }
+
+    /// <summary>
+    ///     D-013 / T-031: the mod is cosmetic, so a player without it must still join: ModSync registers it ClientOnly
+    ///     (EveryoneMustHave would kick every unmodded client).
+    /// </summary>
+    [Test]
+    public void ModSync_RegistersClientOnly_SoUnmoddedPlayersCanJoin()
+    {
+        string source = File.ReadAllText(Path.Combine(TestPaths.ModDir, "src", "Configuration", "ModSync.cs"));
+        Assert.That(source, Does.Contain("KyNetworkLevel.ClientOnly"));
+        Assert.That(source, Does.Not.Contain("KyNetworkLevel.EveryoneMustHave,"));
+    }
 }
