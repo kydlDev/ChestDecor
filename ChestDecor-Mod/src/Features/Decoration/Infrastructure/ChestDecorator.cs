@@ -1,10 +1,8 @@
 // ChestDecorator.cs - lives on every player-built container
 
-using System;
 using System.Collections.Generic;
 using ChestDecor.Configuration;
 using ChestDecor.Core;
-using ChestDecor.Features.Attachments.Domain;
 using ChestDecor.Features.Attachments.Infrastructure;
 using ChestDecor.Features.Colours.Infrastructure;
 using KydlCore.Common;
@@ -57,7 +55,7 @@ public class ChestDecorator : MonoBehaviour
     // materials whose single texture was split into two parts: material key -> analysis
     private readonly Dictionary<string, ZoneMap> _zones = new();
 
-    private string _costCheckedFor; // the attachment data already checked for unrecorded costs
+    private ChestAttachmentAccounts _accounts; // unrecorded costs and refunds (ChestAttachmentAccounts.cs)
     private bool _editing;
 
     private string _lastSeenAttach;
@@ -144,6 +142,7 @@ public class ChestDecorator : MonoBehaviour
         _painter = new ChestPainter(_renderers, _zones);
         _view = new ChestAttachmentView(this);
         _lock = new ChestEditLock(this);
+        _accounts = new ChestAttachmentAccounts(this);
     }
 
     private void Start()
@@ -166,82 +165,16 @@ public class ChestDecorator : MonoBehaviour
         ModLog.Verbose("ChestDecorator: '" + name + "' destroyed (lock released, material clones freed)");
     }
 
+    /// <summary>Remembers the attachment data as already shown (so the poll does not redo it).</summary>
+    internal void NoteAttachSeen(string data)
+    {
+        _lastSeenAttach = data;
+        ModLog.Verbose($"ChestDecorator.NoteAttachSeen: {(data != null ? data.Length : -1)} character(s)");
+    }
+
     // ------------------------------------------------------------------------------------------------ Attach /
     // lifecycle ------------------------------------------------------------------------------------------------
 
-    /// <summary>
-    ///     Called from the Container.Awake patch. Only chests: carts, ships (cargo hold), incinerators and cargo crates
-    ///     have a Container too, but they are vehicles / machines / loose cargo, not chests. Placement ghosts have no
-    ///     valid network view. Whether a chest was built by a player is checked when it is used (CanBeDecorated),
-    ///     because the game only stamps the creator on a freshly placed piece after Awake has already run.
-    /// </summary>
-    public static void Attach(Container container)
-    {
-        bool candidate = container != null && container.GetComponent<ChestDecorator>() == null && IsChest(container);
-        ZNetView nview = candidate ? container.GetComponentInParent<ZNetView>() : null;
-        bool placed = nview != null && nview.IsValid() && container.GetComponentInParent<Piece>() != null;
-        if (!placed)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Slot.Attach:skipped", RuleLog.StatusSeconds,
-                    $"Slot.Attach: returns, not a placed chest (container={container}, candidate={candidate})");
-            }
-
-            return;
-        }
-
-        container.gameObject.AddComponent<ChestDecorator>();
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Slot.Attach", RuleLog.StatusSeconds, $"Slot.Attach: decorator added to {container.name}");
-        }
-    }
-
-    /// <summary>
-    ///     False for containers that belong to something that is not a chest (see <see cref="Attach" />).
-    /// </summary>
-    private static bool IsChest(Container container)
-    {
-        bool machine = container.GetComponentInParent<Incinerator>() != null;
-        bool chest = !IsVehicle(container) && !machine && !IsCargoCrate(container);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Slot.IsChest", RuleLog.StatusSeconds,
-                $"Slot.IsChest: returns {chest} (incinerator {machine}) - container={container}");
-        }
-
-        return chest;
-    }
-
-    /// <summary>A cart (wagon) or the cargo hold of a boat / raft.</summary>
-    private static bool IsVehicle(Container container)
-    {
-        bool cart = container.m_wagon != null || container.GetComponentInParent<Vagon>() != null;
-        bool vehicle = cart || container.GetComponentInParent<Ship>() != null;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Slot.IsVehicle", RuleLog.StatusSeconds,
-                $"Slot.IsVehicle: returns {vehicle} (cart {cart}) - container={container}");
-        }
-
-        return vehicle;
-    }
-
-    /// <summary>A loose cargo crate (its piece or object name contains "cargocrate").</summary>
-    private static bool IsCargoCrate(Container container)
-    {
-        Piece root = container.GetComponentInParent<Piece>();
-        string name = root != null ? root.gameObject.name : container.gameObject.name;
-        bool crate = name.IndexOf("cargocrate", StringComparison.OrdinalIgnoreCase) >= 0;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Slot.IsCargoCrate", RuleLog.StatusSeconds,
-                $"Slot.IsCargoCrate: returns {crate} for '{name}'");
-        }
-
-        return crate;
-    }
 
     // ------------------------------------------------------------------------------------------------ Scanning
     // ------------------------------------------------------------------------------------------------
@@ -471,59 +404,9 @@ public class ChestDecorator : MonoBehaviour
             ApplySavedAttachments();
         }
 
-        RecordUnrecordedCosts(zdo, attach);
+        _accounts.RecordUnrecordedCosts(zdo, attach);
     }
 
-    /// <summary>
-    ///     An attachment saved without its cost can only be refunded by working it out from the catalog, which is
-    ///     impossible once the item has left it (removed or changed mod content). While the item is still in the
-    ///     catalog, its cost is recorded on the attachment here, so the refund no longer depends on the catalog from
-    ///     then on. It records what a refund would have given anyway (the original price can't be known), so nothing
-    ///     changes in the amount, it just can't be lost later. Only the machine that owns the chest does this, and only
-    ///     while nobody has the editor open (their window would otherwise see the chest "changed by someone else"). It
-    ///     also never builds the catalog itself: it waits until something else has, so it can't cause a build while the
-    ///     world is still loading.
-    /// </summary>
-    private void RecordUnrecordedCosts(ZDO zdo, string data)
-    {
-        if (!CostCheckDue(data))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"Slot.RecordUnrecordedCosts: returns, not due - inputs (zdo={zdo}, data={data})");
-            }
-
-            return;
-        }
-
-        List<ChestAttachment> list = ChestAttachment.Parse(data, HardMaxAttachments);
-        int recorded = AttachmentLedger.RecordCosts(list);
-        if (recorded > 0)
-        {
-            data = ChestAttachment.Serialize(list);
-            zdo.Set(AttachZdoKey, data);
-            _lastSeenAttach = data; // what is shown does not change
-            ModLog.Verbose($"Recorded the paid cost of {recorded} older attachment(s) on a chest.");
-        }
-
-        _costCheckedFor = data;
-    }
-
-    /// <summary>
-    ///     The saved data is new, the catalog is built (else: try again on a later poll), this machine owns the chest
-    ///     and nobody has the editor open.
-    /// </summary>
-    private bool CostCheckDue(string data)
-    {
-        bool changed = !string.IsNullOrEmpty(data) && data != _costCheckedFor;
-        bool due = changed && AttachCatalog.IsBuilt && NView.IsOwner() && LockHolderName() == null;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Slot.CostCheckDue: returns {due} (changed {changed}, catalog {AttachCatalog.IsBuilt})");
-        }
-
-        return due;
-    }
 
     private bool IsAttachment(Transform t)
     {
@@ -700,107 +583,12 @@ public class ChestDecorator : MonoBehaviour
         ShowAttachments(ChestAttachment.Parse(_lastSeenAttach, HardMaxAttachments));
     }
 
-    /// <summary>
-    ///     Refunds the paid attachments when the chest itself is destroyed. This must run before WearNTear destroys the
-    ///     GameObject because the attachment list lives in the chest ZDO. It works one attachment at a time and the
-    ///     saved list is the only state:
-    ///     * An attachment is taken off the saved list only after its materials were really handed out, so a second
-    ///     destruction callback (or another mod wrapping WearNTear) finds exactly what is still owed: nothing is paid
-    ///     twice and nothing that failed is forgotten.
-    ///     * If handing the materials to <paramref name="recipient" /> fails part-way, whatever is left is dropped on
-    ///     the ground at the chest instead, because the chest (and with it the saved list) is about to disappear.
-    ///     * If even that fails, the attachment stays on the chest with only the outstanding materials as its cost, for
-    ///     another attempt (a later callback, or removing it by hand if the chest survives).
-    ///     <paramref name="recipient" /> comes from <see cref="RefundRecipient" />; null means no player is responsible
-    ///     and everything is dropped at the chest. <paramref name="cause" /> is only used for the log.
-    /// </summary>
+
+    /// <summary>Refunds the paid attachments when the chest is destroyed (see ChestAttachmentAccounts).</summary>
     internal void RefundAttachmentsOnDestroy(Player recipient, string cause)
     {
-        List<ChestAttachment> attachments = AttachmentsToRefund(out ZDO zdo, out string skipped);
-        if (attachments == null)
-        {
-            ModLog.Verbose($"ChestDecorator.RefundAttachmentsOnDestroy: nothing to do ({skipped}) - cause={cause}, " +
-                           $"recipient={recipient}");
-            return;
-        }
-
-        Vector3 position = ModelRoot.position;
-        ModLog.Verbose(
-            $"Chest {cause}: refunding {attachments.Count} attachment(s) " +
-            (recipient != null ? "to " + recipient.GetPlayerName() : "on the ground at the chest") + ".");
-
-        var remaining = new List<ChestAttachment>(attachments);
-        foreach (ChestAttachment attachment in attachments)
-        {
-            List<PaidMaterial> outstanding = AttachmentLedger.RefundOne(attachment, recipient, position);
-            if (outstanding != null && outstanding.Count > 0)
-            {
-                // keep it on the chest, owing only what was not handed out
-                ChestAttachment kept = attachment.Clone();
-                kept.Cost = outstanding;
-                remaining[remaining.IndexOf(attachment)] = kept;
-                ModLog.Warn(
-                    $"Refund of '{attachment.Prefab}' is incomplete; {outstanding.Count} material(s) are kept on the " +
-                    $"chest for another attempt.");
-            }
-            else
-            {
-                remaining.Remove(attachment); // fully handled (refunded, or free, so nothing is owed)
-            }
-
-            // saved after every attachment, so what is already handed out is never handed out again
-            string left = ChestAttachment.Serialize(remaining);
-            zdo.Set(AttachZdoKey, left);
-            _lastSeenAttach = left;
-        }
-    }
-
-    /// <summary>
-    ///     The saved attachments when this machine has to refund them (refunds on, it owns the chest, something is
-    ///     attached), else null and <paramref name="skipped" /> says why.
-    /// </summary>
-    private List<ChestAttachment> AttachmentsToRefund(out ZDO zdo, out string skipped)
-    {
-        zdo = null;
-        skipped = RefundSkipReason();
-        List<ChestAttachment> attachments = null;
-        if (skipped == null)
-        {
-            zdo = NView.GetZDO();
-            attachments = AttachmentLedger.SavedToRefund(zdo?.GetString(AttachZdoKey), HardMaxAttachments);
-            if (attachments == null)
-            {
-                skipped = zdo == null ? "no ZDO" : "nothing attached";
-            }
-        }
-
-        ModLog.Verbose($"ChestDecorator.AttachmentsToRefund: returns {attachments?.Count ?? 0} attachment(s) - " +
-                       $"skipped={skipped ?? "<no>"}");
-        return attachments;
-    }
-
-    /// <summary>
-    ///     Why this machine does not refund (null = it does): refunds off, the chest is not valid, or another machine
-    ///     owns the chest (only the owner handles it: it is the one that writes the chest's data).
-    /// </summary>
-    private string RefundSkipReason()
-    {
-        string reason = null;
-        if (!ModSettings.RefundOnRemove.Value || !Valid)
-        {
-            reason = "refunds off or chest not valid";
-        }
-        else if (!NView.IsOwner())
-        {
-            reason = "not the owner";
-        }
-        else
-        {
-            // refunds on, valid chest, ours: nothing to skip
-        }
-
-        ModLog.Verbose($"ChestDecorator.RefundSkipReason: returns {reason ?? "<none>"}");
-        return reason;
+        ModLog.Verbose($"ChestDecorator.RefundAttachmentsOnDestroy: recipient={recipient}, cause={cause}");
+        _accounts.RefundOnDestroy(recipient, cause);
     }
 
     /// <summary>

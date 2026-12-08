@@ -15,7 +15,7 @@ internal static class ContainerAwakePatch
     {
         try
         {
-            ChestDecorator.Attach(__instance);
+            ContainerAttacher.Attach(__instance);
         }
         catch (Exception e)
         {
