@@ -151,69 +151,48 @@ internal sealed class ChestEditLock
         }
 
         holder = null;
-        if (player == null || !_owner.ValidZdo)
-        {
-            const ChestDecorator.LockResult returnedAt80 = ChestDecorator.LockResult.Unavailable;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestEditLock.TryLock:80", RuleLog.StatusSeconds,
-                    $"ChestEditLock.TryLock: returns {returnedAt80} (line 80)");
-            }
-
-            return returnedAt80;
-        }
-
-        long me = player.GetPlayerID();
+        long me = player != null && _owner.ValidZdo ? player.GetPlayerID() : 0L;
+        ChestDecorator.LockResult result;
         if (me == 0L)
         {
-            const ChestDecorator.LockResult returnedAt83 = ChestDecorator.LockResult.Unavailable;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestEditLock.TryLock:83", RuleLog.StatusSeconds,
-                    $"ChestEditLock.TryLock: returns {returnedAt83} (line 83)");
-            }
-
-            return returnedAt83;
+            result = ChestDecorator.LockResult.Unavailable;
         }
-
-        if (HeldByOther(_owner.NView.GetZDO(), me, out holder))
+        else if (HeldByOther(_owner.NView.GetZDO(), me, out holder))
         {
-            const ChestDecorator.LockResult returnedAt85 = ChestDecorator.LockResult.Busy;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestEditLock.TryLock:85", RuleLog.StatusSeconds,
-                    $"ChestEditLock.TryLock: returns {returnedAt85} (line 85)");
-            }
-
-            return returnedAt85;
+            result = ChestDecorator.LockResult.Busy;
+        }
+        else
+        {
+            result = Claim(player, me, out holder);
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestEditLock.TryLock:" + result, RuleLog.StatusSeconds,
+                $"ChestEditLock.TryLock: returns {result} - player id {me}, holder {holder ?? "<none>"}");
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    ///     Takes the chest's data over and writes the lock, unless another editor got in first (seen once the data is
+    ///     ours). Busy or Acquired.
+    /// </summary>
+    private ChestDecorator.LockResult Claim(Player player, long me, out string holder)
+    {
         _owner.NView.ClaimOwnership();
         ZDO zdo = _owner.NView.GetZDO();
-        if (HeldByOther(zdo, me, out holder))
+        bool busy = HeldByOther(zdo, me, out holder);
+        if (!busy)
         {
-            const ChestDecorator.LockResult returnedAt89 = ChestDecorator.LockResult.Busy;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestEditLock.TryLock:89", RuleLog.StatusSeconds,
-                    $"ChestEditLock.TryLock: returns {returnedAt89} (line 89)");
-            }
-
-            return returnedAt89;
+            WriteLock(zdo, me, player.GetPlayerName());
+            _lockId = me;
         }
 
-        WriteLock(zdo, me, player.GetPlayerName());
-        _lockId = me;
-        {
-            const ChestDecorator.LockResult returnedAt93 = ChestDecorator.LockResult.Acquired;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestEditLock.TryLock:93", RuleLog.StatusSeconds,
-                    $"ChestEditLock.TryLock: returns {returnedAt93} (line 93)");
-            }
-
-            return returnedAt93;
-        }
+        ChestDecorator.LockResult result = busy ? ChestDecorator.LockResult.Busy : ChestDecorator.LockResult.Acquired;
+        ModLog.Verbose($"ChestEditLock.Claim: returns {result} - holder {holder ?? "<none>"}");
+        return result;
     }
 
     /// <summary>

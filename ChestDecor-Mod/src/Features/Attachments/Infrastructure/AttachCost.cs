@@ -146,6 +146,10 @@ internal static class AttachCost
                 return true;
             } // no recipe could be made for this item: the inventory count is all there is
         }
+        else
+        {
+            // no recipe and too few in the inventory: the answer below decides
+        }
 
         if (coins)
         {
@@ -661,8 +665,8 @@ internal static class AttachCost
     /// <summary>A requirement that has to be paid: a real item, a positive amount, not an ignored ingredient.</summary>
     private static bool Counts(Piece.Requirement req, bool skipIgnored)
     {
-        bool counts = req != null && req.m_resItem != null && req.m_amount > 0 &&
-                      !(skipIgnored && IgnoredIngredients.IsIgnored(req));
+        bool paid = req?.m_resItem != null && req.m_amount > 0;
+        bool counts = paid && !(skipIgnored && IgnoredIngredients.IsIgnored(req));
         if (RuleLog.IsOn())
         {
             ModLog.Every("AttachCost.Counts", RuleLog.StatusSeconds,
