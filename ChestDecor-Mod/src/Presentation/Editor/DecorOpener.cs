@@ -45,167 +45,169 @@ internal static class DecorOpener
         if (ChestDecorUI.IsOpen)
         {
             ChestDecorUI.Tick();
-            {
-                bool returnedAt34 = ChestDecorUI.IsOpen;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DecorOpener.Tick:34", RuleLog.StatusSeconds,
-                        $"DecorOpener.Tick: returns {returnedAt34} (line 34)");
-                }
-
-                return returnedAt34;
-            }
         }
-
-        if (_pending != null)
+        else if (_pending != null)
         {
             if (Time.unscaledTime >= _pendingAt)
             {
                 FinishOpen();
             }
-
-            {
-                bool returnedAt38 = ChestDecorUI.IsOpen;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DecorOpener.Tick:38", RuleLog.StatusSeconds,
-                        $"DecorOpener.Tick: returns {returnedAt38} (line 38)");
-                }
-
-                return returnedAt38;
-            }
         }
-
-        Player player = Player.m_localPlayer;
-        if (player == null || ModSettings.Hotkey == null ||
-            !(ModSettings.Hotkey.Value.IsDown() || ModSettings.DecorPad.Down()))
+        else if (HotkeyPressed(out Player player))
         {
-            bool returnedAt42 = ChestDecorUI.IsOpen;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DecorOpener.Tick:42", RuleLog.StatusSeconds,
-                    $"DecorOpener.Tick: returns {returnedAt42} (line 42)");
-            }
-
-            return returnedAt42;
+            TryOpen(player);
+        }
+        else
+        {
+            // nothing asked for the window this frame
         }
 
-        ModLog.Verbose("DecorOpener: hotkey " + ModSettings.Hotkey.Value + " pressed");
+        bool open = ChestDecorUI.IsOpen;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DecorOpener.Tick", RuleLog.StatusSeconds,
+                $"DecorOpener.Tick: returns {open} - pending {_pending != null}");
+        }
+
+        return open;
+    }
+
+    /// <summary>True when the local player pressed the editor key (keyboard or pad) this frame.</summary>
+    private static bool HotkeyPressed(out Player player)
+    {
+        player = Player.m_localPlayer;
+        bool bound = player != null && ModSettings.Hotkey != null;
+        bool pressed = bound && (ModSettings.Hotkey.Value.IsDown() || ModSettings.DecorPad.Down());
+        if (pressed)
+        {
+            ModLog.Verbose("DecorOpener: hotkey " + ModSettings.Hotkey.Value + " pressed");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DecorOpener.HotkeyPressed", RuleLog.StatusSeconds,
+                $"DecorOpener.HotkeyPressed: returns {pressed} - player {player != null}");
+        }
+
+        return pressed;
+    }
+
+    /// <summary>The editor key was pressed: opens the looked-at chest when nothing stands in the way.</summary>
+    private static void TryOpen(Player player)
+    {
+        ChestDecorator decorator = null;
         if (!PlayerCanAct(player))
         {
             ModLog.Verbose(
                 $"DecorOpener: the player can't act right now (menu, chat, inventory) - ignored (window " +
                 $"open={ChestDecorUI.IsOpen})");
-            return ChestDecorUI.IsOpen;
+        }
+        else
+        {
+            decorator = DecoratorToOpen(player);
         }
 
+        if (decorator != null)
+        {
+            Claim(decorator, player);
+        }
+
+        ModLog.Verbose($"DecorOpener.TryOpen: chest {(decorator != null ? decorator.name : "<none>")}");
+    }
+
+    /// <summary>The looked-at chest's decorator, or null after telling the player why it can't be opened.</summary>
+    private static ChestDecorator DecoratorToOpen(Player player)
+    {
+        Container container = ModSettings.AnyEditorPage ? GetLookedAtContainer(player) : null;
+        ChestDecorator decorator = container != null ? container.GetComponent<ChestDecorator>() : null;
+        string toast = RefusalOf(container, decorator, player, out string why);
+        if (toast != null)
+        {
+            Refuse(toast, why);
+            decorator = null;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DecorOpener.DecoratorToOpen", RuleLog.StatusSeconds,
+                $"DecorOpener.DecoratorToOpen: returns {decorator} - refused: {why ?? "no"}");
+        }
+
+        return decorator;
+    }
+
+    /// <summary>The toast that refuses to open the chest (and the log reason), or null when it may open.</summary>
+    private static string RefusalOf(Container container, ChestDecorator decorator, Player player, out string why)
+    {
+        string toast;
         if (!ModSettings.AnyEditorPage)
         {
-            bool returnedAt46 = Refuse("Chest Decor: colours and attachments are both switched off in the settings.",
-                "[Colours] and [Attachments] Enable are both off");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DecorOpener.Tick:46", RuleLog.StatusSeconds,
-                    $"DecorOpener.Tick: returns {returnedAt46} (line 46)");
-            }
-
-            return returnedAt46;
+            toast = "Chest Decor: colours and attachments are both switched off in the settings.";
+            why = "[Colours] and [Attachments] Enable are both off";
         }
-
-        Container container = GetLookedAtContainer(player);
-        if (container == null)
+        else if (container == null)
         {
-            bool returnedAt48 = Refuse("Look at a chest to customize it.", "nothing looked at is a container");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DecorOpener.Tick:48", RuleLog.StatusSeconds,
-                    $"DecorOpener.Tick: returns {returnedAt48} (line 48)");
-            }
-
-            return returnedAt48;
+            toast = "Look at a chest to customize it.";
+            why = "nothing looked at is a container";
         }
-
-        ChestDecorator decorator = container.GetComponent<ChestDecorator>();
-        if (decorator == null)
+        else if (decorator == null)
         {
-            bool returnedAt50 = Refuse("This chest can't be customized.",
-                "'" + container.name + "' has no ChestDecorator");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DecorOpener.Tick:50", RuleLog.StatusSeconds,
-                    $"DecorOpener.Tick: returns {returnedAt50} (line 50)");
-            }
-
-            return returnedAt50;
+            toast = "This chest can't be customized.";
+            why = "'" + container.name + "' has no ChestDecorator";
         }
-
-        if (!decorator.CanBeDecorated)
+        else if (!decorator.CanBeDecorated)
         {
-            bool returnedAt51 = Refuse("Only chests built by players can be customized.",
-                "'" + container.name + "' was not built by a player");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DecorOpener.Tick:51", RuleLog.StatusSeconds,
-                    $"DecorOpener.Tick: returns {returnedAt51} (line 51)");
-            }
-
-            return returnedAt51;
+            toast = "Only chests built by players can be customized.";
+            why = "'" + container.name + "' was not built by a player";
         }
-
-        if (!CanCustomize(container, player))
+        else if (!CanCustomize(container, player))
         {
-            bool returnedAt52 = Refuse("You don't have access to this chest.", "no access to '" + container.name + "'");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DecorOpener.Tick:52", RuleLog.StatusSeconds,
-                    $"DecorOpener.Tick: returns {returnedAt52} (line 52)");
-            }
-
-            return returnedAt52;
+            toast = "You don't have access to this chest.";
+            why = "no access to '" + container.name + "'";
+        }
+        else
+        {
+            toast = null;
+            why = null;
         }
 
-        // Only one player at a time may use a chest's Chest Decor window.
-        string holder;
-        ChestDecorator.LockResult result = decorator.TryLock(player, out holder);
-        ModLog.Verbose("DecorOpener: lock on '" + container.name + "' -> " + result +
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DecorOpener.RefusalOf", RuleLog.StatusSeconds,
+                $"DecorOpener.RefusalOf: returns {toast ?? "null"} - {why ?? "may open"}");
+        }
+
+        return toast;
+    }
+
+    /// <summary>
+    ///     Only one player at a time may use a chest's Chest Decor window: takes the lock, then opens the window at
+    ///     once when alone in the world, or after the lock had time to settle.
+    /// </summary>
+    private static void Claim(ChestDecorator decorator, Player player)
+    {
+        ChestDecorator.LockResult result = decorator.TryLock(player, out string holder);
+        ModLog.Verbose("DecorOpener: lock on '" + decorator.name + "' -> " + result +
                        (holder != null ? " (holder " + holder + ")" : ""));
         if (result == ChestDecorator.LockResult.Busy)
         {
-            ModLog.Verbose($"DecorOpener.Tick: refused - lock busy, holder={holder}");
-            return Refuse(holder + " is already editing this chest.", "busy");
+            Refuse(holder + " is already editing this chest.", "busy");
         }
-
-        if (result == ChestDecorator.LockResult.Unavailable)
+        else if (result == ChestDecorator.LockResult.Unavailable)
         {
-            bool returnedAt59 = Refuse("This chest can't be customized right now.", "lock unavailable");
-            if (RuleLog.IsOn())
+            Refuse("This chest can't be customized right now.", "lock unavailable");
+        }
+        else
+        {
+            _pending = decorator;
+            bool alone = AloneInWorld();
+            _pendingAt = Time.unscaledTime + (alone ? 0f : LockConfirmSeconds);
+            ModLog.Verbose("DecorOpener: lock taken, window opens in " + (alone ? 0f : LockConfirmSeconds) + " s" +
+                           (alone ? " (alone in the world)" : " (lock settles first)"));
+            if (_pendingAt <= Time.unscaledTime)
             {
-                ModLog.Every("DecorOpener.Tick:59", RuleLog.StatusSeconds,
-                    $"DecorOpener.Tick: returns {returnedAt59} (line 59)");
+                FinishOpen();
             }
-
-            return returnedAt59;
-        }
-
-        _pending = decorator;
-        bool alone = AloneInWorld();
-        _pendingAt = Time.unscaledTime + (alone ? 0f : LockConfirmSeconds);
-        ModLog.Verbose("DecorOpener: lock taken, window opens in " + (alone ? 0f : LockConfirmSeconds) + " s" +
-                       (alone ? " (alone in the world)" : " (lock settles first)"));
-        if (_pendingAt <= Time.unscaledTime)
-        {
-            FinishOpen();
-        }
-
-        {
-            bool returnedAt66 = ChestDecorUI.IsOpen;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DecorOpener.Tick:66", RuleLog.StatusSeconds,
-                    $"DecorOpener.Tick: returns {returnedAt66} (line 66)");
-            }
-
-            return returnedAt66;
         }
     }
 
