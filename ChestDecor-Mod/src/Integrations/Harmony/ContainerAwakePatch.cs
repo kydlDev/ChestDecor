@@ -1,7 +1,6 @@
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using UnityEngine;
 
 namespace ChestDecor;
 
@@ -11,7 +10,13 @@ internal static class ContainerAwakePatch
 {
     private static void Postfix(Container __instance)
     {
-        try { ChestDecorator.Attach(__instance); }
-        catch (Exception e) { ModLog.Warn($"Could not attach to chest: {e.Message}"); }
+        try
+        {
+            ChestDecorator.Attach(__instance);
+        }
+        catch (Exception e)
+        {
+            ModLog.Warn($"Could not attach to chest: {e.Message}");
+        }
     }
 }

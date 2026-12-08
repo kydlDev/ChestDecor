@@ -8,15 +8,18 @@ using UnityEditor;
 namespace ChestDecor.Ui
 {
     /// <summary>
-    /// Unity-only preview of the decorate window (NOT compiled into the mod: only Runtime/ is). Add this component to any GameObject of an empty
-    /// scene and press Play: the window opens in the Game view in the same look as in game, filled with sample data; buttons log to the console.
-    /// Set the Game view to 1920x1080 (the panel scales from that like in game). `startTab`: 0 colours, 1 attach, 2 position.
+    /// Unity-only preview of the decorate window (NOT compiled into the mod: only Runtime/ is). Add this component to
+    /// any GameObject of an empty scene and press Play: the window opens in the Game view in the same look as in game,
+    /// filled with sample data; buttons log to the console. Set the Game view to 1920x1080 (the panel scales from that
+    /// like in game). `startTab`: 0 colours, 1 attach, 2 position.
     /// </summary>
     public sealed class MenuPreview : MonoBehaviour, IColorsActions, IAttachActions, IPositionActions
     {
-        const string FontFolder = "Assets/Kydl.Ui/Preview/GameAssets/";      // where KydlUiSync puts the kit (TargetRelative)
+        // where KydlUiSync puts the kit (TargetRelative)
+        const string FontFolder = "Assets/Kydl.Ui/Preview/GameAssets/";
         [Range(0, 2)] public int startTab;
-        [Tooltip("Show the KY-Items filter (in game: only when one of the user's mods with items is loaded)")] public bool kyItems = true;
+        [Tooltip("Show the KY-Items filter (in game: only when one of the user's mods with items is " +
+            "loaded)")] public bool kyItems = true;
 
         DecorWindowView _win;
         ColorsView _colors;
@@ -38,7 +41,8 @@ namespace ChestDecor.Ui
             UiKit.Reset();
             var root = UiKit.Root;
             if (root == null) { Debug.LogError("[MenuPreview] UI Toolkit panel could not be made"); return; }
-            _win = new DecorWindowView(UiText.English, "Reinforced Chest", () => Debug.Log("[MenuPreview] close pressed"), t => Debug.Log("[MenuPreview] tab " + t));
+            _win = new DecorWindowView(UiText.English, "Reinforced Chest", () => Debug.Log("[MenuPreview] close " +
+                "pressed"), t => Debug.Log("[MenuPreview] tab " + t));
             _colors = new ColorsView(_win.Pages[0], UiText.English, this, "#8C5C33");
             _attach = new AttachView(_win.Pages[1], UiText.English, this);
             _pos = new PositionView(_win.Pages[2], UiText.English, this);
@@ -47,13 +51,17 @@ namespace ChestDecor.Ui
             ShowFilters();
             _attach.ShowRows(new List<AttachRowData>
             {
-                new AttachRowData { Name = "Deer Trophy", Cost = "1x Deer Trophy", Affordable = true, CanAttach = true },
-                new AttachRowData { Name = "Bronze Axe", Cost = "8x Bronze, 4x Wood\nYou don't have the materials", Affordable = false, CanAttach = false },
-                new AttachRowData { Name = "Standing Iron Torch", Cost = "2x Iron, 2x Resin", Affordable = true, CanAttach = true },
+                new AttachRowData { Name = "Deer Trophy", Cost = "1x Deer " +
+                    "Trophy", Affordable = true, CanAttach = true },
+                new AttachRowData { Name = "Bronze Axe", Cost = "8x Bronze, 4x Wood\nYou don't have the " +
+                    "materials", Affordable = false, CanAttach = false },
+                new AttachRowData { Name = "Standing Iron Torch", Cost = "2x Iron, 2x " +
+                    "Resin", Affordable = true, CanAttach = true },
             }, 8);
             _attach.ShowPage(0, 12, false); _attach.ShowCount(3, 5);
             _pos.ShowItems(_items, _selItem);
-            for (int k = 0; k < PositionView.Axes; k++) _pos.SetSlider(k, k < 3 ? -0.4f : k < 6 ? 0f : 0.25f, k < 3 ? 0.4f : k < 6 ? 360f : 2f, k < 3 ? 0f : k < 6 ? 0f : 1f);
+            for (int k = 0; k < PositionView.Axes; k++)
+                ShowSlider(k);
             _pos.ShowStatus(false);
             _win.ShowTab(startTab, false);
             Debug.Log("[MenuPreview] ChestDecor window shown");
@@ -61,19 +69,45 @@ namespace ChestDecor.Ui
 
         void OnDisable() { UiKit.Reset(); }
 
+        // slider k: 0-2 offset (m), 3-5 rotation (degrees), 6+ scale
+        void ShowSlider(int k)
+        {
+            float min = k < 3 ? -0.4f : 0f;
+            float max = k < 3 ? 0.4f : 360f;
+            if (k >= 6) { min = 0.25f; max = 2f; }
+            float value = k < 6 ? 0f : 1f;
+            _pos.SetSlider(k, min, max, value);
+        }
+
         void ShowFilters()
         {
             var f = new List<KeyValuePair<string, string>>();
-            foreach (var id in new[] { "all", "trophy", "trader", "produce", "drop", "food", "ammo", "weapon", "armor", "decor" })
+            string[] ids = { "all", "trophy", "trader", "produce", "drop", "food", "ammo", "weapon", "armor", "decor" };
+            foreach (var id in ids)
                 f.Add(new KeyValuePair<string, string>(id, UiText.English("chestdecor_filter_" + id)));
-            if (kyItems) f.Add(new KeyValuePair<string, string>("kyitems", UiText.English("chestdecor_filter_kyitems")));
+            if (kyItems)
+                f.Add(new KeyValuePair<string, string>("kyitems", UiText.English("chestdecor_filter_kyitems")));
             _attach.ShowFilters(f, _filter);
         }
 
-        // --- stub actions: log and show the obvious reaction ---------------------------------------------------------------------
-        public void SelectPart(int i) { _selPart = i; _colors.ShowParts(_parts, i); _colors.ShowColor(_parts[i].Color); }
+        // --- stub actions: log and show the obvious reaction
+        // ---------------------------------------------------------------------
+        public void SelectPart(int i)
+        {
+            _selPart = i;
+            _colors.ShowParts(_parts, i);
+            _colors.ShowColor(_parts[i].Color);
+        }
         public void ResetPart(int i) { Debug.Log("[MenuPreview] reset part " + i); }
-        public void ColorPicked(Color c) { var p = _parts[_selPart]; p.Color = c; p.Custom = true; _parts[_selPart] = p; _colors.ShowParts(_parts, _selPart); _colors.ShowStatus(true); }
+        public void ColorPicked(Color c)
+        {
+            var p = _parts[_selPart];
+            p.Color = c;
+            p.Custom = true;
+            _parts[_selPart] = p;
+            _colors.ShowParts(_parts, _selPart);
+            _colors.ShowStatus(true);
+        }
         public void ModeClicked(bool full) { _full = full; _colors.ShowMode(full); }
         public void ModeToAll() { Debug.Log("[MenuPreview] mode to all"); }
         public void Preview() { Debug.Log("[MenuPreview] preview"); }
@@ -88,12 +122,14 @@ namespace ChestDecor.Ui
         public void Slider(int axis, float v) { _pos.ShowStatus(true); }
         public void ResetItem() { Debug.Log("[MenuPreview] reset item"); }
 
-        // UiKit finds the game fonts by name among the loaded fonts (Norse, Norsebold, NotoEmoji-Regular): load them first.
+        // UiKit finds the game fonts by name among the loaded fonts (Norse, Norsebold, NotoEmoji-Regular): load them
+        // first.
         static void LoadGameFonts()
         {
 #if UNITY_EDITOR
             foreach (var f in new[] { "Norse.otf", "Norsebold.otf", "NotoEmoji-Regular.ttf" })
-                if (AssetDatabase.LoadAssetAtPath<Font>(FontFolder + f) == null) Debug.LogWarning("[MenuPreview] font missing: " + FontFolder + f + " (Kydl > Sync shared UI kit)");
+                if (AssetDatabase.LoadAssetAtPath<Font>(FontFolder + f) == null) Debug.LogWarning("[MenuPreview] " +
+                    "font missing: " + FontFolder + f + " (Kydl > Sync shared UI kit)");
 #endif
         }
     }

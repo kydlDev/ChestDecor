@@ -2,73 +2,135 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
-using ChestDecor.Core;
 
 namespace ChestDecor;
 
 /// <summary>
-/// One item attached to a chest: which prefab to show and where it sits, in the chest's own local space.
-/// Stored in the chest's ZDO so it persists with the world and syncs to other players that have the mod.
+///     One item attached to a chest: which prefab to show and where it sits, in the chest's own local space. Stored in
+///     the chest's ZDO so it persists with the world and syncs to other players that have the mod.
 /// </summary>
 public sealed class ChestAttachment
 {
-    public string Prefab;
-    public Vector3 Position;
-    public Vector3 Euler;
-    public float Scale = 1f;
-
-    /// <summary>
-    /// True when the player really paid for this attachment, false when it was attached for free (Free Attachments
-    /// setting or the game's no-cost cheat). Only a paid attachment is refunded when it is removed, so attaching
-    /// for free and removing later can't produce materials. Attachments saved before this existed count as paid.
-    /// </summary>
-    public bool Paid = true;
-
-    /// <summary>
-    /// The exact materials that were paid when this attachment was created (empty when it was free). A refund
-    /// returns exactly these, so changing a recipe, a build cost or the config after crafting can never change
-    /// what comes back. Null on an attachment saved without its cost: that one is refunded from the
-    /// current catalog until the chest's owner records it (see ChestDecorator.RecordUnrecordedCosts), after which
-    /// it no longer depends on the catalog.
-    /// </summary>
-    public List<PaidMaterial> Cost;
-
     public const float MinScale = 0.05f;
     public const float MaxScale = 2f;
 
     /// <summary>Safety limit for one stored amount, so a damaged save can't spawn an absurd number of items.</summary>
     public const int MaxPaidAmount = 100000;
 
+    /// <summary>
+    ///     The exact materials that were paid when this attachment was created (empty when it was free). A refund
+    ///     returns exactly these, so changing a recipe, a build cost or the config after crafting can never change what
+    ///     comes back. Null on an attachment saved without its cost: that one is refunded from the current catalog
+    ///     until the chest's owner records it (see ChestDecorator.RecordUnrecordedCosts), after which it no longer
+    ///     depends on the catalog.
+    /// </summary>
+    public List<PaidMaterial> Cost;
+
+    public Vector3 Euler;
+
+    /// <summary>
+    ///     True when the player really paid for this attachment, false when it was attached for free (Free Attachments
+    ///     setting or the game's no-cost cheat). Only a paid attachment is refunded when it is removed, so attaching
+    ///     for free and removing later can't produce materials. Attachments saved before this existed count as paid.
+    /// </summary>
+    public bool Paid = true;
+
+    public Vector3 Position;
+    public string Prefab;
+    public float Scale = 1f;
+
     public ChestAttachment Clone()
     {
-        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Clone", 2d, $"ChestAttachment.Clone: cost entries={(Cost != null ? Cost.Count : 0)}");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachment.Clone", 2d,
+                $"ChestAttachment.Clone: cost entries={(Cost != null ? Cost.Count : 0)}");
+        }
+
         var copy = (ChestAttachment)MemberwiseClone();
-        if (Cost != null) copy.Cost = new List<PaidMaterial>(Cost);   // the list must not be shared
-        { var returnedAt49 = copy; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Clone:49", 2d, $"ChestAttachment.Clone: returns {returnedAt49} (line 49)"); return returnedAt49; }
+        if (Cost != null)
+        {
+            copy.Cost = new List<PaidMaterial>(Cost); // the list must not be shared
+        }
+
+        {
+            ChestAttachment returnedAt49 = copy;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestAttachment.Clone:49", 2d,
+                    $"ChestAttachment.Clone: returns {returnedAt49} (line 49)");
+            }
+
+            return returnedAt49;
+        }
     }
 
-    /// <summary>Takes over what was paid (and whether anything was) from another attachment, e.g. when a position is reset.</summary>
+    /// <summary>
+    ///     Takes over what was paid (and whether anything was) from another attachment, e.g. when a position is reset.
+    /// </summary>
     public void CopyPaymentFrom(ChestAttachment other)
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"ChestAttachment.CopyPaymentFrom(other={other})");
-        if (other == null) { if (RuleLog.IsOn()) ModLog.Verbose($"ChestAttachment.CopyPaymentFrom: returns (line 56) - inputs (other={other})"); return; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ChestAttachment.CopyPaymentFrom(other={other})");
+        }
+
+        if (other == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"ChestAttachment.CopyPaymentFrom: returns (line 56) - inputs (other={other})");
+            }
+
+            return;
+        }
+
         Paid = other.Paid;
         Cost = other.Cost != null ? new List<PaidMaterial>(other.Cost) : null;
     }
 
     public static List<ChestAttachment> CloneList(IList<ChestAttachment> source)
     {
-        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.CloneList", 2d, $"ChestAttachment.CloneList(source={source})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachment.CloneList", 2d, $"ChestAttachment.CloneList(source={source})");
+        }
+
         var result = new List<ChestAttachment>();
-        if (source == null) { var returnedAt65 = result; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.CloneList:65", 2d, $"ChestAttachment.CloneList: returns {returnedAt65} (line 65)"); return returnedAt65; }
-        foreach (var item in source) result.Add(item.Clone());
-        { var returnedAt67 = result; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.CloneList:67", 2d, $"ChestAttachment.CloneList: returns {returnedAt67} (line 67)"); return returnedAt67; }
+        if (source == null)
+        {
+            List<ChestAttachment> returnedAt65 = result;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestAttachment.CloneList:65", 2d,
+                    $"ChestAttachment.CloneList: returns {returnedAt65} (line 65)");
+            }
+
+            return returnedAt65;
+        }
+
+        foreach (ChestAttachment item in source)
+        {
+            result.Add(item.Clone());
+        }
+
+        {
+            List<ChestAttachment> returnedAt67 = result;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestAttachment.CloneList:67", 2d,
+                    $"ChestAttachment.CloneList: returns {returnedAt67} (line 67)");
+            }
+
+            return returnedAt67;
+        }
     }
 
-    // ------------------------------------------------------------------------------------------------
-    // Serialisation:  prefab|px|py|pz|rx|ry|rz|scale|paid|cost;prefab2|...
+    // ------------------------------------------------------------------------------------------------ Serialisation:
+    // prefab|px|py|pz|rx|ry|rz|scale|paid|cost;prefab2|...
     //   paid = 1 / 0 (no paid field counts as paid)
     //   cost = name:amount,name:amount (names URL-escaped); an empty cost field means "paid nothing";
     //          no cost field at all means "not recorded"
@@ -76,88 +138,220 @@ public sealed class ChestAttachment
 
     public static string Serialize(IList<ChestAttachment> list)
     {
-        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Serialize", 2d, $"ChestAttachment.Serialize(list={list})");
-        if (list == null || list.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Serialize:80", 2d, $"ChestAttachment.Serialize: returns \"\" (line 80) - inputs (list={list})"); return ""; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachment.Serialize", 2d, $"ChestAttachment.Serialize(list={list})");
+        }
+
+        if (list == null || list.Count == 0)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestAttachment.Serialize:80", 2d,
+                    $"ChestAttachment.Serialize: returns \"\" (line 80) - inputs (list={list})");
+            }
+
+            return "";
+        }
 
         var sb = new StringBuilder();
-        foreach (var a in list)
+        foreach (ChestAttachment a in list)
         {
-            if (a == null || string.IsNullOrEmpty(a.Prefab)) continue;
-            if (sb.Length > 0) sb.Append(';');
+            if (a == null || string.IsNullOrEmpty(a.Prefab))
+            {
+                continue;
+            }
+
+            if (sb.Length > 0)
+            {
+                sb.Append(';');
+            }
+
             sb.Append(a.Prefab.Replace(';', '_').Replace('|', '_'));
-            Append(sb, a.Position.x); Append(sb, a.Position.y); Append(sb, a.Position.z);
-            Append(sb, a.Euler.x); Append(sb, a.Euler.y); Append(sb, a.Euler.z);
+            Append(sb, a.Position.x);
+            Append(sb, a.Position.y);
+            Append(sb, a.Position.z);
+            Append(sb, a.Euler.x);
+            Append(sb, a.Euler.y);
+            Append(sb, a.Euler.z);
             Append(sb, a.Scale);
             sb.Append('|').Append(a.Paid ? '1' : '0');
-            if (a.Cost != null) sb.Append('|').Append(SerializeCost(a.Cost));   // null = not recorded: no field at all
+            if (a.Cost != null)
+            {
+                sb.Append('|').Append(SerializeCost(a.Cost)); // null = not recorded: no field at all
+            }
         }
-        { var returnedAt94 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Serialize:94", 2d, $"ChestAttachment.Serialize: returns {returnedAt94} (line 94)"); return returnedAt94; }
+
+        {
+            string returnedAt94 = sb.ToString();
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestAttachment.Serialize:94", 2d,
+                    $"ChestAttachment.Serialize: returns {returnedAt94} (line 94)");
+            }
+
+            return returnedAt94;
+        }
     }
 
     private static string SerializeCost(IList<PaidMaterial> cost)
     {
-        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.SerializeCost", 2d, $"ChestAttachment.SerializeCost(cost={cost})");
-        var sb = new StringBuilder();
-        foreach (var m in cost)
+        if (RuleLog.IsOn())
         {
-            if (string.IsNullOrEmpty(m.Prefab) || m.Amount <= 0) continue;
-            if (sb.Length > 0) sb.Append(',');
+            ModLog.Every("ChestAttachment.SerializeCost", 2d, $"ChestAttachment.SerializeCost(cost={cost})");
+        }
+
+        var sb = new StringBuilder();
+        foreach (PaidMaterial m in cost)
+        {
+            if (string.IsNullOrEmpty(m.Prefab) || m.Amount <= 0)
+            {
+                continue;
+            }
+
+            if (sb.Length > 0)
+            {
+                sb.Append(',');
+            }
+
             // escaped so the name can never contain the ; | , : separators of the save format
             sb.Append(Uri.EscapeDataString(m.Prefab)).Append(':')
-              .Append(Mathf.Min(m.Amount, MaxPaidAmount).ToString(CultureInfo.InvariantCulture));
+                .Append(Mathf.Min(m.Amount, MaxPaidAmount).ToString(CultureInfo.InvariantCulture));
         }
-        { var returnedAt109 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.SerializeCost:109", 2d, $"ChestAttachment.SerializeCost: returns {returnedAt109} (line 109)"); return returnedAt109; }
+
+        {
+            string returnedAt109 = sb.ToString();
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestAttachment.SerializeCost:109", 2d,
+                    $"ChestAttachment.SerializeCost: returns {returnedAt109} (line 109)");
+            }
+
+            return returnedAt109;
+        }
     }
 
     private static List<PaidMaterial> ParseCost(string text)
     {
-        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.ParseCost", 2d, $"ChestAttachment.ParseCost(text={text})");
-        var result = new List<PaidMaterial>();
-        if (string.IsNullOrEmpty(text)) { var returnedAt116 = result; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.ParseCost:116", 2d, $"ChestAttachment.ParseCost: returns {returnedAt116} (line 116)"); return returnedAt116; }
-
-        foreach (var part in text.Split(','))
+        if (RuleLog.IsOn())
         {
-            var colon = part.LastIndexOf(':');
+            ModLog.Every("ChestAttachment.ParseCost", 2d, $"ChestAttachment.ParseCost(text={text})");
+        }
+
+        var result = new List<PaidMaterial>();
+        if (string.IsNullOrEmpty(text))
+        {
+            List<PaidMaterial> returnedAt116 = result;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestAttachment.ParseCost:116", 2d,
+                    $"ChestAttachment.ParseCost: returns {returnedAt116} (line 116)");
+            }
+
+            return returnedAt116;
+        }
+
+        foreach (string part in text.Split(','))
+        {
+            int colon = part.LastIndexOf(':');
             // Stryker disable once Equality : a colon at 0 gives an empty name, which the next check drops as well
-            if (colon <= 0) continue;
-
-            var name = Uri.UnescapeDataString(part.Substring(0, colon));
-            // Stryker disable once all : safety net - after the colon check the escaped name is never empty
-            if (name.Length == 0) continue;
-
-            if (!int.TryParse(part.Substring(colon + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out var amount) || amount <= 0)
+            if (colon <= 0)
+            {
                 continue;
+            }
+
+            string name = Uri.UnescapeDataString(part.Substring(0, colon));
+            // Stryker disable once all : safety net - after the colon check the escaped name is never empty
+            if (name.Length == 0)
+            {
+                continue;
+            }
+
+            if (!int.TryParse(part.Substring(colon + 1), NumberStyles.Integer, CultureInfo.InvariantCulture,
+                    out int amount) || amount <= 0)
+            {
+                continue;
+            }
 
             result.Add(new PaidMaterial(name, Mathf.Min(amount, MaxPaidAmount)));
         }
-        { var returnedAt133 = result; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.ParseCost:133", 2d, $"ChestAttachment.ParseCost: returns {returnedAt133} (line 133)"); return returnedAt133; }
+
+        {
+            List<PaidMaterial> returnedAt133 = result;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestAttachment.ParseCost:133", 2d,
+                    $"ChestAttachment.ParseCost: returns {returnedAt133} (line 133)");
+            }
+
+            return returnedAt133;
+        }
     }
 
     private static void Append(StringBuilder sb, float value)
     {
-        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Append", 2d, $"ChestAttachment.Append(sb={sb}, value={value})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachment.Append", 2d, $"ChestAttachment.Append(sb={sb}, value={value})");
+        }
+
         sb.Append('|').Append(value.ToString("0.####", CultureInfo.InvariantCulture));
     }
 
     public static List<ChestAttachment> Parse(string data, int max = 16)
     {
         var result = new List<ChestAttachment>();
-        if (string.IsNullOrEmpty(data)) { var returnedAt145 = result; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Parse:145", 2d, $"ChestAttachment.Parse: returns {returnedAt145} (line 145)"); return returnedAt145; }
-
-        foreach (var entry in data.Split(';'))
+        if (string.IsNullOrEmpty(data))
         {
-            if (result.Count >= max) { ModLog.Verbose("ChestAttachment.Parse: more than " + max + " stored attachments, the rest is not loaded"); break; }
+            List<ChestAttachment> returnedAt145 = result;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestAttachment.Parse:145", 2d,
+                    $"ChestAttachment.Parse: returns {returnedAt145} (line 145)");
+            }
 
-            var f = entry.Split('|');
-            // Stryker disable once all : 'entry.Length > 0' only keeps an empty entry (trailing ';') out of the debug log
-            if (f.Length < 8 || f[0].Length == 0) { if (entry.Length > 0) ModLog.Verbose("ChestAttachment.Parse: entry '" + entry + "' skipped (too few fields or no prefab)"); continue; }
+            return returnedAt145;
+        }
 
-            // px py pz rx ry rz scale. A loop instead of seven 'out var' in one condition: same result, and Stryker can mutate it
-            // (with the chained 'out var' every mutation failed to compile, so this save format was not mutation-tested; 2026-10-26)
-            var v = new float[7];
-            var readable = true;
-            for (int i = 0; i < v.Length && readable; i++) readable = Read(f[i + 1], out v[i]);
-            if (!readable) { ModLog.Verbose("ChestAttachment.Parse: entry '" + entry + "' skipped (a position, angle or scale is not a finite number)"); continue; }
+        foreach (string entry in data.Split(';'))
+        {
+            if (result.Count >= max)
+            {
+                ModLog.Verbose(
+                    "ChestAttachment.Parse: more than " + max + " stored attachments, the rest is not loaded");
+                break;
+            }
+
+            string[] f = entry.Split('|');
+            // Stryker disable once all : 'entry.Length > 0' only keeps an empty entry (trailing ';') out of the debug
+            // log
+            if (f.Length < 8 || f[0].Length == 0)
+            {
+                if (entry.Length > 0)
+                {
+                    ModLog.Verbose("ChestAttachment.Parse: entry '" + entry +
+                                   "' skipped (too few fields or no prefab)");
+                }
+
+                continue;
+            }
+
+            // px py pz rx ry rz scale. A loop instead of seven 'out var' in one condition: same result, and Stryker can
+            // mutate it (with the chained 'out var' every mutation failed to compile, so this save format was not
+            // mutation-tested; 2026-10-26)
+            float[] v = new float[7];
+            bool readable = true;
+            for (int i = 0; i < v.Length && readable; i++)
+            {
+                readable = Read(f[i + 1], out v[i]);
+            }
+
+            if (!readable)
+            {
+                ModLog.Verbose("ChestAttachment.Parse: entry '" + entry +
+                               "' skipped (a position, angle or scale is not a finite number)");
+                continue;
+            }
 
             result.Add(new ChestAttachment
             {
@@ -165,26 +359,52 @@ public sealed class ChestAttachment
                 Position = new Vector3(v[0], v[1], v[2]),
                 Euler = new Vector3(v[3], v[4], v[5]),
                 Scale = Mathf.Clamp(v[6], MinScale, MaxScale),
-                Paid = f.Length < 9 || f[8] != "0",   // saves from before the paid flag count as paid
-                Cost = f.Length >= 10 ? ParseCost(f[9]) : null   // saves from before the cost was stored have none
+                Paid = f.Length < 9 || f[8] != "0", // saves from before the paid flag count as paid
+                Cost = f.Length >= 10 ? ParseCost(f[9]) : null // saves from before the cost was stored have none
             });
         }
-        { var returnedAt172 = result; if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Parse:172", 2d, $"ChestAttachment.Parse: returns {returnedAt172} (line 172)"); return returnedAt172; }
+
+        {
+            List<ChestAttachment> returnedAt172 = result;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestAttachment.Parse:172", 2d,
+                    $"ChestAttachment.Parse: returns {returnedAt172} (line 172)");
+            }
+
+            return returnedAt172;
+        }
     }
 
     private static bool Read(string text, out float value)
     {
-        if (RuleLog.IsOn()) ModLog.Every("ChestAttachment.Read", 2d, $"ChestAttachment.Read(text={text})");
-        // "NaN" and "Infinity" parse as valid floats, but an item at such a position / size can't be shown or
-        // measured (every limit calculation would turn into NaN too), so a damaged entry is skipped like any
-        // other unreadable one.
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachment.Read", 2d, $"ChestAttachment.Read(text={text})");
+        }
+
+        // "NaN" and "Infinity" parse as valid floats, but an item at such a position / size can't be shown or measured
+        // (every limit calculation would turn into NaN too), so a damaged entry is skipped like any other unreadable
+        // one.
         return float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
                && !float.IsNaN(value) && !float.IsInfinity(value);
     }
 
     public static bool Same(IList<ChestAttachment> a, IList<ChestAttachment> b)
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"ChestAttachment.Same(a={a}, b={b})");
-        { var returnedAt188 = string.Equals(Serialize(a), Serialize(b), StringComparison.Ordinal); if (RuleLog.IsOn()) ModLog.Verbose($"ChestAttachment.Same: returns {returnedAt188} (line 188)"); return returnedAt188; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ChestAttachment.Same(a={a}, b={b})");
+        }
+
+        {
+            bool returnedAt188 = string.Equals(Serialize(a), Serialize(b), StringComparison.Ordinal);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"ChestAttachment.Same: returns {returnedAt188} (line 188)");
+            }
+
+            return returnedAt188;
+        }
     }
 }

@@ -1,24 +1,46 @@
 using System;
-using HarmonyLib;
-using UnityEngine;
 using ChestDecor.Core;
+using HarmonyLib;
 using KydlCore.Common;
 
 namespace ChestDecor;
 
 /// <summary>
-/// Runs after the game has placed its camera for the frame (it rebuilds the pose from the player every frame),
-/// and replaces the pose while the free camera is engaged.
+///     Runs after the game has placed its camera for the frame (it rebuilds the pose from the player every frame), and
+///     replaces the pose while the free camera is engaged.
 /// </summary>
 [HarmonyPatch(typeof(GameCamera), "LateUpdate")]
 internal static class GameCameraLateUpdatePatch
 {
     private static void Postfix(GameCamera __instance)
     {
-        if (RuleLog.IsOn()) ModLog.Every("GameCameraLateUpdatePatch.Postfix", 2d, $"GameCameraLateUpdatePatch.Postfix(__instance={__instance})");
-        if (!FreeCamera.IsArmed) { if (RuleLog.IsOn()) ModLog.Every("GameCameraLateUpdatePatch.Postfix:19", 2d, $"GameCameraLateUpdatePatch.Postfix: returns (line 19) - inputs (__instance={__instance})"); return; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("GameCameraLateUpdatePatch.Postfix", 2d,
+                $"GameCameraLateUpdatePatch.Postfix(__instance={__instance})");
+        }
 
-        try { FreeCamera.Apply(__instance.transform); }
-        catch (Exception e) { ModLog.Verbose($"GameCameraLateUpdatePatch.Postfix: {e.GetType().FullName}: {e.Message} - handing it to the free camera fault handler"); FreeCamera.Fault(e); }
+        if (!FreeCamera.IsArmed)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("GameCameraLateUpdatePatch.Postfix:19", 2d,
+                    $"GameCameraLateUpdatePatch.Postfix: returns (line 19) - inputs (__instance={__instance})");
+            }
+
+            return;
+        }
+
+        try
+        {
+            FreeCamera.Apply(__instance.transform);
+        }
+        catch (Exception e)
+        {
+            ModLog.Verbose(
+                $"GameCameraLateUpdatePatch.Postfix: {e.GetType().FullName}: {e.Message} - handing it to the free " +
+                $"camera fault handler");
+            FreeCamera.Fault(e);
+        }
     }
 }

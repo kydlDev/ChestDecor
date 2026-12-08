@@ -1,111 +1,259 @@
 using System;
 using System.Collections.Generic;
-using KydlCore.Common;
-using UnityEngine;
 using ChestDecor.Core;
+using KydlCore.Common;
 
 namespace ChestDecor;
 
 /// <summary>
-/// Ingredients that are left out of every recipe / piece cost in this mod (shown cost, can-I-afford check, payment,
-/// refund). Some recipes list extra items such as the Battle Idol or Protection Idol that are only needed to
-/// upgrade the item, never to craft it, so attachments must not ask for them.
-///
-/// The Battle Idols (prefabs Upgrader1Weapon .. Upgrader7Weapon) and Protection Idols (Upgrader1Armor ..
-/// Upgrader7Armor) are always ignored; the "Ignored Ingredients" setting adds more.
-///
-/// Matching is forgiving about spelling but exact about the name: names are lower-cased and stripped of spaces,
-/// underscores and symbols, and an ingredient is ignored when its prefab name or its item name is one of the
-/// configured names. A part of a name is not enough, so a short entry can't hide unrelated ingredients.
-/// ("BattleIdol" matches the prefab "BattleIdol", the item name "$item_battleidol" and "Battle Idol", but
-/// not "BattleIdolUpgrade".)
+///     Ingredients that are left out of every recipe / piece cost in this mod (shown cost, can-I-afford check, payment,
+///     refund). Some recipes list extra items such as the Battle Idol or Protection Idol that are only needed to
+///     upgrade the item, never to craft it, so attachments must not ask for them. The Battle Idols (prefabs
+///     Upgrader1Weapon .. Upgrader7Weapon) and Protection Idols (Upgrader1Armor .. Upgrader7Armor) are always ignored;
+///     the "Ignored Ingredients" setting adds more. Matching is forgiving about spelling but exact about the name:
+///     names are lower-cased and stripped of spaces, underscores and symbols, and an ingredient is ignored when its
+///     prefab name or its item name is one of the configured names. A part of a name is not enough, so a short entry
+///     can't hide unrelated ingredients. ("BattleIdol" matches the prefab "BattleIdol", the item name
+///     "$item_battleidol" and "Battle Idol", but not "BattleIdolUpgrade".)
 /// </summary>
 internal static class IgnoredIngredients
 {
     private static string[] _tokens;
 
-    public static void Invalidate() => _tokens = null;
+    public static void Invalidate()
+    {
+        _tokens = null;
+    }
 
     /// <summary>True when this ingredient should not count towards the cost.</summary>
     public static bool IsIgnored(Piece.Requirement req)
     {
-        if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.IsIgnored", 2d, $"IgnoredIngredients.IsIgnored(req={req})");
-        if (req == null || req.m_resItem == null) { if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.IsIgnored:33", 2d, $"IgnoredIngredients.IsIgnored: returns false (line 33) - inputs (req={req})"); return false; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("IgnoredIngredients.IsIgnored", 2d, $"IgnoredIngredients.IsIgnored(req={req})");
+        }
 
-        var tokens = Tokens();
-        if (tokens.Length == 0) { if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.IsIgnored:36", 2d, $"IgnoredIngredients.IsIgnored: returns false (line 36) - inputs (req={req})"); return false; }
+        if (req == null || req.m_resItem == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("IgnoredIngredients.IsIgnored:33", 2d,
+                    $"IgnoredIngredients.IsIgnored: returns false (line 33) - inputs (req={req})");
+            }
 
-        var prefab = AttachCatalog.Normalize(req.m_resItem.gameObject != null ? req.m_resItem.gameObject.name : null);
+            return false;
+        }
+
+        string[] tokens = Tokens();
+        if (tokens.Length == 0)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("IgnoredIngredients.IsIgnored:36", 2d,
+                    $"IgnoredIngredients.IsIgnored: returns false (line 36) - inputs (req={req})");
+            }
+
+            return false;
+        }
+
+        string prefab =
+            AttachCatalog.Normalize(req.m_resItem.gameObject != null ? req.m_resItem.gameObject.name : null);
         string shared = null;
         string sharedBare = null;
         try
         {
-            var data = req.m_resItem.m_itemData;
-            var key = data != null && data.m_shared != null ? data.m_shared.m_name : null;
+            ItemDrop.ItemData data = req.m_resItem.m_itemData;
+            string key = data != null && data.m_shared != null ? data.m_shared.m_name : null;
             shared = AttachCatalog.Normalize(key);
-            sharedBare = AttachCatalog.Normalize(StripKey(key));   // "$item_battleidol" -> "battleidol"
+            sharedBare = AttachCatalog.Normalize(StripKey(key)); // "$item_battleidol" -> "battleidol"
         }
-        catch (Exception ex) { ModLog.Verbose($"IgnoredIngredients: {ex.GetType().FullName}: {ex.Message} (item data not ready, prefab={prefab}) - the prefab name has to do"); }
-
-        foreach (var token in tokens)
+        catch (Exception ex)
         {
-            if (prefab == token) { if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.IsIgnored:52", 2d, $"IgnoredIngredients.IsIgnored: returns true (line 52) - inputs (req={req})"); return true; }
-            if (shared != null && (shared == token || sharedBare == token)) { if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.IsIgnored:53", 2d, $"IgnoredIngredients.IsIgnored: returns true (line 53) - inputs (req={req})"); return true; }
+            ModLog.Verbose(
+                $"IgnoredIngredients: {ex.GetType().FullName}: {ex.Message} (item data not ready, prefab={prefab}) - " +
+                $"the prefab name has to do");
         }
-        { if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.IsIgnored:55", 2d, $"IgnoredIngredients.IsIgnored: returns false (line 55) - inputs (req={req})"); return false; }
+
+        foreach (string token in tokens)
+        {
+            if (prefab == token)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("IgnoredIngredients.IsIgnored:52", 2d,
+                        $"IgnoredIngredients.IsIgnored: returns true (line 52) - inputs (req={req})");
+                }
+
+                return true;
+            }
+
+            if (shared != null && (shared == token || sharedBare == token))
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("IgnoredIngredients.IsIgnored:53", 2d,
+                        $"IgnoredIngredients.IsIgnored: returns true (line 53) - inputs (req={req})");
+                }
+
+                return true;
+            }
+        }
+
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("IgnoredIngredients.IsIgnored:55", 2d,
+                    $"IgnoredIngredients.IsIgnored: returns false (line 55) - inputs (req={req})");
+            }
+
+            return false;
+        }
     }
 
     /// <summary>A translation key without its "$" and "item_" prefix.</summary>
     private static string StripKey(string key)
     {
-        if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.StripKey", 2d, $"IgnoredIngredients.StripKey(key={key})");
-        if (string.IsNullOrEmpty(key)) { if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.StripKey:62", 2d, $"IgnoredIngredients.StripKey: returns \"\" (line 62) - inputs (key={key})"); return ""; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("IgnoredIngredients.StripKey", 2d, $"IgnoredIngredients.StripKey(key={key})");
+        }
 
-        var text = key.TrimStart('$');
-        { var returnedAt65 = text.StartsWith("item_", StringComparison.OrdinalIgnoreCase) ? text.Substring(5) : text; if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.StripKey:65", 2d, $"IgnoredIngredients.StripKey: returns {returnedAt65} (line 65)"); return returnedAt65; }
+        if (string.IsNullOrEmpty(key))
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("IgnoredIngredients.StripKey:62", 2d,
+                    $"IgnoredIngredients.StripKey: returns \"\" (line 62) - inputs (key={key})");
+            }
+
+            return "";
+        }
+
+        string text = key.TrimStart('$');
+        {
+            string returnedAt65 =
+                text.StartsWith("item_", StringComparison.OrdinalIgnoreCase) ? text.Substring(5) : text;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("IgnoredIngredients.StripKey:65", 2d,
+                    $"IgnoredIngredients.StripKey: returns {returnedAt65} (line 65)");
+            }
+
+            return returnedAt65;
+        }
     }
 
     /// <summary>The requirements without the ignored ones. Returns the same array when nothing is ignored.</summary>
     public static Piece.Requirement[] Filter(Piece.Requirement[] requirements)
     {
-        if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.Filter", 2d, $"IgnoredIngredients.Filter(requirements={requirements})");
-        if (requirements == null) { if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.Filter:72", 2d, $"IgnoredIngredients.Filter: returns null (line 72) - inputs (requirements={requirements})"); return null; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("IgnoredIngredients.Filter", 2d, $"IgnoredIngredients.Filter(requirements={requirements})");
+        }
 
-        var drop = false;
-        foreach (var req in requirements)
-            if (IsIgnored(req)) { drop = true; break; }
-        if (!drop) { var returnedAt77 = requirements; if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.Filter:77", 2d, $"IgnoredIngredients.Filter: returns {returnedAt77} (line 77)"); return returnedAt77; }
+        if (requirements == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("IgnoredIngredients.Filter:72", 2d,
+                    $"IgnoredIngredients.Filter: returns null (line 72) - inputs (requirements={requirements})");
+            }
+
+            return null;
+        }
+
+        bool drop = false;
+        foreach (Piece.Requirement req in requirements)
+        {
+            if (IsIgnored(req))
+            {
+                drop = true;
+                break;
+            }
+        }
+
+        if (!drop)
+        {
+            Piece.Requirement[] returnedAt77 = requirements;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("IgnoredIngredients.Filter:77", 2d,
+                    $"IgnoredIngredients.Filter: returns {returnedAt77} (line 77)");
+            }
+
+            return returnedAt77;
+        }
 
         var kept = new List<Piece.Requirement>(requirements.Length);
-        foreach (var req in requirements)
-            if (!IsIgnored(req)) kept.Add(req);
-        { var returnedAt82 = kept.ToArray(); if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.Filter:82", 2d, $"IgnoredIngredients.Filter: returns {returnedAt82} (line 82)"); return returnedAt82; }
+        foreach (Piece.Requirement req in requirements)
+        {
+            if (!IsIgnored(req))
+            {
+                kept.Add(req);
+            }
+        }
+
+        {
+            Piece.Requirement[] returnedAt82 = kept.ToArray();
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("IgnoredIngredients.Filter:82", 2d,
+                    $"IgnoredIngredients.Filter: returns {returnedAt82} (line 82)");
+            }
+
+            return returnedAt82;
+        }
     }
 
     private static string[] Tokens()
     {
-        if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.Tokens", 2d, $"IgnoredIngredients.Tokens: cached={(_tokens != null)}");
-        if (_tokens != null) { var returnedAt88 = _tokens; if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.Tokens:88", 2d, $"IgnoredIngredients.Tokens: returns {returnedAt88} (line 88)"); return returnedAt88; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("IgnoredIngredients.Tokens", 2d, $"IgnoredIngredients.Tokens: cached={_tokens != null}");
+        }
+
+        if (_tokens != null)
+        {
+            string[] returnedAt88 = _tokens;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("IgnoredIngredients.Tokens:88", 2d,
+                    $"IgnoredIngredients.Tokens: returns {returnedAt88} (line 88)");
+            }
+
+            return returnedAt88;
+        }
 
         var list = new List<string>();
 
-        // Always ignored, whatever the config says (a config file keeps the defaults it was first created with):
-        // the Battle Idols (Upgrader1Weapon .. Upgrader7Weapon) and Protection Idols (Upgrader1Armor .. Upgrader7Armor).
+        // Always ignored, whatever the config says (a config file keeps the defaults it was first created with): the
+        // Battle Idols (Upgrader1Weapon .. Upgrader7Weapon) and Protection Idols (Upgrader1Armor .. Upgrader7Armor).
         for (int level = 1; level <= 7; level++)
         {
             list.Add("upgrader" + level + "weapon");
             list.Add("upgrader" + level + "armor");
         }
 
-        var raw = ModSettings.IgnoredIngredientsSetting != null ? ModSettings.IgnoredIngredientsSetting.Value : "";
-        foreach (var part in (raw ?? "").Split(','))
+        string raw = ModSettings.IgnoredIngredientsSetting != null ? ModSettings.IgnoredIngredientsSetting.Value : "";
+        foreach (string part in (raw ?? "").Split(','))
         {
-            var token = AttachCatalog.Normalize(part);
-            if (token.Length > 0 && !list.Contains(token)) list.Add(token);
+            string token = AttachCatalog.Normalize(part);
+            if (token.Length > 0 && !list.Contains(token))
+            {
+                list.Add(token);
+            }
         }
 
         _tokens = list.ToArray();
-        { var returnedAt108 = _tokens; if (RuleLog.IsOn()) ModLog.Every("IgnoredIngredients.Tokens:108", 2d, $"IgnoredIngredients.Tokens: returns {returnedAt108} (line 108)"); return returnedAt108; }
-    }
+        {
+            string[] returnedAt108 = _tokens;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("IgnoredIngredients.Tokens:108", 2d,
+                    $"IgnoredIngredients.Tokens: returns {returnedAt108} (line 108)");
+            }
 
+            return returnedAt108;
+        }
+    }
 }
