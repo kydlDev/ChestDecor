@@ -75,6 +75,10 @@ public sealed class UiSlider
         _hit.RegisterCallback<PointerMoveEvent>(e => { if (_hit.HasPointerCapture(e.pointerId)) FromX(e.localPosition.x); });
         _hit.RegisterCallback<PointerUpEvent>(e => { if (!_hit.HasPointerCapture(e.pointerId)) return; _hit.ReleasePointer(e.pointerId); UiLog.Verbose($"UiSlider: set to {Text(_value)}"); });
         _value = Mathf.Clamp(value, _min, _max);
+        // KydlCore D-176: on a gamepad A types a value, left / right step it (a 20th of the range, the range may change later)
+        UiPad.Mark(Root, () => { if (_enabled) _input.Focus(); },
+            d => { if (_enabled) { Set(_value + d * UiControls.PadStep(_min, _max, _format)); UiLog.Verbose($"UiSlider: set to {Text(_value)} (gamepad)"); } },
+            () => $"Slider {Text(_value)}{(_enabled ? "" : " (disabled)")}");
         Show();
     }
 

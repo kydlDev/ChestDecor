@@ -20,7 +20,9 @@ public static class UiControls
     /// A gold (primary) or dark push button; logs every press. The KydlCore build also dims it while it is pressed and draws a thin red border while the pointer is over it (D-048).
     public static Button Button(string text, Action onClick, bool primary = false)
     {
-        var b = new Button(UiLog.Wrap(() => { UiLog.Verbose($"Ui: button '{text}' pressed"); onClick?.Invoke(); })) { text = text };
+        Action click = UiLog.Wrap(() => { UiLog.Verbose($"Ui: button '{text}' pressed"); onClick?.Invoke(); });
+        var b = new Button(click) { text = text };
+        UiPad.Mark(b, click, null, () => $"Button '{b.text}'");          // D-176: A on a gamepad presses it
         Color bg = primary ? UiKit.GoldDim : UiKit.PanelLight, hot = primary ? UiKit.Gold : UiKit.PanelHover;
         b.style.backgroundColor = bg;
         b.style.color = primary ? UiKit.OnDark : UiKit.Text;
@@ -45,7 +47,9 @@ public static class UiControls
     /// A button that looks like an input field (dark, text on the left): the closed drop-down.
     public static Button Field(string text, Action onClick)
     {
-        var b = new Button(UiLog.Wrap(() => { UiLog.Verbose($"Ui: field '{text}' opened"); onClick?.Invoke(); })) { text = text };
+        Action open = UiLog.Wrap(() => { UiLog.Verbose($"Ui: field '{text}' opened"); onClick?.Invoke(); });
+        var b = new Button(open) { text = text };
+        UiPad.Mark(b, open, null, () => $"Field '{b.text}'");            // D-176: A on a gamepad opens it
         b.style.backgroundColor = UiKit.Track; b.style.color = UiKit.ValueColor; b.style.fontSize = UiKit.FontSize;
         UiKit.Borders(b, 1, UiKit.Border); UiKit.Radius(b, 4); UiKit.Pad(b, 5, 10);
         b.style.unityTextAlign = TextAnchor.MiddleLeft;
@@ -112,6 +116,7 @@ public static class UiControls
         f.style.marginLeft = 0; f.style.marginRight = 0; f.style.marginTop = 0; f.style.marginBottom = 0; f.style.flexShrink = 0;
         StyleInput(f, UiKit.FontSize);
         f.RegisterValueChangedCallback(e => changed?.Invoke(e.newValue));
+        UiPad.Mark(f, () => f.Focus(), null, () => $"TextField '{f.value}'");     // D-176: A on a gamepad puts the typing focus in it
         { var returnedAt116 = f; if (UiLog.On) UiLog.Verbose($"UiControls.TextField: returns {UiLog.Shown(returnedAt116)} (line 116)"); return returnedAt116; }
     }
 
@@ -165,13 +170,19 @@ public static class UiControls
         }
         row.RegisterCallback<PointerEnterEvent>(e => row.style.backgroundColor = UiKit.PanelLight);
         row.RegisterCallback<PointerLeaveEvent>(e => row.style.backgroundColor = Color.clear);
-        row.RegisterCallback(Owned<PointerDownEvent>(e =>
+        void Flip()
         {
-            if (e.button != 0) { if (UiLog.On) UiLog.Verbose("UiControls.Toggle: returns (line 171)"); return; }
             state = !state; Show();
             UiLog.Verbose($"Ui: switch '{text}' {(state ? "on" : "off")}");
             changed?.Invoke(state);
+        }
+        row.RegisterCallback(Owned<PointerDownEvent>(e =>
+        {
+            if (e.button != 0) { if (UiLog.On) UiLog.Verbose("UiControls.Toggle: returns (line 171)"); return; }
+            Flip();
         }));
+        var owner = UiLog.Owner;
+        UiPad.Mark(row, () => UiLog.Within(owner, () => { Flip(); return state; }), null, () => $"Toggle '{text}' {(state ? "on" : "off")}");   // D-176
         Show();
         { var returnedAt177 = row; if (UiLog.On) UiLog.Verbose($"UiControls.Toggle: returns {UiLog.Shown(returnedAt177)} (line 177)"); return returnedAt177; }
     }
@@ -233,8 +244,23 @@ public static class UiControls
             if (e.keyCode != KeyCode.Return && e.keyCode != KeyCode.KeypadEnter) { if (UiLog.On) UiLog.Verbose("UiControls.Slider: returns (line 234)"); return; }
             e.StopPropagation(); editing = false; Commit(); input.Blur();
         }));
+        float step = PadStep(min, max, format);
+        var padOwner = UiLog.Owner;
+        UiPad.Mark(box, () => input.Focus(),                                                           // D-176: A types a value, left / right step it
+            d => UiLog.Within(padOwner, () => { Set(v + d * step, "pad"); UiLog.Verbose($"Ui: slider set to {v.ToString(format)} (gamepad)"); return v; }),
+            () => $"Slider {v.ToString(format)}");
         Show();
         { var returnedAt238 = box; if (UiLog.On) UiLog.Verbose($"UiControls.Slider: returns {UiLog.Shown(returnedAt238)} (line 238)"); return returnedAt238; }
+    }
+
+    /// <summary>D-176: one gamepad left / right step of a slider: a 20th of its range, at least 1 for a whole-number format ("0").</summary>
+    internal static float PadStep(float min, float max, string format)
+    {
+        float range = Mathf.Abs(max - min), step = range / 20f;
+        bool whole = format == "0" || format == "F0" || format == "N0";
+        float result = whole ? Mathf.Max(1f, Mathf.Round(step)) : (step > 0f ? step : 1f);
+        if (UiLog.On) UiLog.Verbose($"UiControls.PadStep(min={min}, max={max}, format={format}): returns {result}");
+        return result;
     }
 
     // --- drop-down --------------------------------------------------------------------------------------------------------
@@ -274,13 +300,19 @@ public static class UiControls
                 UiKit.Pad(item, 0, 10); UiKit.Radius(item, 4); UiKit.Fade(item, "background-color");
                 item.RegisterCallback<PointerEnterEvent>(e => item.style.backgroundColor = UiKit.PanelHover);
                 item.RegisterCallback<PointerLeaveEvent>(e => item.style.backgroundColor = Color.clear);
-                item.RegisterCallback(Owned<PointerDownEvent>(e =>
+                void Choose()
                 {
-                    if (e.button != 0) { if (UiLog.On) UiLog.Verbose("UiControls.Dropdown: returns (line 280)"); return; }
                     cur = opt; b.text = $"{label(opt)}  ▾"; shade.RemoveFromHierarchy();
                     UiLog.Verbose($"Ui: drop-down chose '{opt}'");
                     chosen?.Invoke(opt);
+                }
+                item.RegisterCallback(Owned<PointerDownEvent>(e =>
+                {
+                    if (e.button != 0) { if (UiLog.On) UiLog.Verbose("UiControls.Dropdown: returns (line 280)"); return; }
+                    Choose();
                 }));
+                string itemOwner = UiLog.Owner;
+                UiPad.Mark(item, () => UiLog.Within(itemOwner, () => { Choose(); return cur; }), null, () => $"Option '{label(opt)}'{(opt == cur ? " (current)" : "")}");   // D-176
                 scroll.Content.Add(item);
             }
             shade.RegisterCallback(Owned<PointerDownEvent>(e => { if (e.target == shade) { shade.RemoveFromHierarchy(); UiLog.Verbose("Ui: drop-down closed without a choice"); } }));
@@ -351,6 +383,8 @@ public static class UiControls
             s.RegisterCallback<PointerEnterEvent>(e => UiKit.Borders(s, 2, UiKit.Gold));
             s.RegisterCallback<PointerLeaveEvent>(e => UiKit.Borders(s, 1, UiKit.Border));
             s.RegisterCallback(Owned<PointerDownEvent>(e => { c = pc; RebuildSliders(); Apply(false); }));
+            string swatchOwner = UiLog.Owner;
+            UiPad.Mark(s, () => UiLog.Within(swatchOwner, () => { c = pc; RebuildSliders(); Apply(false); return p; }), null, () => $"Colour {p}");   // D-176
             pal.Add(s);
         }
         field = TextField($"#{ColorUtility.ToHtmlStringRGB(c)}", 7, v =>

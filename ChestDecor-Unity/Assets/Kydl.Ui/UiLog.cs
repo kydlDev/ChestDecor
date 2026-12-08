@@ -31,13 +31,8 @@ public static class UiLog
     /// <summary>True when a debug line of the kit would be written: callers check it before building the text.</summary>
     internal static bool On => VerboseSink != null && DebugOn != null && DebugOn();
 
-    /// <summary>A value as one short log text: line breaks become " | ", at most 160 characters, "CHECK OFF" written "CHECK_OFF" (same rule as CoreLog.Shown).</summary>
-    internal static string Shown(object value)
-    {
-        string text = value == null ? "null" : value.ToString();
-        text = text.Replace("\r\n", " | ").Replace("\n", " | ").Replace("\r", " | ").Replace("CHECK OFF", "CHECK_OFF");
-        return text.Length <= 160 ? text : $"{text.Substring(0, 160)}... ({text.Length} chars)";
-    }
+    /// <summary>A value as one short log text: line breaks become " | ", at most 160 characters, "CHECK OFF" written "CHECK_OFF" (same body as CoreLog.Shown: <see cref="ShownText"/>).</summary>
+    internal static string Shown(object value) => ShownText.Of(value);
 
     public static void Verbose(string s) { VerboseSink?.Invoke(s); }
     public static void Warn(string s) { WarnSink?.Invoke(s); }
