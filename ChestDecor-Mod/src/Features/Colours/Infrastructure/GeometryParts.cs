@@ -25,6 +25,9 @@ internal static class GeometryParts
 
     private const string PartSuffix = " decor";
     private const int TriangleCorners = 3;
+    private const int LastCorner = TriangleCorners - 1;
+    private const int BodySubMesh = 0;
+    private const int DecorSubMesh = 1;
 
     /// <summary>Material key (ChestPartScanner.KeyOf) -> the shown name of its decoration part.</summary>
     private static readonly Dictionary<string, string> Parts = new(StringComparer.Ordinal)
@@ -171,7 +174,7 @@ internal static class GeometryParts
             List<int> to = small[t] ? decor : body;
             to.Add(tris[t * TriangleCorners]);
             to.Add(tris[t * TriangleCorners + 1]);
-            to.Add(tris[t * TriangleCorners + 2]);
+            to.Add(tris[t * TriangleCorners + LastCorner]);
         }
 
         if (decor.Count == 0 || body.Count == 0)
@@ -183,9 +186,9 @@ internal static class GeometryParts
 
         Mesh split = Object.Instantiate(source);
         split.name = source.name + PartSuffix;
-        split.subMeshCount = 2;
-        split.SetTriangles(body, 0);
-        split.SetTriangles(decor, 1);
+        split.subMeshCount = DecorSubMesh + 1;
+        split.SetTriangles(body, BodySubMesh);
+        split.SetTriangles(decor, DecorSubMesh);
         ModLog.Info($"Chest parts: mesh '{source.name}' split into body ({body.Count / TriangleCorners} " +
                     $"triangles) and decoration ({decor.Count / TriangleCorners} triangles)");
         return split;

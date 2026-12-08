@@ -16,7 +16,12 @@ namespace ChestDecor.Core;
 public static class RuleLog
 {
     /// <summary>Seconds between two status lines of one key (the throttle of every per-call debug line).</summary>
-    public const double StatusSeconds = 2d;
+    internal const double StatusSeconds = 2d;
+
+    /// <summary>The longest text <see cref="Shown" /> returns before it cuts the value.</summary>
+    internal const int MaxShownLength = 160;
+
+    private const double MillisecondsPerSecond = 1000d;
 
     private static readonly Dictionary<string, long> LastWritten = new();
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
@@ -65,7 +70,7 @@ public static class RuleLog
         long now = Clock.ElapsedMilliseconds;
         lock (LastWritten)
         {
-            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * 1000d)
+            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * MillisecondsPerSecond)
             {
                 return false;
             }
@@ -86,6 +91,8 @@ public static class RuleLog
     {
         string text = value == null ? "null" : value.ToString();
         text = text.Replace("\r\n", " | ").Replace("\n", " | ").Replace("\r", " | ").Replace("CHECK OFF", "CHECK_OFF");
-        return text.Length <= 160 ? text : text.Substring(0, 160) + "... (" + text.Length + " chars)";
+        return text.Length <= MaxShownLength
+            ? text
+            : text.Substring(0, MaxShownLength) + "... (" + text.Length + " chars)";
     }
 }

@@ -15,6 +15,8 @@ namespace ChestDecor.Features.Colours.Domain;
 internal static class MeshIslands
 {
     private const float WeldPrecision = 1e4f; // corners closer than 0.1 mm are one corner
+    private const int CornersPerTriangle = 3;
+    private const int LastCorner = CornersPerTriangle - 1;
 
     /// <summary>
     ///     Per triangle: true when its island is small, i.e. the diagonal of the island's box is at most
@@ -24,12 +26,13 @@ internal static class MeshIslands
     internal static bool[] SmallIslandTriangles(float[] x, float[] y, float[] z, int[] indices,
         float maxDiagonalShare)
     {
-        int triangles = indices.Length / 3;
+        int triangles = indices.Length / CornersPerTriangle;
         int[] parent = Weld(x, y, z);
         for (int t = 0; t < triangles; t++)
         {
-            Union(parent, indices[t * 3], indices[t * 3 + 1]);
-            Union(parent, indices[t * 3 + 1], indices[t * 3 + 2]);
+            int first = t * CornersPerTriangle;
+            Union(parent, indices[first], indices[first + 1]);
+            Union(parent, indices[first + 1], indices[first + LastCorner]);
         }
 
         var boxes = new Dictionary<int, Box>();
@@ -51,7 +54,7 @@ internal static class MeshIslands
         int smallCount = 0;
         for (int t = 0; t < triangles; t++)
         {
-            small[t] = boxes[Find(parent, indices[t * 3])].Diagonal() <= limit;
+            small[t] = boxes[Find(parent, indices[t * CornersPerTriangle])].Diagonal() <= limit;
             smallCount += small[t] ? 1 : 0;
         }
 
