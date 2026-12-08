@@ -55,6 +55,7 @@ internal static class MeshIslands
         for (int t = 0; t < triangles; t++)
         {
             small[t] = boxes[Find(parent, indices[t * CornersPerTriangle])].Diagonal() <= limit;
+            // Stryker disable once all : smallCount only feeds the log line below
             smallCount += small[t] ? 1 : 0;
         }
 
@@ -79,6 +80,7 @@ internal static class MeshIslands
             if (first.TryGetValue(key, out int other))
             {
                 parent[i] = other;
+                // Stryker disable once all : welded only feeds the log line below
                 welded++;
             }
             else
