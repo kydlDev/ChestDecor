@@ -1,3 +1,5 @@
+// ColorsView.cs - one colourable part as the Colours page shows it
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Ui;

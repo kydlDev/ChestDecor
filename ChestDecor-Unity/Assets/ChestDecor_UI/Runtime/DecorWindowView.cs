@@ -1,3 +1,5 @@
+// DecorWindowView.cs - the decorate window (shared KydlCore.Ui look): title, the chest's name, a tab bar (Colours ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Ui;
