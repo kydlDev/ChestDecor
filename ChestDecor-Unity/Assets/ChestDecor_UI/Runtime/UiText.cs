@@ -53,6 +53,7 @@ internal static class UiText
         { "chestdecor_page_prev", "<" },
         { "chestdecor_page_next", ">" },
         { "chestdecor_attach", "Attach" },
+        { "chestdecor_cost_free", "Free" },
         { "chestdecor_attached_count", "Attached to this chest: {0} / {1}" },
         { "chestdecor_full", "This chest is full ({0} / {1}). Remove one in the Position tab." },
         { "chestdecor_note_attach1", "Attaching pays the cost and saves immediately. Move items in the Position tab." },
