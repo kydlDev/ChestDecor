@@ -7,9 +7,9 @@ using ChestDecor.Features.Colours.Domain;
 namespace ChestDecor.Tests.Benchmarks;
 
 /// <summary>
-///     Coverage benchmark of the texture split that runs once per chest material when a chest is scanned (ZoneMap):
-///     two clusters of texel features, a few transparent texels. Texel counts: a 128 x 128 texture and the largest
-///     one ZoneMap reads (512 x 512, ZoneMap.MaxSize). Comparison axis: builds (before / after a change of the split).
+///     Coverage benchmark of the texture split that runs once per chest material when a chest is scanned (ZoneMap): two
+///     clusters of texel features, a few transparent texels. Texel counts: a 128 x 128 texture and the largest one
+///     ZoneMap reads (512 x 512, ZoneMap.MaxSize). Comparison axis: builds (before / after a change of the split).
 /// </summary>
 [MemoryDiagnoser]
 public class TwoMeansSplitBenchmarks
@@ -48,9 +48,16 @@ public class TwoMeansSplitBenchmarks
 
     /// <summary>The clustering itself (k-means with two centres).</summary>
     [Benchmark]
-    public int Cluster() => TwoMeansSplit.Cluster(_fx, _fy, _solid).CountA; // an int keeps the result type internal
+    public int Cluster()
+    {
+        return TwoMeansSplit.Cluster(_fx, _fy, _solid).CountA;
+        // an int keeps the result type internal
+    }
 
     /// <summary>The soft membership of every texel once the clusters are known.</summary>
     [Benchmark]
-    public float[] Membership() => TwoMeansSplit.Membership(_fx, _fy, _result);
+    public float[] Membership()
+    {
+        return TwoMeansSplit.Membership(_fx, _fy, _result);
+    }
 }

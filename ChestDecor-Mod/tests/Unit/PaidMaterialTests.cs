@@ -5,8 +5,8 @@ using ChestDecor.Features.Attachments.Domain;
 namespace ChestDecor.Tests.Unit;
 
 /// <summary>
-///     One paid material is a value: two of them are equal exactly when prefab and amount are equal, and every way
-///     to compare them (Equals, Equals(object), ==, !=, hash code) agrees.
+///     One paid material is a value: two of them are equal exactly when prefab and amount are equal, and every way to
+///     compare them (Equals, Equals(object), ==, !=, hash code) agrees.
 /// </summary>
 [TestFixture]
 public class PaidMaterialTests
