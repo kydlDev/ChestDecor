@@ -794,67 +794,11 @@ public class ChestDecorator : MonoBehaviour
     /// </summary>
     internal void RefundAttachmentsOnDestroy(Player recipient, string cause)
     {
-        if (!ModSettings.RefundOnRemove.Value || !Valid)
+        List<ChestAttachment> attachments = AttachmentsToRefund(out ZDO zdo, out string skipped);
+        if (attachments == null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"Slot.RefundAttachmentsOnDestroy: returns (line 367) - inputs (recipient={recipient}, " +
-                    $"cause={cause})");
-            }
-
-            return;
-        }
-
-        // only the machine that owns the chest handles it: it is the one that writes the chest's data
-        if (!NView.IsOwner())
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"Slot.RefundAttachmentsOnDestroy: returns (line 370) - inputs (recipient={recipient}, " +
-                    $"cause={cause})");
-            }
-
-            return;
-        }
-
-        ZDO zdo = NView.GetZDO();
-        if (zdo == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"Slot.RefundAttachmentsOnDestroy: returns (line 373) - inputs (recipient={recipient}, " +
-                    $"cause={cause})");
-            }
-
-            return;
-        }
-
-        string data = zdo.GetString(AttachZdoKey);
-        if (string.IsNullOrEmpty(data))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"Slot.RefundAttachmentsOnDestroy: returns (line 376) - inputs (recipient={recipient}, " +
-                    $"cause={cause})");
-            }
-
-            return;
-        }
-
-        List<ChestAttachment> attachments = ChestAttachment.Parse(data, HardMaxAttachments);
-        if (attachments.Count == 0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"Slot.RefundAttachmentsOnDestroy: returns (line 379) - inputs (recipient={recipient}, " +
-                    $"cause={cause})");
-            }
-
+            ModLog.Verbose($"ChestDecorator.RefundAttachmentsOnDestroy: nothing to do ({skipped}) - cause={cause}, " +
+                           $"recipient={recipient}");
             return;
         }
 
@@ -866,20 +810,7 @@ public class ChestDecorator : MonoBehaviour
         var remaining = new List<ChestAttachment>(attachments);
         foreach (ChestAttachment attachment in attachments)
         {
-            List<PaidMaterial> outstanding = null;
-
-            if (attachment != null && attachment.Paid && !string.IsNullOrEmpty(attachment.Prefab))
-            {
-                List<PaidMaterial> owed = AttachPayment.OwedMaterials(attachment);
-
-                outstanding = AttachPayment.Give(attachment.Prefab, owed, recipient, position);
-                if (outstanding.Count > 0 && recipient != null)
-                {
-                    // the recipient couldn't be given everything: the ground at the chest is the second route
-                    outstanding = AttachPayment.Give(attachment.Prefab, outstanding, null, position);
-                }
-            }
-
+            List<PaidMaterial> outstanding = RefundOne(attachment, recipient, position);
             if (outstanding != null && outstanding.Count > 0)
             {
                 // keep it on the chest, owing only what was not handed out
@@ -900,6 +831,64 @@ public class ChestDecorator : MonoBehaviour
             zdo.Set(AttachZdoKey, left);
             _lastSeenAttach = left;
         }
+    }
+
+    /// <summary>
+    ///     The saved attachments when this machine has to refund them (refunds on, it owns the chest, something is
+    ///     attached), else null and <paramref name="skipped" /> says why.
+    /// </summary>
+    private List<ChestAttachment> AttachmentsToRefund(out ZDO zdo, out string skipped)
+    {
+        zdo = null;
+        skipped = null;
+        List<ChestAttachment> attachments = null;
+        if (!ModSettings.RefundOnRemove.Value || !Valid)
+        {
+            skipped = "refunds off or chest not valid";
+        }
+        else if (!NView.IsOwner())
+        {
+            // only the machine that owns the chest handles it: it is the one that writes the chest's data
+            skipped = "not the owner";
+        }
+        else
+        {
+            zdo = NView.GetZDO();
+            string data = zdo != null ? zdo.GetString(AttachZdoKey) : null;
+            attachments = string.IsNullOrEmpty(data) ? null : ChestAttachment.Parse(data, HardMaxAttachments);
+            if (attachments == null || attachments.Count == 0)
+            {
+                skipped = zdo == null ? "no ZDO" : "nothing attached";
+                attachments = null;
+            }
+        }
+
+        ModLog.Verbose($"ChestDecorator.AttachmentsToRefund: returns {attachments?.Count ?? 0} attachment(s) - " +
+                       $"skipped={skipped ?? "<no>"}");
+        return attachments;
+    }
+
+    /// <summary>
+    ///     Hands one paid attachment's materials to the recipient, then the rest to the ground at the chest. Expected
+    ///     outcome: what could not be handed out (null for a free attachment).
+    /// </summary>
+    private static List<PaidMaterial> RefundOne(ChestAttachment attachment, Player recipient, Vector3 position)
+    {
+        List<PaidMaterial> outstanding = null;
+        if (attachment != null && attachment.Paid && !string.IsNullOrEmpty(attachment.Prefab))
+        {
+            List<PaidMaterial> owed = AttachPayment.OwedMaterials(attachment);
+            outstanding = AttachPayment.Give(attachment.Prefab, owed, recipient, position);
+            if (outstanding.Count > 0 && recipient != null)
+            {
+                // the recipient couldn't be given everything: the ground at the chest is the second route
+                outstanding = AttachPayment.Give(attachment.Prefab, outstanding, null, position);
+            }
+        }
+
+        ModLog.Verbose($"ChestDecorator.RefundOne: returns {outstanding?.Count ?? 0} outstanding material(s) - " +
+                       $"{attachment?.Prefab}, paid {attachment?.Paid}");
+        return outstanding;
     }
 
     /// <summary>
@@ -939,10 +928,10 @@ public class ChestDecorator : MonoBehaviour
     }
 
     /// <summary>One colourable part of the chest (all renderers sharing a material name).</summary>
-    public class Slot
+    public sealed class Slot
     {
-        public string DisplayName;
-        public string Key;
-        public Color OriginalColor;
+        internal string DisplayName { get; set; }
+        internal string Key { get; set; }
+        internal Color OriginalColor { get; set; }
     }
 }
