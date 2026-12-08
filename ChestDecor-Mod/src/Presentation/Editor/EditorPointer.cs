@@ -39,24 +39,26 @@ internal static class EditorPointer
         if (RuleLog.IsOn())
         {
             ModLog.Every("EditorPointer.PointerOverWindow", RuleLog.StatusSeconds,
-                $"EditorPointer.PointerOverWindow: window open={ChestDecorUI._view != null}");
+                $"EditorPointer.PointerOverWindow: window open={ChestDecorUI.WindowView != null}");
         }
 
-        if (!ChestDecorUI.IsOpen || ChestDecorUI._view == null || ChestDecorUI._view.Window.panel == null)
+        if (!ChestDecorUI.IsOpen || ChestDecorUI.WindowView == null || ChestDecorUI.WindowView.Window.panel == null)
         {
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EditorPointer.PointerOverWindow:57", RuleLog.StatusSeconds,
-                    $"EditorPointer.PointerOverWindow: returns false (line 57) - when !IsOpen || _view == null || " +
-                    $"_view.Window.panel == null: IsOpen={ChestDecorUI.IsOpen}, _view={ChestDecorUI._view}");
+                    $"EditorPointer.PointerOverWindow: returns false (line 57) - when !IsOpen || WindowView == null " +
+                    $"|| " +
+                    $"WindowView.Window.panel == null: IsOpen={ChestDecorUI.IsOpen}, " +
+                    $"WindowView={ChestDecorUI.WindowView}");
             }
 
             return false;
         }
 
-        Vector2 p = PanelPoint(ChestDecorUI._view.Window.panel);
+        Vector2 p = PanelPoint(ChestDecorUI.WindowView.Window.panel);
         {
-            bool returnedAt59 = ChestDecorUI._view.Window.worldBound.Contains(p);
+            bool returnedAt59 = ChestDecorUI.WindowView.Window.worldBound.Contains(p);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EditorPointer.PointerOverWindow:59", RuleLog.StatusSeconds,
@@ -72,10 +74,10 @@ internal static class EditorPointer
         if (RuleLog.IsOn())
         {
             ModLog.Every("EditorPointer.Focused", RuleLog.StatusSeconds,
-                $"EditorPointer.Focused: window open={ChestDecorUI._view != null}");
+                $"EditorPointer.Focused: window open={ChestDecorUI.WindowView != null}");
         }
 
-        IPanel panel = ChestDecorUI._view != null ? ChestDecorUI._view.Window.panel : null;
+        IPanel panel = ChestDecorUI.WindowView != null ? ChestDecorUI.WindowView.Window.panel : null;
         {
             VisualElement returnedAt66 = panel != null && panel.focusController != null
                 ? panel.focusController.focusedElement as VisualElement

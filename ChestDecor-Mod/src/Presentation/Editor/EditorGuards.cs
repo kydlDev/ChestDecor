@@ -23,10 +23,11 @@ internal static class EditorGuards
     internal static string CloseReason()
     {
         string reason = null;
-        if (ChestDecorUI._view == null || ChestDecorUI.Decor == null || Player.m_localPlayer == null)
+        if (ChestDecorUI.WindowView == null || ChestDecorUI.Decor == null || Player.m_localPlayer == null)
         {
-            reason = $"chest or player gone (view={ChestDecorUI._view != null}, chest={ChestDecorUI.Decor != null}, " +
-                     $"player={Player.m_localPlayer != null})";
+            reason =
+                $"chest or player gone (view={ChestDecorUI.WindowView != null}, chest={ChestDecorUI.Decor != null}, " +
+                $"player={Player.m_localPlayer != null})";
         }
         else if (WalkedAway(out string distance))
         {
@@ -55,9 +56,9 @@ internal static class EditorGuards
     {
         float dist = Vector3.Distance(Player.m_localPlayer.transform.position, ChestDecorUI.Decor.transform.position);
         float max = ModSettings.MaxWindowDistance.Value;
-        if (Time.unscaledTime >= ChestDecorUI._nextDistanceLog)
+        if (Time.unscaledTime >= ChestDecorUI.NextDistanceLogAt)
         {
-            ChestDecorUI._nextDistanceLog = Time.unscaledTime + ChestDecorUI.DistanceLogSeconds;
+            ChestDecorUI.NextDistanceLogAt = Time.unscaledTime + ChestDecorUI.DistanceLogSeconds;
             string camera = FreeCamera.IsArmed ? "armed" : "off";
             ModLog.Verbose("ChestDecorUI: open, player " + dist.ToString("0.0") + " m from the chest (closes beyond " +
                            max + " m), free camera " + (ModSettings.CameraOn ? camera : "disabled in the config"));
@@ -81,9 +82,9 @@ internal static class EditorGuards
     private static bool KeepLock()
     {
         bool held = true;
-        if (Time.unscaledTime >= ChestDecorUI._nextBeat)
+        if (Time.unscaledTime >= ChestDecorUI.NextBeatAt)
         {
-            ChestDecorUI._nextBeat = Time.unscaledTime + ChestDecorator.LockHeartbeatSeconds;
+            ChestDecorUI.NextBeatAt = Time.unscaledTime + ChestDecorator.LockHeartbeatSeconds;
             held = ChestDecorUI.Decor.Heartbeat();
             if (!held)
             {
@@ -97,7 +98,7 @@ internal static class EditorGuards
         {
             ModLog.Every("EditorGuards.KeepLock", RuleLog.StatusSeconds,
                 $"EditorGuards.KeepLock: returns {held} - next beat " +
-                $"in {ChestDecorUI._nextBeat - Time.unscaledTime:0.0} s");
+                $"in {ChestDecorUI.NextBeatAt - Time.unscaledTime:0.0} s");
         }
 
         return held;

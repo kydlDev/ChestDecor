@@ -42,19 +42,20 @@ internal static class CameraPlacement
     /// <summary>Only the zoom, or only the circling, of a move that is not possible as a whole.</summary>
     private static Vector3? PlacePart(float yaw, float pitch, float zoom, string why)
     {
-        bool turned = !Mathf.Approximately(yaw, FreeCamera._yaw) || !Mathf.Approximately(pitch, FreeCamera._pitch);
+        bool turned = !Mathf.Approximately(yaw, FreeCamera.ViewYaw) ||
+                      !Mathf.Approximately(pitch, FreeCamera.ViewPitch);
         Vector3? placed = null;
-        if (!Mathf.Approximately(zoom, FreeCamera._zoom) &&
-            FreeCamera.Current.TryPlace(FreeCamera._yaw, FreeCamera._pitch, zoom, out Vector3 zoomed, out _))
+        if (!Mathf.Approximately(zoom, FreeCamera.ViewZoom) &&
+            FreeCamera.Current.TryPlace(FreeCamera.ViewYaw, FreeCamera.ViewPitch, zoom, out Vector3 zoomed, out _))
         {
             Stopped(why);
-            Accept(FreeCamera._yaw, FreeCamera._pitch, zoom);
+            Accept(FreeCamera.ViewYaw, FreeCamera.ViewPitch, zoom);
             placed = zoomed;
         }
-        else if (turned && FreeCamera.Current.TryPlace(yaw, pitch, FreeCamera._zoom, out Vector3 circled, out _))
+        else if (turned && FreeCamera.Current.TryPlace(yaw, pitch, FreeCamera.ViewZoom, out Vector3 circled, out _))
         {
             Stopped(why);
-            Accept(yaw, pitch, FreeCamera._zoom);
+            Accept(yaw, pitch, FreeCamera.ViewZoom);
             placed = circled;
         }
         else
@@ -77,22 +78,23 @@ internal static class CameraPlacement
     /// </summary>
     private static Vector3? Stay(float max, string why)
     {
-        float zoom = CameraOrbit.ClampDistance(FreeCamera._zoom, max);
+        float zoom = CameraOrbit.ClampDistance(FreeCamera.ViewZoom, max);
         Vector3? placed = null;
-        if (FreeCamera.Current.TryPlace(FreeCamera._yaw, FreeCamera._pitch, zoom, out Vector3 here, out string stay))
+        if (FreeCamera.Current.TryPlace(FreeCamera.ViewYaw, FreeCamera.ViewPitch, zoom, out Vector3 here,
+                out string stay))
         {
             Stopped(why);
-            FreeCamera._zoom = zoom;
+            FreeCamera.ViewZoom = zoom;
             placed = here;
         }
-        else if (FindFreeSpot(FreeCamera.Current, FreeCamera._yaw, FreeCamera._pitch, zoom, out Vector3 free))
+        else if (FindFreeSpot(FreeCamera.Current, FreeCamera.ViewYaw, FreeCamera.ViewPitch, zoom, out Vector3 free))
         {
             placed = free;
         }
         else
         {
             ModLog.Info("FreeCamera: no free spot around the chest any more (" + stay + "), back to the game camera");
-            FreeCamera._engaged = false;
+            FreeCamera.IsEngaged = false;
         }
 
         if (RuleLog.IsOn())
@@ -114,9 +116,9 @@ internal static class CameraPlacement
         }
 
         {
-            bool returnedAt207 = !Mathf.Approximately(yaw, FreeCamera._yaw) ||
-                                 !Mathf.Approximately(pitch, FreeCamera._pitch) ||
-                                 !Mathf.Approximately(zoom, FreeCamera._zoom);
+            bool returnedAt207 = !Mathf.Approximately(yaw, FreeCamera.ViewYaw) ||
+                                 !Mathf.Approximately(pitch, FreeCamera.ViewPitch) ||
+                                 !Mathf.Approximately(zoom, FreeCamera.ViewZoom);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("CameraPlacement.Moved:207", RuleLog.StatusSeconds,
@@ -130,39 +132,39 @@ internal static class CameraPlacement
     private static void Accept(float yaw, float pitch, float zoom)
     {
         if (!Mathf.Approximately(Mathf.Floor(zoom * FreeCamera.ZoomLogSteps),
-                Mathf.Floor(FreeCamera._zoom * FreeCamera.ZoomLogSteps)))
+                Mathf.Floor(FreeCamera.ViewZoom * FreeCamera.ZoomLogSteps)))
         {
             ModLog.Verbose("FreeCamera: zoom " + zoom.ToString("0.0") + " m from the chest");
         }
 
-        FreeCamera._yaw = yaw;
-        FreeCamera._pitch = pitch;
-        FreeCamera._zoom = zoom;
+        FreeCamera.ViewYaw = yaw;
+        FreeCamera.ViewPitch = pitch;
+        FreeCamera.ViewZoom = zoom;
     }
 
     /// <summary>The whole asked move was possible: logs once that nothing stops the camera any more.</summary>
     private static void Free()
     {
-        if (FreeCamera._stoppedBy == null)
+        if (FreeCamera.StoppedBy == null)
         {
             if (RuleLog.IsOn())
             {
                 ModLog.Every("CameraPlacement.Free:219", RuleLog.StatusSeconds,
-                    $"CameraPlacement.Free: returns (line 219) - when _stoppedBy == null: " +
-                    $"_stoppedBy={FreeCamera._stoppedBy}");
+                    $"CameraPlacement.Free: returns (line 219) - when StoppedBy == null: " +
+                    $"StoppedBy={FreeCamera.StoppedBy}");
             }
 
             return;
         }
 
-        FreeCamera._stoppedBy = null;
-        ModLog.Verbose($"FreeCamera: moving freely again (engaged={FreeCamera._engaged})");
+        FreeCamera.StoppedBy = null;
+        ModLog.Verbose($"FreeCamera: moving freely again (engaged={FreeCamera.IsEngaged})");
     }
 
     /// <summary>Logs (once per obstacle) that a move was refused.</summary>
     private static void Stopped(string why)
     {
-        if (why == FreeCamera._stoppedBy)
+        if (why == FreeCamera.StoppedBy)
         {
             if (RuleLog.IsOn())
             {
@@ -173,7 +175,7 @@ internal static class CameraPlacement
             return;
         }
 
-        FreeCamera._stoppedBy = why;
+        FreeCamera.StoppedBy = why;
         ModLog.Verbose("FreeCamera: stopped - " + why);
     }
 
@@ -199,9 +201,9 @@ internal static class CameraPlacement
                                    z.ToString("0.0") + " m)");
                 }
 
-                FreeCamera._yaw = yaw;
-                FreeCamera._pitch = tryPitch;
-                FreeCamera._zoom = z;
+                FreeCamera.ViewYaw = yaw;
+                FreeCamera.ViewPitch = tryPitch;
+                FreeCamera.ViewZoom = z;
                 {
                     if (RuleLog.IsOn())
                     {

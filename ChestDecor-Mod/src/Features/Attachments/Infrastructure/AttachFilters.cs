@@ -88,14 +88,14 @@ internal static class AttachFilters
     /// </summary>
     private static string[] HiddenTokens()
     {
-        AttachCatalog._hiddenTokens ??= AttachCatalog.HiddenNames.Select(AttachText.Normalize)
+        AttachCatalog.HiddenTokenCache ??= AttachCatalog.HiddenNames.Select(AttachText.Normalize)
             .Where(token => token.Length > 0).ToArray();
         if (RuleLog.IsOn())
         {
             ModLog.Every("AttachFilters.HiddenTokens", RuleLog.StatusSeconds,
-                $"AttachFilters.HiddenTokens: returns {AttachCatalog._hiddenTokens.Length} token(s)");
+                $"AttachFilters.HiddenTokens: returns {AttachCatalog.HiddenTokenCache.Length} token(s)");
         }
 
-        return AttachCatalog._hiddenTokens;
+        return AttachCatalog.HiddenTokenCache;
     }
 }
