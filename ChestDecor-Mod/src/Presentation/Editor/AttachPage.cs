@@ -108,7 +108,7 @@ internal sealed class AttachPage : IAttachActions
             return; // before anything is paid
         }
 
-        if (ChestDecorUI.SavedAtt.Count >= Decor.MaxAttachments)
+        if (ChestDecorUI.SavedAtt.Count >= ChestDecorator.MaxAttachments)
         {
             ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_chest_full"));
             {
@@ -197,7 +197,7 @@ internal sealed class AttachPage : IAttachActions
             ChestDecorUI.WorkAtt.Count, 0, "");
         ModLog.Verbose("AttachPage: attached '" + entry.Prefab + "' (" +
                        (charged ? cost.Count + " material(s) paid" : "free") + "), now " + ChestDecorUI.SavedAtt.Count +
-                       " / " + Decor.MaxAttachments);
+                       " / " + ChestDecorator.MaxAttachments);
         ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_attached").Replace("{0}", entry.DisplayName));
         RefreshRows();
     }
@@ -397,7 +397,7 @@ internal sealed class AttachPage : IAttachActions
         AttachPage p = _page;
         p._nextRefresh = Time.unscaledTime + ModSettings.AttachRefreshSeconds.Value;
         Player player = Player.m_localPlayer;
-        int max = Decor.MaxAttachments;
+        int max = ChestDecorator.MaxAttachments;
         bool full = ChestDecorUI.SavedAtt.Count >= max;
         p._shown.Clear();
         var rows = new List<AttachRowData>();

@@ -388,7 +388,7 @@ internal sealed class ChestAttachmentView
         float scale = Mathf.Clamp(Mathf.Min(1f, target / longest), ChestAttachment.MinScale, 1f);
         attachment.Scale = scale;
 
-        int slots = _owner.MaxAttachments;
+        int slots = ChestDecorator.MaxAttachments;
         float spread = (index - (slots - 1) * 0.5f) * (chest.size.x / slots);
         attachment.Euler = Vector3.zero;
 
