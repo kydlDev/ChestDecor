@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Domain;
 using KydlCore.Common;
@@ -84,7 +83,7 @@ internal static class AttachCatalog
         "DvergerStaffFire", "DvergerStaffHeal", "DvergerStaffIce", "MushroomBlue", "piece_barber"
     };
 
-    private static string[] _hiddenTokens;
+    internal static string[] _hiddenTokens;
 
     /// <summary>
     ///     How many listed entries carry the KyItems flag (the KY-Items filter button is shown only when this is above
@@ -185,92 +184,6 @@ internal static class AttachCatalog
 
             return returnedAt118;
         }
-    }
-
-    /// <summary>
-    ///     True for developer / test items ("test" anywhere in the prefab name or the shown name). They are kept in the
-    ///     catalog (so an item that is already attached still resolves its name and refund) but are only listed while
-    ///     the "Show Test Items" setting is on.
-    /// </summary>
-    internal static bool IsTestEntry(AttachEntry entry)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCatalog.IsTestEntry", RuleLog.StatusSeconds,
-                $"AttachCatalog.IsTestEntry(entry={entry})");
-        }
-
-        if (entry == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.IsTestEntry:129", RuleLog.StatusSeconds,
-                    $"AttachCatalog.IsTestEntry: returns false (line 129) - inputs (entry={entry})");
-            }
-
-            return false;
-        }
-
-        {
-            bool returnedAt130 = Contains(entry.Prefab, "test") || Contains(entry.DisplayName, "test");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.IsTestEntry:130", RuleLog.StatusSeconds,
-                    $"AttachCatalog.IsTestEntry: returns {returnedAt130} (line 130)");
-            }
-
-            return returnedAt130;
-        }
-    }
-
-    /// <summary>
-    ///     True for the items that are never listed (see <see cref="HiddenNames" />). Like test items they stay in the
-    ///     catalog, so an item that is already attached still resolves its name and refund.
-    /// </summary>
-    internal static bool IsHiddenEntry(AttachEntry entry)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCatalog.IsHiddenEntry", RuleLog.StatusSeconds,
-                $"AttachCatalog.IsHiddenEntry(entry={entry})");
-        }
-
-        if (entry == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.IsHiddenEntry:153", RuleLog.StatusSeconds,
-                    $"AttachCatalog.IsHiddenEntry: returns false (line 153) - inputs (entry={entry})");
-            }
-
-            return false;
-        }
-
-        string prefab = Normalize(entry.Prefab);
-        string shown = Normalize(entry.DisplayName);
-        bool hidden = HiddenTokens().Any(token => prefab.Contains(token) || shown.Contains(token));
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCatalog.IsHiddenEntry:returns", RuleLog.StatusSeconds,
-                $"AttachCatalog.IsHiddenEntry: returns {hidden} - inputs (entry={entry})");
-        }
-
-        return hidden;
-    }
-
-    /// <summary>
-    ///     The <see cref="HiddenNames" /> normalized once (see <see cref="Normalize" />), empty ones dropped.
-    /// </summary>
-    private static string[] HiddenTokens()
-    {
-        _hiddenTokens ??= HiddenNames.Select(Normalize).Where(token => token.Length > 0).ToArray();
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCatalog.HiddenTokens", RuleLog.StatusSeconds,
-                $"AttachCatalog.HiddenTokens: returns {_hiddenTokens.Length} token(s)");
-        }
-
-        return _hiddenTokens;
     }
 
     internal static bool Contains(string text, string part)
@@ -447,169 +360,5 @@ internal static class AttachCatalog
         _byName = byName;
         KyListed = CatalogBuilder.LogSummary(entries);
         WriteDump(entries);
-    }
-
-    internal static string Localize(string key, string fallback)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCatalog.Localize", RuleLog.StatusSeconds,
-                $"AttachCatalog.Localize(key={key}, fallback={fallback})");
-        }
-
-        if (string.IsNullOrEmpty(key))
-        {
-            string returnedAt412 = fallback;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.Localize:412", RuleLog.StatusSeconds,
-                    $"AttachCatalog.Localize: returns {returnedAt412} (line 412)");
-            }
-
-            return returnedAt412;
-        }
-
-        try
-        {
-            string text = Localization.instance.Localize(key);
-            {
-                string returnedAt416 = string.IsNullOrEmpty(text) ? fallback : text;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCatalog.Localize:416", RuleLog.StatusSeconds,
-                        $"AttachCatalog.Localize: returns {returnedAt416} (line 416)");
-                }
-
-                return returnedAt416;
-            }
-        }
-        catch (Exception ex)
-        {
-            ModLog.Verbose(
-                $"AttachCatalog.Localize: {ex.GetType().FullName}: {ex.Message} while localising {key} - using the " +
-                $"fallback text");
-            {
-                string returnedAt418 = fallback;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCatalog.Localize:418", RuleLog.StatusSeconds,
-                        $"AttachCatalog.Localize: returns {returnedAt418} (line 418)");
-                }
-
-                return returnedAt418;
-            }
-        }
-    }
-
-    /// <summary>
-    ///     What a row looks like to the player: its name, icon and recipe. Equal signatures are duplicates.
-    /// </summary>
-    internal static string RowSignature(AttachEntry entry)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCatalog.RowSignature", RuleLog.StatusSeconds,
-                $"AttachCatalog.RowSignature(entry={entry})");
-        }
-
-        var sb = new StringBuilder();
-        sb.Append(entry.DisplayName).Append('|');
-        sb.Append(entry.Icon != null ? entry.Icon.GetInstanceID().ToString() : entry.Prefab).Append('|');
-
-        Piece.Requirement[] reqs = entry.Requirements;
-        if (reqs != null)
-        {
-            foreach (Piece.Requirement req in reqs)
-            {
-                if (req == null || req.m_resItem == null || req.m_amount <= 0 || IgnoredIngredients.IsIgnored(req))
-                {
-                    continue;
-                }
-
-                sb.Append(req.m_resItem.gameObject.name).Append('x').Append(req.m_amount).Append(',');
-            }
-        }
-
-        {
-            string returnedAt437 = sb.ToString();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.RowSignature:437", RuleLog.StatusSeconds,
-                    $"AttachCatalog.RowSignature: returns {returnedAt437} (line 437)");
-            }
-
-            return returnedAt437;
-        }
-    }
-
-    internal static string Normalize(string text)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCatalog.Normalize", RuleLog.StatusSeconds, $"AttachCatalog.Normalize(text={text})");
-        }
-
-        if (string.IsNullOrEmpty(text))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.Normalize:443", RuleLog.StatusSeconds,
-                    $"AttachCatalog.Normalize: returns \"\" (line 443) - inputs (text={text})");
-            }
-
-            return "";
-        }
-
-        var sb = new StringBuilder(text.Length);
-        foreach (char c in text)
-        {
-            if (char.IsLetterOrDigit(c))
-            {
-                sb.Append(char.ToLowerInvariant(c));
-            }
-        }
-
-        {
-            string returnedAt448 = sb.ToString();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.Normalize:448", RuleLog.StatusSeconds,
-                    $"AttachCatalog.Normalize: returns {returnedAt448} (line 448)");
-            }
-
-            return returnedAt448;
-        }
-    }
-
-    internal static string Shorten(List<string> names, int max)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCatalog.Shorten", RuleLog.StatusSeconds,
-                $"AttachCatalog.Shorten(names={names}, max={max})");
-        }
-
-        if (names.Count <= max)
-        {
-            string returnedAt454 = string.Join(", ", names);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.Shorten:454", RuleLog.StatusSeconds,
-                    $"AttachCatalog.Shorten: returns {returnedAt454} (line 454)");
-            }
-
-            return returnedAt454;
-        }
-
-        {
-            string returnedAt455 = string.Join(", ", names.GetRange(0, max)) + $" +{names.Count - max} more";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.Shorten:455", RuleLog.StatusSeconds,
-                    $"AttachCatalog.Shorten: returns {returnedAt455} (line 455)");
-            }
-
-            return returnedAt455;
-        }
     }
 }

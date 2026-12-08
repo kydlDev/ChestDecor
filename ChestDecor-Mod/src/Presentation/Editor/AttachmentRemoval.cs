@@ -22,7 +22,7 @@ internal static class AttachmentRemoval
     internal static void Remove(int index)
     {
         // the range is checked again after CanChangeAttachments (it may reload), so the index below is still right
-        bool ok = Decor != null && InRange(index) && ChestDecorUI.CanChangeAttachments() && InRange(index);
+        bool ok = Decor != null && InRange(index) && EditorGuards.CanChangeAttachments() && InRange(index);
         if (ok)
         {
             TakeOff(index);

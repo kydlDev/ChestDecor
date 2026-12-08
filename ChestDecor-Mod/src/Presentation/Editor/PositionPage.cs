@@ -87,13 +87,13 @@ internal sealed class PositionPage : IPositionActions
 
     public void Save()
     {
-        if (Decor == null || !ChestDecorUI.CanChangeAttachments())
+        if (Decor == null || !EditorGuards.CanChangeAttachments())
         {
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
                     $"PositionPage.Save: returns (line 163) - when Decor == null || " +
-                    $"!ChestDecorUI.CanChangeAttachments(): Decor={Decor}");
+                    $"!EditorGuards.CanChangeAttachments(): Decor={Decor}");
             }
 
             return;

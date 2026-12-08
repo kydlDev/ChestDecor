@@ -176,12 +176,12 @@ internal sealed class ColorsPage : IColorsActions
     /// Persist the working colours to the chest (synced to other players).
     public void Save()
     {
-        if (Decor == null || !ChestDecorUI.CanWriteToChest())
+        if (Decor == null || !EditorGuards.CanWriteToChest())
         {
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"ColorsPage.Save: returns (line 157) - when Decor == null || !ChestDecorUI.CanWriteToChest(): " +
+                    $"ColorsPage.Save: returns (line 157) - when Decor == null || !EditorGuards.CanWriteToChest(): " +
                     $"Decor={Decor}");
             }
 
