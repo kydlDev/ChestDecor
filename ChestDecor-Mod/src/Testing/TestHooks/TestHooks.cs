@@ -1,3 +1,5 @@
+// TestHooks.cs - kydlCore D-084: hooks for DrakesTestLab (ChestDecor-Tests/TestLab/suites/ChestDecor)
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -1,3 +1,5 @@
+// Program.cs - entry point
+
 using BenchmarkDotNet.Running;
 
 namespace ChestDecor.Benchmarks;

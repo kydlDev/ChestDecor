@@ -1,3 +1,5 @@
+// ConfigMigration.cs - keeps a player's value when a setting moves to another section or key (settings are grouped ...
+
 using System;
 using System.Collections;
 using System.Reflection;

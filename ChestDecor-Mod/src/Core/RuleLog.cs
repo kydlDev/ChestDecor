@@ -1,3 +1,5 @@
+// RuleLog.cs - debug logging for the pure code (Core and the features' Domain): PROJECT_RULES 8 "every method logs"
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -13,6 +15,9 @@ namespace ChestDecor.Core;
 /// </summary>
 public static class RuleLog
 {
+    /// <summary>Seconds between two status lines of one key (the throttle of every per-call debug line).</summary>
+    public const double StatusSeconds = 2d;
+
     private static readonly Dictionary<string, long> LastWritten = new();
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
 

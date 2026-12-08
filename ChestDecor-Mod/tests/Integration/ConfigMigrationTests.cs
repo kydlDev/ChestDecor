@@ -1,3 +1,5 @@
+// ConfigMigrationTests.cs - settings were grouped by functionality (D-074): a player's value must survive the move ...
+
 using System;
 using System.IO;
 using System.Linq;

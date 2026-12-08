@@ -1,3 +1,5 @@
+// CameraOrbitTests.cs - the orbit camera's maths (CameraOrbit; user, 2026-10-26): it circles the chest's middle; ...
+
 using System;
 using FsCheck;
 using UnityEngine;

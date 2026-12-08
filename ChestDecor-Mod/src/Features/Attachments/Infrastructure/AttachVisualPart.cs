@@ -1,3 +1,5 @@
+// AttachVisualPart.cs - class AttachVisualPart
+
 using UnityEngine;
 
 namespace ChestDecor;

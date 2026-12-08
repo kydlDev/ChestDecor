@@ -1,3 +1,5 @@
+// ContainerAwakePatch.cs - give every eligible container a ChestDecorator once it has been initialised
+
 using System;
 using HarmonyLib;
 using KydlCore.Common;

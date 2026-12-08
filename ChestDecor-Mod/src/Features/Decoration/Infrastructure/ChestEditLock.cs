@@ -1,3 +1,5 @@
+// ChestEditLock.cs - the chest's editor lock (split from ChestDecorator, class-size rule): only one player at a ...
+
 using System;
 using ChestDecor.Core;
 using KydlCore.Common;
@@ -39,7 +41,8 @@ internal sealed class ChestEditLock
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestEditLock.ChestEditLock", 2d, $"ChestEditLock.ChestEditLock(owner={owner})");
+            ModLog.Every("ChestEditLock.ChestEditLock", RuleLog.StatusSeconds,
+                $"ChestEditLock.ChestEditLock(owner={owner})");
         }
 
         _owner = owner;
@@ -50,7 +53,8 @@ internal sealed class ChestEditLock
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestEditLock.NowMs", 2d, $"ChestEditLock.NowMs: znet={ZNet.instance != null}");
+            ModLog.Every("ChestEditLock.NowMs", RuleLog.StatusSeconds,
+                $"ChestEditLock.NowMs: znet={ZNet.instance != null}");
         }
 
         double seconds = ZNet.instance != null ? ZNet.instance.GetTimeSeconds() : Time.realtimeSinceStartup;
@@ -58,7 +62,8 @@ internal sealed class ChestEditLock
             long returnedAt43 = (long)(seconds * 1000.0);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.NowMs:43", 2d, $"ChestEditLock.NowMs: returns {returnedAt43} (line 43)");
+                ModLog.Every("ChestEditLock.NowMs:43", RuleLog.StatusSeconds,
+                    $"ChestEditLock.NowMs: returns {returnedAt43} (line 43)");
             }
 
             return returnedAt43;
@@ -70,7 +75,8 @@ internal sealed class ChestEditLock
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestEditLock.HeldByOther", 2d, $"ChestEditLock.HeldByOther(zdo={zdo}, me={me})");
+            ModLog.Every("ChestEditLock.HeldByOther", RuleLog.StatusSeconds,
+                $"ChestEditLock.HeldByOther(zdo={zdo}, me={me})");
         }
 
         holder = null;
@@ -79,7 +85,7 @@ internal sealed class ChestEditLock
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.HeldByOther:52", 2d,
+                ModLog.Every("ChestEditLock.HeldByOther:52", RuleLog.StatusSeconds,
                     $"ChestEditLock.HeldByOther: returns false (line 52) - inputs (zdo={zdo}, me={me})");
             }
 
@@ -92,7 +98,7 @@ internal sealed class ChestEditLock
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.HeldByOther:56", 2d,
+                ModLog.Every("ChestEditLock.HeldByOther:56", RuleLog.StatusSeconds,
                     $"ChestEditLock.HeldByOther: returns false (line 56) - inputs (zdo={zdo}, me={me})");
             }
 
@@ -108,7 +114,7 @@ internal sealed class ChestEditLock
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.HeldByOther:60", 2d,
+                ModLog.Every("ChestEditLock.HeldByOther:60", RuleLog.StatusSeconds,
                     $"ChestEditLock.HeldByOther: returns true (line 60) - inputs (zdo={zdo}, me={me})");
             }
 
@@ -120,7 +126,8 @@ internal sealed class ChestEditLock
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestEditLock.WriteLock", 2d, $"ChestEditLock.WriteLock(zdo={zdo}, id={id}, name={name})");
+            ModLog.Every("ChestEditLock.WriteLock", RuleLog.StatusSeconds,
+                $"ChestEditLock.WriteLock(zdo={zdo}, id={id}, name={name})");
         }
 
         zdo.Set(LockIdKey, id);
@@ -140,7 +147,7 @@ internal sealed class ChestEditLock
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestEditLock.TryLock", 2d, $"ChestEditLock.TryLock(player={player})");
+            ModLog.Every("ChestEditLock.TryLock", RuleLog.StatusSeconds, $"ChestEditLock.TryLock(player={player})");
         }
 
         holder = null;
@@ -149,7 +156,7 @@ internal sealed class ChestEditLock
             ChestDecorator.LockResult returnedAt80 = ChestDecorator.LockResult.Unavailable;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.TryLock:80", 2d,
+                ModLog.Every("ChestEditLock.TryLock:80", RuleLog.StatusSeconds,
                     $"ChestEditLock.TryLock: returns {returnedAt80} (line 80)");
             }
 
@@ -162,7 +169,7 @@ internal sealed class ChestEditLock
             ChestDecorator.LockResult returnedAt83 = ChestDecorator.LockResult.Unavailable;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.TryLock:83", 2d,
+                ModLog.Every("ChestEditLock.TryLock:83", RuleLog.StatusSeconds,
                     $"ChestEditLock.TryLock: returns {returnedAt83} (line 83)");
             }
 
@@ -174,7 +181,7 @@ internal sealed class ChestEditLock
             ChestDecorator.LockResult returnedAt85 = ChestDecorator.LockResult.Busy;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.TryLock:85", 2d,
+                ModLog.Every("ChestEditLock.TryLock:85", RuleLog.StatusSeconds,
                     $"ChestEditLock.TryLock: returns {returnedAt85} (line 85)");
             }
 
@@ -188,7 +195,7 @@ internal sealed class ChestEditLock
             ChestDecorator.LockResult returnedAt89 = ChestDecorator.LockResult.Busy;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.TryLock:89", 2d,
+                ModLog.Every("ChestEditLock.TryLock:89", RuleLog.StatusSeconds,
                     $"ChestEditLock.TryLock: returns {returnedAt89} (line 89)");
             }
 
@@ -201,7 +208,7 @@ internal sealed class ChestEditLock
             ChestDecorator.LockResult returnedAt93 = ChestDecorator.LockResult.Acquired;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.TryLock:93", 2d,
+                ModLog.Every("ChestEditLock.TryLock:93", RuleLog.StatusSeconds,
                     $"ChestEditLock.TryLock: returns {returnedAt93} (line 93)");
             }
 
@@ -216,7 +223,7 @@ internal sealed class ChestEditLock
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestEditLock.HoldsLock", 2d,
+            ModLog.Every("ChestEditLock.HoldsLock", RuleLog.StatusSeconds,
                 $"ChestEditLock.HoldsLock: lockId={_lockId}, zdo valid={_owner.ValidZdo}");
         }
 
@@ -225,7 +232,7 @@ internal sealed class ChestEditLock
                 _lockId != 0L && _owner.ValidZdo && _owner.NView.GetZDO().GetLong(LockIdKey) == _lockId;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.HoldsLock:100", 2d,
+                ModLog.Every("ChestEditLock.HoldsLock:100", RuleLog.StatusSeconds,
                     $"ChestEditLock.HoldsLock: returns {returnedAt100} (line 100)");
             }
 
@@ -238,7 +245,7 @@ internal sealed class ChestEditLock
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestEditLock.LockHolderName", 2d,
+            ModLog.Every("ChestEditLock.LockHolderName", RuleLog.StatusSeconds,
                 $"ChestEditLock.LockHolderName: lockId={_lockId}, zdo valid={_owner.ValidZdo}");
         }
 
@@ -246,7 +253,7 @@ internal sealed class ChestEditLock
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.LockHolderName:107", 2d,
+                ModLog.Every("ChestEditLock.LockHolderName:107", RuleLog.StatusSeconds,
                     $"ChestEditLock.LockHolderName: returns null (line 107) - when !_owner.ValidZdo: " +
                     $"_owner.ValidZdo={_owner.ValidZdo}");
             }
@@ -258,7 +265,7 @@ internal sealed class ChestEditLock
             string returnedAt108 = HeldByOther(_owner.NView.GetZDO(), _lockId, out string holder) ? holder : null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.LockHolderName:108", 2d,
+                ModLog.Every("ChestEditLock.LockHolderName:108", RuleLog.StatusSeconds,
                     $"ChestEditLock.LockHolderName: returns {returnedAt108} (line 108)");
             }
 
@@ -271,7 +278,7 @@ internal sealed class ChestEditLock
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestEditLock.Heartbeat", 2d,
+            ModLog.Every("ChestEditLock.Heartbeat", RuleLog.StatusSeconds,
                 $"ChestEditLock.Heartbeat: lockId={_lockId}, zdo valid={_owner.ValidZdo}");
         }
 
@@ -279,7 +286,7 @@ internal sealed class ChestEditLock
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.Heartbeat:115", 2d,
+                ModLog.Every("ChestEditLock.Heartbeat:115", RuleLog.StatusSeconds,
                     $"ChestEditLock.Heartbeat: returns false (line 115) - when _lockId == 0L || !_owner.ValidZdo: " +
                     $"_lockId={_lockId}, _owner.ValidZdo={_owner.ValidZdo}");
             }
@@ -293,7 +300,7 @@ internal sealed class ChestEditLock
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChestEditLock.Heartbeat:120", 2d,
+                    ModLog.Every("ChestEditLock.Heartbeat:120", RuleLog.StatusSeconds,
                         $"ChestEditLock.Heartbeat: returns false (line 120) - another player took the chest over, " +
                         $"lockId reset to {_lockId}");
                 }
@@ -307,7 +314,7 @@ internal sealed class ChestEditLock
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.Heartbeat:125", 2d,
+                ModLog.Every("ChestEditLock.Heartbeat:125", RuleLog.StatusSeconds,
                     $"ChestEditLock.Heartbeat: returns true (line 125) - lock {_lockId} renewed");
             }
 
@@ -324,7 +331,7 @@ internal sealed class ChestEditLock
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestEditLock.Unlock:133", 2d,
+                ModLog.Every("ChestEditLock.Unlock:133", RuleLog.StatusSeconds,
                     $"ChestEditLock.Unlock: returns (line 133) - when me == 0L: me={me}");
             }
 
@@ -337,7 +344,7 @@ internal sealed class ChestEditLock
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChestEditLock.Unlock:137", 2d,
+                    ModLog.Every("ChestEditLock.Unlock:137", RuleLog.StatusSeconds,
                         $"ChestEditLock.Unlock: returns (line 137) - when !_owner.ValidZdo: " +
                         $"_owner.ValidZdo={_owner.ValidZdo}");
                 }
@@ -350,7 +357,7 @@ internal sealed class ChestEditLock
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChestEditLock.Unlock:139", 2d,
+                    ModLog.Every("ChestEditLock.Unlock:139", RuleLog.StatusSeconds,
                         $"ChestEditLock.Unlock: returns (line 139) - when zdo.GetLong(LockIdKey, 0L) != me: " +
                         $"LockIdKey={LockIdKey}, me={me}");
                 }

@@ -1,3 +1,5 @@
+// AttachCost.cs - checks and takes the cost of an attachment
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -37,7 +39,8 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.ClearCache", 2d, $"AttachCost.ClearCache: dropping {Loose.Count} loose recipe(s)");
+            ModLog.Every("AttachCost.ClearCache", RuleLog.StatusSeconds,
+                $"AttachCost.ClearCache: dropping {Loose.Count} loose recipe(s)");
         }
 
         foreach (Recipe recipe in Loose.Values)
@@ -58,7 +61,8 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.Evaluate", 2d, $"AttachCost.Evaluate(player={player}, entry={entry})");
+            ModLog.Every("AttachCost.Evaluate", RuleLog.StatusSeconds,
+                $"AttachCost.Evaluate(player={player}, entry={entry})");
         }
 
         reason = null;
@@ -68,7 +72,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.Evaluate:53", 2d,
+                    ModLog.Every("AttachCost.Evaluate:53", RuleLog.StatusSeconds,
                         $"AttachCost.Evaluate: returns false (line 53) - inputs (player={player}, entry={entry})");
                 }
 
@@ -80,7 +84,7 @@ internal static class AttachCost
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.Evaluate:56", 2d,
+                ModLog.Every("AttachCost.Evaluate:56", RuleLog.StatusSeconds,
                     $"AttachCost.Evaluate: returns true (line 56) - inputs (player={player}, entry={entry})");
             }
 
@@ -94,7 +98,7 @@ internal static class AttachCost
                 bool returnedAt60 = CheckPiece(player, entry, out reason);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.Evaluate:60", 2d,
+                    ModLog.Every("AttachCost.Evaluate:60", RuleLog.StatusSeconds,
                         $"AttachCost.Evaluate: returns {returnedAt60} (line 60)");
                 }
 
@@ -105,7 +109,7 @@ internal static class AttachCost
                 bool returnedAt61 = CheckRecipe(player, entry, out reason);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.Evaluate:61", 2d,
+                    ModLog.Every("AttachCost.Evaluate:61", RuleLog.StatusSeconds,
                         $"AttachCost.Evaluate: returns {returnedAt61} (line 61)");
                 }
 
@@ -116,7 +120,7 @@ internal static class AttachCost
                 bool returnedAt62 = CheckLoose(player, entry, out reason);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.Evaluate:62", 2d,
+                    ModLog.Every("AttachCost.Evaluate:62", RuleLog.StatusSeconds,
                         $"AttachCost.Evaluate: returns {returnedAt62} (line 62)");
                 }
 
@@ -133,7 +137,8 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.CheckLoose", 2d, $"AttachCost.CheckLoose(player={player}, entry={entry})");
+            ModLog.Every("AttachCost.CheckLoose", RuleLog.StatusSeconds,
+                $"AttachCost.CheckLoose(player={player}, entry={entry})");
         }
 
         reason = null;
@@ -152,7 +157,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.CheckLoose:85", 2d,
+                    ModLog.Every("AttachCost.CheckLoose:85", RuleLog.StatusSeconds,
                         $"AttachCost.CheckLoose: returns true (line 85) - inputs (player={player}, entry={entry})");
                 }
 
@@ -164,7 +169,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.CheckLoose:89", 2d,
+                    ModLog.Every("AttachCost.CheckLoose:89", RuleLog.StatusSeconds,
                         $"AttachCost.CheckLoose: returns true (line 89) - inputs (player={player}, entry={entry})");
                 }
 
@@ -184,7 +189,7 @@ internal static class AttachCost
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.CheckLoose:93", 2d,
+                ModLog.Every("AttachCost.CheckLoose:93", RuleLog.StatusSeconds,
                     $"AttachCost.CheckLoose: returns false (line 93) - inputs (player={player}, entry={entry})");
             }
 
@@ -197,7 +202,7 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.LooseName", 2d, $"AttachCost.LooseName(entry={entry})");
+            ModLog.Every("AttachCost.LooseName", RuleLog.StatusSeconds, $"AttachCost.LooseName(entry={entry})");
         }
 
         switch (entry.Cost)
@@ -207,7 +212,7 @@ internal static class AttachCost
                 string returnedAt102 = CoinsName;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.LooseName:102", 2d,
+                    ModLog.Every("AttachCost.LooseName:102", RuleLog.StatusSeconds,
                         $"AttachCost.LooseName: returns {returnedAt102} (line 102)");
                 }
 
@@ -223,7 +228,7 @@ internal static class AttachCost
                 string returnedAt108 = entry.SharedName;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.LooseName:108", 2d,
+                    ModLog.Every("AttachCost.LooseName:108", RuleLog.StatusSeconds,
                         $"AttachCost.LooseName: returns {returnedAt108} (line 108)");
                 }
 
@@ -237,7 +242,7 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.LooseAmount", 2d, $"AttachCost.LooseAmount(entry={entry})");
+            ModLog.Every("AttachCost.LooseAmount", RuleLog.StatusSeconds, $"AttachCost.LooseAmount(entry={entry})");
         }
 
         switch (entry.Cost)
@@ -247,7 +252,7 @@ internal static class AttachCost
                 int returnedAt118 = entry.CoinPrice;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.LooseAmount:118", 2d,
+                    ModLog.Every("AttachCost.LooseAmount:118", RuleLog.StatusSeconds,
                         $"AttachCost.LooseAmount: returns {returnedAt118} (line 118)");
                 }
 
@@ -258,7 +263,7 @@ internal static class AttachCost
                 int returnedAt119 = entry.CostAmount;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.LooseAmount:119", 2d,
+                    ModLog.Every("AttachCost.LooseAmount:119", RuleLog.StatusSeconds,
                         $"AttachCost.LooseAmount: returns {returnedAt119} (line 119)");
                 }
 
@@ -268,7 +273,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.LooseAmount:120", 2d,
+                    ModLog.Every("AttachCost.LooseAmount:120", RuleLog.StatusSeconds,
                         $"AttachCost.LooseAmount: returns 1 (line 120) - inputs (entry={entry})");
                 }
 
@@ -281,7 +286,7 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.LooseRecipe", 2d, $"AttachCost.LooseRecipe(entry={entry})");
+            ModLog.Every("AttachCost.LooseRecipe", RuleLog.StatusSeconds, $"AttachCost.LooseRecipe(entry={entry})");
         }
 
         if (Loose.TryGetValue(entry.Prefab, out Recipe cached) && cached != null)
@@ -289,7 +294,7 @@ internal static class AttachCost
             Recipe returnedAt127 = cached;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.LooseRecipe:127", 2d,
+                ModLog.Every("AttachCost.LooseRecipe:127", RuleLog.StatusSeconds,
                     $"AttachCost.LooseRecipe: returns {returnedAt127} (line 127)");
             }
 
@@ -319,7 +324,7 @@ internal static class AttachCost
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.LooseRecipe:148", 2d,
+                ModLog.Every("AttachCost.LooseRecipe:148", RuleLog.StatusSeconds,
                     $"AttachCost.LooseRecipe: returns null (line 148) - inputs (entry={entry})");
             }
 
@@ -338,7 +343,7 @@ internal static class AttachCost
             Recipe returnedAt158 = recipe;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.LooseRecipe:158", 2d,
+                ModLog.Every("AttachCost.LooseRecipe:158", RuleLog.StatusSeconds,
                     $"AttachCost.LooseRecipe: returns {returnedAt158} (line 158)");
             }
 
@@ -350,7 +355,8 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.CheckPiece", 2d, $"AttachCost.CheckPiece(player={player}, entry={entry})");
+            ModLog.Every("AttachCost.CheckPiece", RuleLog.StatusSeconds,
+                $"AttachCost.CheckPiece(player={player}, entry={entry})");
         }
 
         reason = null;
@@ -361,7 +367,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.CheckPiece:166", 2d,
+                    ModLog.Every("AttachCost.CheckPiece:166", RuleLog.StatusSeconds,
                         $"AttachCost.CheckPiece: returns false (line 166) - inputs (player={player}, entry={entry})");
                 }
 
@@ -375,7 +381,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.CheckPiece:171", 2d,
+                    ModLog.Every("AttachCost.CheckPiece:171", RuleLog.StatusSeconds,
                         $"AttachCost.CheckPiece: returns false (line 171) - inputs (player={player}, entry={entry})");
                 }
 
@@ -390,7 +396,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.CheckPiece:178", 2d,
+                    ModLog.Every("AttachCost.CheckPiece:178", RuleLog.StatusSeconds,
                         $"AttachCost.CheckPiece: returns false (line 178) - inputs (player={player}, entry={entry})");
                 }
 
@@ -401,7 +407,7 @@ internal static class AttachCost
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.CheckPiece:180", 2d,
+                ModLog.Every("AttachCost.CheckPiece:180", RuleLog.StatusSeconds,
                     $"AttachCost.CheckPiece: returns true (line 180) - inputs (player={player}, entry={entry})");
             }
 
@@ -413,7 +419,8 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.CheckRecipe", 2d, $"AttachCost.CheckRecipe(player={player}, entry={entry})");
+            ModLog.Every("AttachCost.CheckRecipe", RuleLog.StatusSeconds,
+                $"AttachCost.CheckRecipe(player={player}, entry={entry})");
         }
 
         reason = null;
@@ -424,7 +431,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.CheckRecipe:188", 2d,
+                    ModLog.Every("AttachCost.CheckRecipe:188", RuleLog.StatusSeconds,
                         $"AttachCost.CheckRecipe: returns false (line 188) - inputs (player={player}, entry={entry})");
                 }
 
@@ -438,7 +445,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.CheckRecipe:193", 2d,
+                    ModLog.Every("AttachCost.CheckRecipe:193", RuleLog.StatusSeconds,
                         $"AttachCost.CheckRecipe: returns false (line 193) - inputs (player={player}, entry={entry})");
                 }
 
@@ -453,7 +460,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.CheckRecipe:200", 2d,
+                    ModLog.Every("AttachCost.CheckRecipe:200", RuleLog.StatusSeconds,
                         $"AttachCost.CheckRecipe: returns false (line 200) - inputs (player={player}, entry={entry})");
                 }
 
@@ -464,7 +471,7 @@ internal static class AttachCost
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.CheckRecipe:202", 2d,
+                ModLog.Every("AttachCost.CheckRecipe:202", RuleLog.StatusSeconds,
                     $"AttachCost.CheckRecipe: returns true (line 202) - inputs (player={player}, entry={entry})");
             }
 
@@ -480,7 +487,7 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.IsRecipeKnown", 2d,
+            ModLog.Every("AttachCost.IsRecipeKnown", RuleLog.StatusSeconds,
                 $"AttachCost.IsRecipeKnown(player={player}, sharedName={sharedName})");
         }
 
@@ -490,7 +497,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.IsRecipeKnown:215", 2d,
+                    ModLog.Every("AttachCost.IsRecipeKnown:215", RuleLog.StatusSeconds,
                         $"AttachCost.IsRecipeKnown: returns false (line 215) - inputs (player={player}, " +
                         $"sharedName={sharedName})");
                 }
@@ -505,7 +512,7 @@ internal static class AttachCost
                 bool returnedAt218 = (bool)RecipeKnownM.Invoke(player, new object[] { sharedName });
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.IsRecipeKnown:218", 2d,
+                    ModLog.Every("AttachCost.IsRecipeKnown:218", RuleLog.StatusSeconds,
                         $"AttachCost.IsRecipeKnown: returns {returnedAt218} (line 218)");
                 }
 
@@ -518,7 +525,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.IsRecipeKnown:222", 2d,
+                    ModLog.Every("AttachCost.IsRecipeKnown:222", RuleLog.StatusSeconds,
                         $"AttachCost.IsRecipeKnown: returns false (line 222) - inputs (player={player}, " +
                         $"sharedName={sharedName})");
                 }
@@ -553,7 +560,7 @@ internal static class AttachCost
                     bool returnedAt239 = (bool)HaveRecipeItemsM.Invoke(player, BuildArgs(HaveRecipeItemsM, recipe));
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("AttachCost.HaveRecipeItems:239", 2d,
+                        ModLog.Every("AttachCost.HaveRecipeItems:239", RuleLog.StatusSeconds,
                             $"AttachCost.HaveRecipeItems: returns {returnedAt239} (line 239)");
                     }
 
@@ -574,7 +581,7 @@ internal static class AttachCost
             bool returnedAt243 = HaveByHand(player, recipe.m_resources, skipIgnored);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.HaveRecipeItems:243", 2d,
+                ModLog.Every("AttachCost.HaveRecipeItems:243", RuleLog.StatusSeconds,
                     $"AttachCost.HaveRecipeItems: returns {returnedAt243} (line 243)");
             }
 
@@ -609,7 +616,7 @@ internal static class AttachCost
                 bool returnedAt266 = canBuildMode && HaveByHand(player, piece.m_resources);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.HavePiece:266", 2d,
+                    ModLog.Every("AttachCost.HavePiece:266", RuleLog.StatusSeconds,
                         $"AttachCost.HavePiece: returns {returnedAt266} (line 266)");
                 }
 
@@ -631,7 +638,7 @@ internal static class AttachCost
                 bool returnedAt273 = (bool)HavePieceM.Invoke(player, BuildArgs(HavePieceM, piece, mode));
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.HavePiece:273", 2d,
+                    ModLog.Every("AttachCost.HavePiece:273", RuleLog.StatusSeconds,
                         $"AttachCost.HavePiece: returns {returnedAt273} (line 273)");
                 }
 
@@ -650,7 +657,7 @@ internal static class AttachCost
                 bool returnedAt278 = canBuildMode && HaveByHand(player, piece.m_resources);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.HavePiece:278", 2d,
+                    ModLog.Every("AttachCost.HavePiece:278", RuleLog.StatusSeconds,
                         $"AttachCost.HavePiece: returns {returnedAt278} (line 278)");
                 }
 
@@ -673,7 +680,7 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.HaveByHand", 2d,
+            ModLog.Every("AttachCost.HaveByHand", RuleLog.StatusSeconds,
                 $"AttachCost.HaveByHand(player={player}, requirements={requirements}, skipIgnored={skipIgnored})");
         }
 
@@ -681,7 +688,7 @@ internal static class AttachCost
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.HaveByHand:291", 2d,
+                ModLog.Every("AttachCost.HaveByHand:291", RuleLog.StatusSeconds,
                     $"AttachCost.HaveByHand: returns true (line 291) - inputs (player={player}, " +
                     $"requirements={requirements}, skipIgnored={skipIgnored})");
             }
@@ -705,7 +712,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.HaveByHand:296", 2d,
+                    ModLog.Every("AttachCost.HaveByHand:296", RuleLog.StatusSeconds,
                         $"AttachCost.HaveByHand: returns false (line 296) - inputs (player={player}, " +
                         $"requirements={requirements}, skipIgnored={skipIgnored})");
                 }
@@ -717,7 +724,7 @@ internal static class AttachCost
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.HaveByHand:298", 2d,
+                ModLog.Every("AttachCost.HaveByHand:298", RuleLog.StatusSeconds,
                     $"AttachCost.HaveByHand: returns true (line 298) - inputs (player={player}, " +
                     $"requirements={requirements}, skipIgnored={skipIgnored})");
             }
@@ -734,14 +741,14 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.Describe", 2d, $"AttachCost.Describe(entry={entry})");
+            ModLog.Every("AttachCost.Describe", RuleLog.StatusSeconds, $"AttachCost.Describe(entry={entry})");
         }
 
         if (entry == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.Describe:309", 2d,
+                ModLog.Every("AttachCost.Describe:309", RuleLog.StatusSeconds,
                     $"AttachCost.Describe: returns \"\" (line 309) - inputs (entry={entry})");
             }
 
@@ -752,7 +759,7 @@ internal static class AttachCost
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.Describe:310", 2d,
+                ModLog.Every("AttachCost.Describe:310", RuleLog.StatusSeconds,
                     $"AttachCost.Describe: returns \"Free\" (line 310) - inputs (entry={entry})");
             }
 
@@ -766,7 +773,7 @@ internal static class AttachCost
                 string returnedAt315 = entry.CoinPrice + " " + Loc(CoinsName);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.Describe:315", 2d,
+                    ModLog.Every("AttachCost.Describe:315", RuleLog.StatusSeconds,
                         $"AttachCost.Describe: returns {returnedAt315} (line 315)");
                 }
 
@@ -777,7 +784,7 @@ internal static class AttachCost
                 string returnedAt317 = "1x " + entry.DisplayName;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.Describe:317", 2d,
+                    ModLog.Every("AttachCost.Describe:317", RuleLog.StatusSeconds,
                         $"AttachCost.Describe: returns {returnedAt317} (line 317)");
                 }
 
@@ -788,7 +795,7 @@ internal static class AttachCost
                 string returnedAt320 = entry.CostAmount + "x " + (string.IsNullOrEmpty(name) ? "?" : Loc(name));
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.Describe:320", 2d,
+                    ModLog.Every("AttachCost.Describe:320", RuleLog.StatusSeconds,
                         $"AttachCost.Describe: returns {returnedAt320} (line 320)");
                 }
 
@@ -799,7 +806,7 @@ internal static class AttachCost
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("AttachCost.Describe:323", 2d,
+                        ModLog.Every("AttachCost.Describe:323", RuleLog.StatusSeconds,
                             $"AttachCost.Describe: returns \"Free\" (line 323) - inputs (entry={entry})");
                     }
 
@@ -825,7 +832,7 @@ internal static class AttachCost
                 string returnedAt332 = sb.Length > 0 ? sb.ToString() : "Free";
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.Describe:332", 2d,
+                    ModLog.Every("AttachCost.Describe:332", RuleLog.StatusSeconds,
                         $"AttachCost.Describe: returns {returnedAt332} (line 332)");
                 }
 
@@ -837,7 +844,7 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.Loc", 2d, $"AttachCost.Loc(key={key})");
+            ModLog.Every("AttachCost.Loc", RuleLog.StatusSeconds, $"AttachCost.Loc(key={key})");
         }
 
         try
@@ -846,7 +853,8 @@ internal static class AttachCost
                 string returnedAt339 = Localization.instance.Localize(key);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.Loc:339", 2d, $"AttachCost.Loc: returns {returnedAt339} (line 339)");
+                    ModLog.Every("AttachCost.Loc:339", RuleLog.StatusSeconds,
+                        $"AttachCost.Loc: returns {returnedAt339} (line 339)");
                 }
 
                 return returnedAt339;
@@ -861,7 +869,8 @@ internal static class AttachCost
                 string returnedAt340 = key;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.Loc:340", 2d, $"AttachCost.Loc: returns {returnedAt340} (line 340)");
+                    ModLog.Every("AttachCost.Loc:340", RuleLog.StatusSeconds,
+                        $"AttachCost.Loc: returns {returnedAt340} (line 340)");
                 }
 
                 return returnedAt340;
@@ -879,14 +888,14 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.IsFree", 2d, $"AttachCost.IsFree(player={player})");
+            ModLog.Every("AttachCost.IsFree", RuleLog.StatusSeconds, $"AttachCost.IsFree(player={player})");
         }
 
         if (ModSettings.FreeAttachments.Value)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.IsFree:351", 2d,
+                ModLog.Every("AttachCost.IsFree:351", RuleLog.StatusSeconds,
                     $"AttachCost.IsFree: returns true (line 351) - inputs (player={player})");
             }
 
@@ -897,7 +906,7 @@ internal static class AttachCost
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.IsFree:352", 2d,
+                ModLog.Every("AttachCost.IsFree:352", RuleLog.StatusSeconds,
                     $"AttachCost.IsFree: returns false (line 352) - inputs (player={player})");
             }
 
@@ -910,7 +919,8 @@ internal static class AttachCost
                 bool returnedAt353 = (bool)NoCostM.Invoke(player, null);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.IsFree:353", 2d, $"AttachCost.IsFree: returns {returnedAt353} (line 353)");
+                    ModLog.Every("AttachCost.IsFree:353", RuleLog.StatusSeconds,
+                        $"AttachCost.IsFree: returns {returnedAt353} (line 353)");
                 }
 
                 return returnedAt353;
@@ -924,7 +934,7 @@ internal static class AttachCost
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.IsFree:354", 2d,
+                    ModLog.Every("AttachCost.IsFree:354", RuleLog.StatusSeconds,
                         $"AttachCost.IsFree: returns false (line 354) - inputs (player={player})");
                 }
 
@@ -937,14 +947,15 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.Count", 2d, $"AttachCost.Count(player={player}, sharedName={sharedName})");
+            ModLog.Every("AttachCost.Count", RuleLog.StatusSeconds,
+                $"AttachCost.Count(player={player}, sharedName={sharedName})");
         }
 
         if (string.IsNullOrEmpty(sharedName))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.Count:360", 2d,
+                ModLog.Every("AttachCost.Count:360", RuleLog.StatusSeconds,
                     $"AttachCost.Count: returns 0 (line 360) - inputs (player={player}, sharedName={sharedName})");
             }
 
@@ -956,7 +967,8 @@ internal static class AttachCost
             int returnedAt362 = inventory != null ? inventory.CountItems(sharedName) : 0;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.Count:362", 2d, $"AttachCost.Count: returns {returnedAt362} (line 362)");
+                ModLog.Every("AttachCost.Count:362", RuleLog.StatusSeconds,
+                    $"AttachCost.Count: returns {returnedAt362} (line 362)");
             }
 
             return returnedAt362;
@@ -967,7 +979,8 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.Find", 2d, $"AttachCost.Find(type={type}, name={name}, firstParam={firstParam})");
+            ModLog.Every("AttachCost.Find", RuleLog.StatusSeconds,
+                $"AttachCost.Find(type={type}, name={name}, firstParam={firstParam})");
         }
 
         foreach (MethodInfo m in type.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
@@ -985,7 +998,8 @@ internal static class AttachCost
                     MethodInfo returnedAt375 = m;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("AttachCost.Find:375", 2d, $"AttachCost.Find: returns {returnedAt375} (line 375)");
+                        ModLog.Every("AttachCost.Find:375", RuleLog.StatusSeconds,
+                            $"AttachCost.Find: returns {returnedAt375} (line 375)");
                     }
 
                     return returnedAt375;
@@ -999,7 +1013,8 @@ internal static class AttachCost
                 MethodInfo returnedAt378 = m;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCost.Find:378", 2d, $"AttachCost.Find: returns {returnedAt378} (line 378)");
+                    ModLog.Every("AttachCost.Find:378", RuleLog.StatusSeconds,
+                        $"AttachCost.Find: returns {returnedAt378} (line 378)");
                 }
 
                 return returnedAt378;
@@ -1009,7 +1024,7 @@ internal static class AttachCost
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.Find:380", 2d,
+                ModLog.Every("AttachCost.Find:380", RuleLog.StatusSeconds,
                     $"AttachCost.Find: returns null (line 380) - inputs (type={type}, name={name}, " +
                     $"firstParam={firstParam})");
             }
@@ -1026,7 +1041,7 @@ internal static class AttachCost
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCost.BuildArgs", 2d,
+            ModLog.Every("AttachCost.BuildArgs", RuleLog.StatusSeconds,
                 $"AttachCost.BuildArgs(method={method}, first={first}, enumMode={enumMode})");
         }
 
@@ -1072,7 +1087,7 @@ internal static class AttachCost
             object[] returnedAt411 = args;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCost.BuildArgs:411", 2d,
+                ModLog.Every("AttachCost.BuildArgs:411", RuleLog.StatusSeconds,
                     $"AttachCost.BuildArgs: returns {returnedAt411} (line 411)");
             }
 

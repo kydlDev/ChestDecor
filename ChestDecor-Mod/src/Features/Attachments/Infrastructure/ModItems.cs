@@ -1,3 +1,5 @@
+// ModItems.cs - the user's own items (user, 2026-10-26: "if the player has any of my mods installed, have the ...
+
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
@@ -82,7 +84,7 @@ internal static class ModItems
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Found.IsOwnGuid", 2d, $"Found.IsOwnGuid(guid={guid})");
+            ModLog.Every("Found.IsOwnGuid", RuleLog.StatusSeconds, $"Found.IsOwnGuid(guid={guid})");
         }
 
         {
@@ -90,7 +92,8 @@ internal static class ModItems
                                 string.Equals(guid, Plugin.ModGuid, StringComparison.OrdinalIgnoreCase);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Found.IsOwnGuid:58", 2d, $"Found.IsOwnGuid: returns {returnedAt58} (line 58)");
+                ModLog.Every("Found.IsOwnGuid:58", RuleLog.StatusSeconds,
+                    $"Found.IsOwnGuid: returns {returnedAt58} (line 58)");
             }
 
             return returnedAt58;

@@ -1,3 +1,5 @@
+// ModInstaller.cs - composition root: the mod's KY hub page (title + settings tab) and its features in the ...
+
 using BepInEx.Configuration;
 using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Infrastructure;

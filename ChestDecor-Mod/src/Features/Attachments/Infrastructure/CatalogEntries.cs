@@ -1,3 +1,5 @@
+// CatalogEntries.cs - part of the attachment catalog (split from AttachCatalog, class-size rule): turns a prefab ...
+
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -20,14 +22,15 @@ internal static class CatalogEntries
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ItemLookups.MakeItemEntry", 2d, $"ItemLookups.MakeItemEntry(go={go}, lookups={lookups})");
+            ModLog.Every("ItemLookups.MakeItemEntry", RuleLog.StatusSeconds,
+                $"ItemLookups.MakeItemEntry(go={go}, lookups={lookups})");
         }
 
         if (go == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.MakeItemEntry:36", 2d,
+                ModLog.Every("ItemLookups.MakeItemEntry:36", RuleLog.StatusSeconds,
                     $"ItemLookups.MakeItemEntry: returns null (line 36) - inputs (go={go}, lookups={lookups})");
             }
 
@@ -47,7 +50,7 @@ internal static class CatalogEntries
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.MakeItemEntry:46", 2d,
+                ModLog.Every("ItemLookups.MakeItemEntry:46", RuleLog.StatusSeconds,
                     $"ItemLookups.MakeItemEntry: returns null (line 46) - inputs (go={go}, lookups={lookups})");
             }
 
@@ -171,7 +174,7 @@ internal static class CatalogEntries
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.MakeItemEntry:128", 2d,
+                ModLog.Every("ItemLookups.MakeItemEntry:128", RuleLog.StatusSeconds,
                     $"ItemLookups.MakeItemEntry: returns null (line 128) - inputs (go={go}, lookups={lookups})");
             }
 
@@ -184,7 +187,7 @@ internal static class CatalogEntries
             AttachEntry returnedAt132 = entry;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.MakeItemEntry:132", 2d,
+                ModLog.Every("ItemLookups.MakeItemEntry:132", RuleLog.StatusSeconds,
                     $"ItemLookups.MakeItemEntry: returns {returnedAt132} (line 132)");
             }
 
@@ -247,14 +250,15 @@ internal static class CatalogEntries
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ItemLookups.IsTraderValuable", 2d, $"ItemLookups.IsTraderValuable(go={go}, shared={shared})");
+            ModLog.Every("ItemLookups.IsTraderValuable", RuleLog.StatusSeconds,
+                $"ItemLookups.IsTraderValuable(go={go}, shared={shared})");
         }
 
         if (ValuableNames.Contains(Normalize(go.name)))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.IsTraderValuable:184", 2d,
+                ModLog.Every("ItemLookups.IsTraderValuable:184", RuleLog.StatusSeconds,
                     $"ItemLookups.IsTraderValuable: returns true (line 184) - inputs (go={go}, shared={shared})");
             }
 
@@ -265,7 +269,7 @@ internal static class CatalogEntries
             bool returnedAt185 = ValuableNames.Contains(Normalize(Localize(shared.m_name, "")));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.IsTraderValuable:185", 2d,
+                ModLog.Every("ItemLookups.IsTraderValuable:185", RuleLog.StatusSeconds,
                     $"ItemLookups.IsTraderValuable: returns {returnedAt185} (line 185)");
             }
 
@@ -279,7 +283,7 @@ internal static class CatalogEntries
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ItemLookups.IsCraftableArrowOrBolt", 2d,
+            ModLog.Every("ItemLookups.IsCraftableArrowOrBolt", RuleLog.StatusSeconds,
                 $"ItemLookups.IsCraftableArrowOrBolt(name={name}, shared={shared}, recipes={recipes})");
         }
 
@@ -288,7 +292,7 @@ internal static class CatalogEntries
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:193", 2d,
+                ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:193", RuleLog.StatusSeconds,
                     $"ItemLookups.IsCraftableArrowOrBolt: returns false (line 193) - inputs (name={name}, " +
                     $"shared={shared}, recipes={recipes})");
             }
@@ -300,7 +304,7 @@ internal static class CatalogEntries
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:194", 2d,
+                ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:194", RuleLog.StatusSeconds,
                     $"ItemLookups.IsCraftableArrowOrBolt: returns false (line 194) - inputs (name={name}, " +
                     $"shared={shared}, recipes={recipes})");
             }
@@ -313,7 +317,7 @@ internal static class CatalogEntries
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:197", 2d,
+                ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:197", RuleLog.StatusSeconds,
                     $"ItemLookups.IsCraftableArrowOrBolt: returns true (line 197) - inputs (name={name}, " +
                     $"shared={shared}, recipes={recipes})");
             }
@@ -326,7 +330,7 @@ internal static class CatalogEntries
                                  name.StartsWith("Bolt", StringComparison.OrdinalIgnoreCase);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:198", 2d,
+                ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:198", RuleLog.StatusSeconds,
                     $"ItemLookups.IsCraftableArrowOrBolt: returns {returnedAt198} (line 198)");
             }
 
@@ -341,7 +345,8 @@ internal static class CatalogEntries
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ItemLookups.IsFood", 2d, $"ItemLookups.IsFood(name={name}, shared={shared})");
+            ModLog.Every("ItemLookups.IsFood", RuleLog.StatusSeconds,
+                $"ItemLookups.IsFood(name={name}, shared={shared})");
         }
 
         // "Meadows" in a name (Skeleton_Bow_Meadows) is the biome, not the "mead" drink
@@ -352,7 +357,7 @@ internal static class CatalogEntries
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ItemLookups.IsFood:208", 2d,
+                    ModLog.Every("ItemLookups.IsFood:208", RuleLog.StatusSeconds,
                         $"ItemLookups.IsFood: returns true (line 208) - inputs (name={name}, shared={shared})");
                 }
 
@@ -364,7 +369,8 @@ internal static class CatalogEntries
             bool returnedAt210 = HasFoodStats(shared);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.IsFood:210", 2d, $"ItemLookups.IsFood: returns {returnedAt210} (line 210)");
+                ModLog.Every("ItemLookups.IsFood:210", RuleLog.StatusSeconds,
+                    $"ItemLookups.IsFood: returns {returnedAt210} (line 210)");
             }
 
             return returnedAt210;
@@ -376,7 +382,8 @@ internal static class CatalogEntries
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ItemLookups.HasFoodStats", 2d, $"ItemLookups.HasFoodStats(shared={shared})");
+            ModLog.Every("ItemLookups.HasFoodStats", RuleLog.StatusSeconds,
+                $"ItemLookups.HasFoodStats(shared={shared})");
         }
 
         return shared != null && shared.m_itemType.ToString() == "Consumable" &&
@@ -390,7 +397,8 @@ internal static class CatalogEntries
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ItemLookups.MakePlantEntry", 2d, $"ItemLookups.MakePlantEntry(plant={plant})");
+            ModLog.Every("ItemLookups.MakePlantEntry", RuleLog.StatusSeconds,
+                $"ItemLookups.MakePlantEntry(plant={plant})");
         }
 
         return new AttachEntry
@@ -415,7 +423,8 @@ internal static class CatalogEntries
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ItemLookups.MakePieceEntry", 2d, $"ItemLookups.MakePieceEntry(go={go}, listed={listed})");
+            ModLog.Every("ItemLookups.MakePieceEntry", RuleLog.StatusSeconds,
+                $"ItemLookups.MakePieceEntry(go={go}, listed={listed})");
         }
 
         Piece piece = go.GetComponent<Piece>();
@@ -423,7 +432,7 @@ internal static class CatalogEntries
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.MakePieceEntry:247", 2d,
+                ModLog.Every("ItemLookups.MakePieceEntry:247", RuleLog.StatusSeconds,
                     $"ItemLookups.MakePieceEntry: returns null (line 247) - inputs (go={go}, listed={listed})");
             }
 
@@ -590,7 +599,8 @@ internal static class CatalogEntries
         string returnedAt590 = string.IsNullOrEmpty(a) ? b : a + "; " + b;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CatalogEntries.Join:590", 2d, $"CatalogEntries.Join: returns {returnedAt590}");
+            ModLog.Every("CatalogEntries.Join:590", RuleLog.StatusSeconds,
+                $"CatalogEntries.Join: returns {returnedAt590}");
         }
 
         return returnedAt590;

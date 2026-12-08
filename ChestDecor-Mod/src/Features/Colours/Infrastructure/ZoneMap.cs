@@ -1,3 +1,5 @@
+// ZoneMap.cs - most Valheim chests use ONE material and ONE small texture atlas for everything (wood, hinges, ...
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -104,7 +106,7 @@ internal class ZoneMap
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZoneMap.Build", 2d, $"ZoneMap.Build(tex={tex})");
+            ModLog.Every("ZoneMap.Build", RuleLog.StatusSeconds, $"ZoneMap.Build(tex={tex})");
         }
 
         Color32[] pixels = NeutralTextures.ReadPixels(tex, MaxSize, out int w, out int h);
@@ -148,7 +150,8 @@ internal class ZoneMap
                 ZoneMap returnedAt113 = map;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ZoneMap.Build:113", 2d, $"ZoneMap.Build: returns {returnedAt113} (line 113)");
+                    ModLog.Every("ZoneMap.Build:113", RuleLog.StatusSeconds,
+                        $"ZoneMap.Build: returns {returnedAt113} (line 113)");
                 }
 
                 return returnedAt113;
@@ -282,7 +285,8 @@ internal class ZoneMap
                 ZoneMap returnedAt184 = map;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ZoneMap.Build:184", 2d, $"ZoneMap.Build: returns {returnedAt184} (line 184)");
+                    ModLog.Every("ZoneMap.Build:184", RuleLog.StatusSeconds,
+                        $"ZoneMap.Build: returns {returnedAt184} (line 184)");
                 }
 
                 return returnedAt184;
@@ -343,7 +347,8 @@ internal class ZoneMap
                     ZoneMap returnedAt232 = map;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ZoneMap.Build:232", 2d, $"ZoneMap.Build: returns {returnedAt232} (line 232)");
+                        ModLog.Every("ZoneMap.Build:232", RuleLog.StatusSeconds,
+                            $"ZoneMap.Build: returns {returnedAt232} (line 232)");
                     }
 
                     return returnedAt232;
@@ -397,7 +402,8 @@ internal class ZoneMap
             ZoneMap returnedAt268 = map;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ZoneMap.Build:268", 2d, $"ZoneMap.Build: returns {returnedAt268} (line 268)");
+                ModLog.Every("ZoneMap.Build:268", RuleLog.StatusSeconds,
+                    $"ZoneMap.Build: returns {returnedAt268} (line 268)");
             }
 
             return returnedAt268;
@@ -418,7 +424,7 @@ internal class ZoneMap
         float returnedAt413 = v * v;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZoneMap.Sq:413", 2d, $"ZoneMap.Sq: returns {returnedAt413}");
+            ModLog.Every("ZoneMap.Sq:413", RuleLog.StatusSeconds, $"ZoneMap.Sq: returns {returnedAt413}");
         }
 
         return returnedAt413;
@@ -428,7 +434,7 @@ internal class ZoneMap
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZoneMap.Smooth", 2d, $"ZoneMap.Smooth(a={a}, b={b}, x={x})");
+            ModLog.Every("ZoneMap.Smooth", RuleLog.StatusSeconds, $"ZoneMap.Smooth(a={a}, b={b}, x={x})");
         }
 
         float t = Mathf.Clamp01((x - a) / (b - a));
@@ -436,7 +442,8 @@ internal class ZoneMap
             float returnedAt283 = t * t * (3f - 2f * t);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ZoneMap.Smooth:283", 2d, $"ZoneMap.Smooth: returns {returnedAt283} (line 283)");
+                ModLog.Every("ZoneMap.Smooth:283", RuleLog.StatusSeconds,
+                    $"ZoneMap.Smooth: returns {returnedAt283} (line 283)");
             }
 
             return returnedAt283;
@@ -455,7 +462,7 @@ internal class ZoneMap
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZoneMap.Bake", 2d,
+            ModLog.Every("ZoneMap.Bake", RuleLog.StatusSeconds,
                 $"ZoneMap.Bake(zone0={zone0}, zone1={zone1}, baseMul={baseMul}, output={output})");
         }
 
@@ -488,7 +495,7 @@ internal class ZoneMap
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZoneMap.ZoneColor", 2d,
+            ModLog.Every("ZoneMap.ZoneColor", RuleLog.StatusSeconds,
                 $"ZoneMap.ZoneColor(zone={zone}, has={has}, mode={mode}, rgb={rgb}, src={src}, luma={luma}, " +
                 $"baseMul={baseMul})");
         }
@@ -498,7 +505,8 @@ internal class ZoneMap
             var returnedAt328 = new Color(src.r * baseMul.r, src.g * baseMul.g, src.b * baseMul.b);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ZoneMap.ZoneColor:328", 2d, $"ZoneMap.ZoneColor: returns {returnedAt328} (line 328)");
+                ModLog.Every("ZoneMap.ZoneColor:328", RuleLog.StatusSeconds,
+                    $"ZoneMap.ZoneColor: returns {returnedAt328} (line 328)");
             }
 
             return returnedAt328;
@@ -512,7 +520,8 @@ internal class ZoneMap
                 var returnedAt333 = new Color(rgb.r * k, rgb.g * k, rgb.b * k);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ZoneMap.ZoneColor:333", 2d, $"ZoneMap.ZoneColor: returns {returnedAt333} (line 333)");
+                    ModLog.Every("ZoneMap.ZoneColor:333", RuleLog.StatusSeconds,
+                        $"ZoneMap.ZoneColor: returns {returnedAt333} (line 333)");
                 }
 
                 return returnedAt333;
@@ -523,7 +532,8 @@ internal class ZoneMap
             var returnedAt335 = new Color(src.r * rgb.r, src.g * rgb.g, src.b * rgb.b);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ZoneMap.ZoneColor:335", 2d, $"ZoneMap.ZoneColor: returns {returnedAt335} (line 335)");
+                ModLog.Every("ZoneMap.ZoneColor:335", RuleLog.StatusSeconds,
+                    $"ZoneMap.ZoneColor: returns {returnedAt335} (line 335)");
             }
 
             return returnedAt335;
@@ -535,7 +545,7 @@ internal class ZoneMap
         byte returnedAt524 = (byte)(Mathf.Clamp01(v) * 255f + 0.5f);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZoneMap.ToByte:524", 2d, $"ZoneMap.ToByte: returns {returnedAt524}");
+            ModLog.Every("ZoneMap.ToByte:524", RuleLog.StatusSeconds, $"ZoneMap.ToByte: returns {returnedAt524}");
         }
 
         return returnedAt524;
@@ -582,7 +592,8 @@ internal class ZoneMap
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZoneMap.WritePng", 2d, $"ZoneMap.WritePng(path={path}, pixels={pixels}, w={w}, h={h})");
+            ModLog.Every("ZoneMap.WritePng", RuleLog.StatusSeconds,
+                $"ZoneMap.WritePng(path={path}, pixels={pixels}, w={w}, h={h})");
         }
 
         var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);

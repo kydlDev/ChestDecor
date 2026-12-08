@@ -1,3 +1,5 @@
+// ColorsPage.cs - the "Colours" tab, game side: the saved and working colours of every part, the selected part, ...
+
 using System.Collections.Generic;
 using ChestDecor.Core;
 using ChestDecor.Ui;
@@ -267,7 +269,7 @@ internal sealed class ColorsPage : IColorsActions
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ColorsPage.ColorOf", 2d, $"ColorsPage.ColorOf(index={index})");
+            ModLog.Every("ColorsPage.ColorOf", RuleLog.StatusSeconds, $"ColorsPage.ColorOf(index={index})");
         }
 
         PartColor custom;
@@ -276,7 +278,8 @@ internal sealed class ColorsPage : IColorsActions
             Color returnedAt62 = _working.TryGetValue(slot.Key, out custom) ? custom.Rgb : slot.OriginalColor;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ColorsPage.ColorOf:62", 2d, $"ColorsPage.ColorOf: returns {returnedAt62} (line 62)");
+                ModLog.Every("ColorsPage.ColorOf:62", RuleLog.StatusSeconds,
+                    $"ColorsPage.ColorOf: returns {returnedAt62} (line 62)");
             }
 
             return returnedAt62;
@@ -287,7 +290,7 @@ internal sealed class ColorsPage : IColorsActions
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ColorsPage.ShowAll", 2d, $"ColorsPage.ShowAll: {_count} part row(s)");
+            ModLog.Every("ColorsPage.ShowAll", RuleLog.StatusSeconds, $"ColorsPage.ShowAll: {_count} part row(s)");
         }
 
         var rows = new List<PartRowData>();
@@ -311,14 +314,14 @@ internal sealed class ColorsPage : IColorsActions
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ColorsPage.Select", 2d, $"ColorsPage.Select(index={index})");
+            ModLog.Every("ColorsPage.Select", RuleLog.StatusSeconds, $"ColorsPage.Select(index={index})");
         }
 
         if (Decor == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ColorsPage.Select:82", 2d,
+                ModLog.Every("ColorsPage.Select:82", RuleLog.StatusSeconds,
                     $"ColorsPage.Select: returns (line 82) - inputs (index={index})");
             }
 
@@ -360,7 +363,7 @@ internal sealed class ColorsPage : IColorsActions
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestDecorPageState.ChestDecorPageState", 2d,
+                ModLog.Every("ChestDecorPageState.ChestDecorPageState", RuleLog.StatusSeconds,
                     $"ChestDecorPageState.ChestDecorPageState(decor={decor})");
             }
 

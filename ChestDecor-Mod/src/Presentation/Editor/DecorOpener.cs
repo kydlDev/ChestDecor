@@ -1,3 +1,5 @@
+// DecorOpener.cs - the way into the decorate window: the hotkey, the checks (looked-at chest, built by a player, ...
+
 using System;
 using System.Reflection;
 using ChestDecor.Core;
@@ -44,7 +46,8 @@ internal static class DecorOpener
                 bool returnedAt34 = ChestDecorUI.IsOpen;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DecorOpener.Tick:34", 2d, $"DecorOpener.Tick: returns {returnedAt34} (line 34)");
+                    ModLog.Every("DecorOpener.Tick:34", RuleLog.StatusSeconds,
+                        $"DecorOpener.Tick: returns {returnedAt34} (line 34)");
                 }
 
                 return returnedAt34;
@@ -62,7 +65,8 @@ internal static class DecorOpener
                 bool returnedAt38 = ChestDecorUI.IsOpen;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DecorOpener.Tick:38", 2d, $"DecorOpener.Tick: returns {returnedAt38} (line 38)");
+                    ModLog.Every("DecorOpener.Tick:38", RuleLog.StatusSeconds,
+                        $"DecorOpener.Tick: returns {returnedAt38} (line 38)");
                 }
 
                 return returnedAt38;
@@ -76,7 +80,8 @@ internal static class DecorOpener
             bool returnedAt42 = ChestDecorUI.IsOpen;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.Tick:42", 2d, $"DecorOpener.Tick: returns {returnedAt42} (line 42)");
+                ModLog.Every("DecorOpener.Tick:42", RuleLog.StatusSeconds,
+                    $"DecorOpener.Tick: returns {returnedAt42} (line 42)");
             }
 
             return returnedAt42;
@@ -97,7 +102,8 @@ internal static class DecorOpener
                 "[Colours] and [Attachments] Enable are both off");
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.Tick:46", 2d, $"DecorOpener.Tick: returns {returnedAt46} (line 46)");
+                ModLog.Every("DecorOpener.Tick:46", RuleLog.StatusSeconds,
+                    $"DecorOpener.Tick: returns {returnedAt46} (line 46)");
             }
 
             return returnedAt46;
@@ -109,7 +115,8 @@ internal static class DecorOpener
             bool returnedAt48 = Refuse("Look at a chest to customize it.", "nothing looked at is a container");
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.Tick:48", 2d, $"DecorOpener.Tick: returns {returnedAt48} (line 48)");
+                ModLog.Every("DecorOpener.Tick:48", RuleLog.StatusSeconds,
+                    $"DecorOpener.Tick: returns {returnedAt48} (line 48)");
             }
 
             return returnedAt48;
@@ -122,7 +129,8 @@ internal static class DecorOpener
                 "'" + container.name + "' has no ChestDecorator");
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.Tick:50", 2d, $"DecorOpener.Tick: returns {returnedAt50} (line 50)");
+                ModLog.Every("DecorOpener.Tick:50", RuleLog.StatusSeconds,
+                    $"DecorOpener.Tick: returns {returnedAt50} (line 50)");
             }
 
             return returnedAt50;
@@ -134,7 +142,8 @@ internal static class DecorOpener
                 "'" + container.name + "' was not built by a player");
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.Tick:51", 2d, $"DecorOpener.Tick: returns {returnedAt51} (line 51)");
+                ModLog.Every("DecorOpener.Tick:51", RuleLog.StatusSeconds,
+                    $"DecorOpener.Tick: returns {returnedAt51} (line 51)");
             }
 
             return returnedAt51;
@@ -145,7 +154,8 @@ internal static class DecorOpener
             bool returnedAt52 = Refuse("You don't have access to this chest.", "no access to '" + container.name + "'");
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.Tick:52", 2d, $"DecorOpener.Tick: returns {returnedAt52} (line 52)");
+                ModLog.Every("DecorOpener.Tick:52", RuleLog.StatusSeconds,
+                    $"DecorOpener.Tick: returns {returnedAt52} (line 52)");
             }
 
             return returnedAt52;
@@ -167,7 +177,8 @@ internal static class DecorOpener
             bool returnedAt59 = Refuse("This chest can't be customized right now.", "lock unavailable");
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.Tick:59", 2d, $"DecorOpener.Tick: returns {returnedAt59} (line 59)");
+                ModLog.Every("DecorOpener.Tick:59", RuleLog.StatusSeconds,
+                    $"DecorOpener.Tick: returns {returnedAt59} (line 59)");
             }
 
             return returnedAt59;
@@ -187,7 +198,8 @@ internal static class DecorOpener
             bool returnedAt66 = ChestDecorUI.IsOpen;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.Tick:66", 2d, $"DecorOpener.Tick: returns {returnedAt66} (line 66)");
+                ModLog.Every("DecorOpener.Tick:66", RuleLog.StatusSeconds,
+                    $"DecorOpener.Tick: returns {returnedAt66} (line 66)");
             }
 
             return returnedAt66;
@@ -202,7 +214,8 @@ internal static class DecorOpener
             bool returnedAt73 = ChestDecorUI.IsOpen;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.Refuse:73", 2d, $"DecorOpener.Refuse: returns {returnedAt73} (line 73)");
+                ModLog.Every("DecorOpener.Refuse:73", RuleLog.StatusSeconds,
+                    $"DecorOpener.Refuse: returns {returnedAt73} (line 73)");
             }
 
             return returnedAt73;
@@ -219,7 +232,7 @@ internal static class DecorOpener
                                     ZNet.instance.GetPeerConnections() == 0;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DecorOpener.AloneInWorld:79", 2d,
+                    ModLog.Every("DecorOpener.AloneInWorld:79", RuleLog.StatusSeconds,
                         $"DecorOpener.AloneInWorld: returns {returnedAt79} (line 79)");
                 }
 
@@ -260,7 +273,7 @@ internal static class DecorOpener
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DecorOpener.FinishOpen:95", 2d,
+                    ModLog.Every("DecorOpener.FinishOpen:95", RuleLog.StatusSeconds,
                         $"DecorOpener.FinishOpen: returns (line 95) - lock held by {holder ?? "nobody"}");
                 }
 
@@ -290,7 +303,7 @@ internal static class DecorOpener
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.WatchWorld:110", 2d,
+                ModLog.Every("DecorOpener.WatchWorld:110", RuleLog.StatusSeconds,
                     $"DecorOpener.WatchWorld: returns false (line 110) - when id == _worldId: id={id}, " +
                     $"_worldId={_worldId}");
             }
@@ -305,7 +318,7 @@ internal static class DecorOpener
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.WatchWorld:114", 2d,
+                ModLog.Every("DecorOpener.WatchWorld:114", RuleLog.StatusSeconds,
                     $"DecorOpener.WatchWorld: returns false (line 114) - when !hadWorld: hadWorld={hadWorld}");
             }
 
@@ -363,7 +376,7 @@ internal static class DecorOpener
                     bool returnedAt132 = (bool)TakeInputMethod.Invoke(player, null);
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("DecorOpener.PlayerCanAct:132", 2d,
+                        ModLog.Every("DecorOpener.PlayerCanAct:132", RuleLog.StatusSeconds,
                             $"DecorOpener.PlayerCanAct: returns {returnedAt132} (line 132)");
                     }
 
@@ -381,7 +394,7 @@ internal static class DecorOpener
             bool returnedAt136 = !(Chat.instance != null && Chat.instance.HasFocus());
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.PlayerCanAct:136", 2d,
+                ModLog.Every("DecorOpener.PlayerCanAct:136", RuleLog.StatusSeconds,
                     $"DecorOpener.PlayerCanAct: returns {returnedAt136} (line 136)");
             }
 
@@ -393,7 +406,8 @@ internal static class DecorOpener
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DecorOpener.GetLookedAtContainer", 2d, $"DecorOpener.GetLookedAtContainer(player={player})");
+            ModLog.Every("DecorOpener.GetLookedAtContainer", RuleLog.StatusSeconds,
+                $"DecorOpener.GetLookedAtContainer(player={player})");
         }
 
         GameObject hovered = player.GetHoverObject();
@@ -401,7 +415,7 @@ internal static class DecorOpener
             Container returnedAt143 = hovered != null ? hovered.GetComponentInParent<Container>() : null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.GetLookedAtContainer:143", 2d,
+                ModLog.Every("DecorOpener.GetLookedAtContainer:143", RuleLog.StatusSeconds,
                     $"DecorOpener.GetLookedAtContainer: returns {returnedAt143} (line 143)");
             }
 
@@ -417,7 +431,7 @@ internal static class DecorOpener
             bool returnedAt149 = container != null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.CanCustomize:149", 2d,
+                ModLog.Every("DecorOpener.CanCustomize:149", RuleLog.StatusSeconds,
                     $"DecorOpener.CanCustomize: returns {returnedAt149} (line 149)");
             }
 
@@ -433,7 +447,7 @@ internal static class DecorOpener
                     bool returnedAt154 = container == null;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("DecorOpener.CanCustomize:154", 2d,
+                        ModLog.Every("DecorOpener.CanCustomize:154", RuleLog.StatusSeconds,
                             $"DecorOpener.CanCustomize: returns {returnedAt154} (line 154)");
                     }
 
@@ -450,7 +464,7 @@ internal static class DecorOpener
             bool returnedAt158 = PrivateArea.CheckAccess(container.transform.position, 0f, false);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DecorOpener.CanCustomize:158", 2d,
+                ModLog.Every("DecorOpener.CanCustomize:158", RuleLog.StatusSeconds,
                     $"DecorOpener.CanCustomize: returns {returnedAt158} (line 158)");
             }
 

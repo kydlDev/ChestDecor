@@ -1,3 +1,5 @@
+// ChestColorData.cs - the saved colour format of a chest (split from ChestDecorator, class-size rule): ...
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -24,14 +26,15 @@ internal static class ChestColorData
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestColorData.Serialize", 2d, $"ChestColorData.Serialize(colors={colors})");
+            ModLog.Every("ChestColorData.Serialize", RuleLog.StatusSeconds,
+                $"ChestColorData.Serialize(colors={colors})");
         }
 
         if (colors == null || colors.Count == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestColorData.Serialize:25", 2d,
+                ModLog.Every("ChestColorData.Serialize:25", RuleLog.StatusSeconds,
                     $"ChestColorData.Serialize: returns \"\" (line 25) - inputs (colors={colors})");
             }
 
@@ -61,7 +64,7 @@ internal static class ChestColorData
             string returnedAt38 = sb.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestColorData.Serialize:38", 2d,
+                ModLog.Every("ChestColorData.Serialize:38", RuleLog.StatusSeconds,
                     $"ChestColorData.Serialize: returns {returnedAt38} (line 38)");
             }
 
@@ -73,7 +76,7 @@ internal static class ChestColorData
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestColorData.Parse", 2d, $"ChestColorData.Parse(data={data})");
+            ModLog.Every("ChestColorData.Parse", RuleLog.StatusSeconds, $"ChestColorData.Parse(data={data})");
         }
 
         var result = new Dictionary<string, PartColor>();
@@ -82,7 +85,8 @@ internal static class ChestColorData
             Dictionary<string, PartColor> returnedAt45 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestColorData.Parse:45", 2d, $"ChestColorData.Parse: returns {returnedAt45} (line 45)");
+                ModLog.Every("ChestColorData.Parse:45", RuleLog.StatusSeconds,
+                    $"ChestColorData.Parse: returns {returnedAt45} (line 45)");
             }
 
             return returnedAt45;
@@ -121,7 +125,8 @@ internal static class ChestColorData
             Dictionary<string, PartColor> returnedAt67 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestColorData.Parse:67", 2d, $"ChestColorData.Parse: returns {returnedAt67} (line 67)");
+                ModLog.Every("ChestColorData.Parse:67", RuleLog.StatusSeconds,
+                    $"ChestColorData.Parse: returns {returnedAt67} (line 67)");
             }
 
             return returnedAt67;
@@ -132,14 +137,15 @@ internal static class ChestColorData
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestColorData.SameColors", 2d, $"ChestColorData.SameColors(a={a}, b={b})");
+            ModLog.Every("ChestColorData.SameColors", RuleLog.StatusSeconds,
+                $"ChestColorData.SameColors(a={a}, b={b})");
         }
 
         {
             bool returnedAt73 = string.Equals(Serialize(a), Serialize(b), StringComparison.Ordinal);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestColorData.SameColors:73", 2d,
+                ModLog.Every("ChestColorData.SameColors:73", RuleLog.StatusSeconds,
                     $"ChestColorData.SameColors: returns {returnedAt73} (line 73)");
             }
 
@@ -151,7 +157,7 @@ internal static class ChestColorData
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestColorData.Clone", 2d, $"ChestColorData.Clone(source={source})");
+            ModLog.Every("ChestColorData.Clone", RuleLog.StatusSeconds, $"ChestColorData.Clone(source={source})");
         }
 
         {
@@ -160,7 +166,8 @@ internal static class ChestColorData
                 : new Dictionary<string, PartColor>(source);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestColorData.Clone:79", 2d, $"ChestColorData.Clone: returns {returnedAt79} (line 79)");
+                ModLog.Every("ChestColorData.Clone:79", RuleLog.StatusSeconds,
+                    $"ChestColorData.Clone: returns {returnedAt79} (line 79)");
             }
 
             return returnedAt79;

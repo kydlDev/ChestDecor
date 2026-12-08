@@ -1,3 +1,5 @@
+// PaidMaterial.cs - one material that was really paid for an attachment: the item prefab and how many of it
+
 using ChestDecor.Core;
 
 namespace ChestDecor;
@@ -16,7 +18,7 @@ public readonly struct PaidMaterial
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("PaidMaterial.PaidMaterial", 2d,
+            RuleLog.Every("PaidMaterial.PaidMaterial", RuleLog.StatusSeconds,
                 $"PaidMaterial.PaidMaterial(prefab={prefab}, amount={amount})");
         }
 

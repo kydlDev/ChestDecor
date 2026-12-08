@@ -1,3 +1,5 @@
+// ChestDecorBenchmarks.cs - chestDecor has no game-free hot path: its pure layer is the PaidMaterial refund ...
+
 using BenchmarkDotNet.Attributes;
 
 namespace ChestDecor.Benchmarks;

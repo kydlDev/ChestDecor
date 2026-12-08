@@ -1,3 +1,5 @@
+// UiTextRulesTests.cs - user, 2026-11-16: "a mod should absolutely NEVER have those settings set, it should always ...
+
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;

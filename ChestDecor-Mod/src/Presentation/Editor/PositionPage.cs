@@ -1,3 +1,5 @@
+// PositionPage.cs - the "Position items" tab, game side: the attached items, the seven sliders (their ranges ...
+
 using System.Collections.Generic;
 using ChestDecor.Core;
 using ChestDecor.Ui;
@@ -30,7 +32,7 @@ internal sealed class PositionPage : IPositionActions
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PositionPage.Select:122", 2d,
+                ModLog.Every("PositionPage.Select:122", RuleLog.StatusSeconds,
                     $"PositionPage.Select: returns (line 122) - inputs (index={index})");
             }
 
@@ -47,7 +49,7 @@ internal sealed class PositionPage : IPositionActions
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PositionPage.Remove", 2d, $"PositionPage.Remove(index={index})");
+            ModLog.Every("PositionPage.Remove", RuleLog.StatusSeconds, $"PositionPage.Remove(index={index})");
         }
 
         AttachmentRemoval.Remove(index);
@@ -205,7 +207,7 @@ internal sealed class PositionPage : IPositionActions
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PositionPage.Refresh", 2d,
+            ModLog.Every("PositionPage.Refresh", RuleLog.StatusSeconds,
                 $"PositionPage.Refresh: page open={_page != null}, chest={Decor != null}");
         }
 
@@ -214,7 +216,8 @@ internal sealed class PositionPage : IPositionActions
             bool returnedAt40 = HasSelection && _page != null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PositionPage.Refresh:40", 2d, $"PositionPage.Refresh: returns {returnedAt40} (line 40)");
+                ModLog.Every("PositionPage.Refresh:40", RuleLog.StatusSeconds,
+                    $"PositionPage.Refresh: returns {returnedAt40} (line 40)");
             }
 
             return returnedAt40;
@@ -230,7 +233,8 @@ internal sealed class PositionPage : IPositionActions
             bool returnedAt45 = HasSelection;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PositionPage.Refresh:45", 2d, $"PositionPage.Refresh: returns {returnedAt45} (line 45)");
+                ModLog.Every("PositionPage.Refresh:45", RuleLog.StatusSeconds,
+                    $"PositionPage.Refresh: returns {returnedAt45} (line 45)");
             }
 
             return returnedAt45;
@@ -241,7 +245,7 @@ internal sealed class PositionPage : IPositionActions
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PositionPage.ShowItems", 2d,
+            ModLog.Every("PositionPage.ShowItems", RuleLog.StatusSeconds,
                 $"PositionPage.ShowItems: {ChestDecorUI.WorkAtt.Count} attachment(s)");
         }
 
@@ -268,7 +272,7 @@ internal sealed class PositionPage : IPositionActions
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PositionPage.NameOf", 2d, $"PositionPage.NameOf(prefab={prefab})");
+            ModLog.Every("PositionPage.NameOf", RuleLog.StatusSeconds, $"PositionPage.NameOf(prefab={prefab})");
         }
 
         AttachEntry entry = AttachCatalog.Find(prefab);
@@ -277,7 +281,8 @@ internal sealed class PositionPage : IPositionActions
                 entry != null && !string.IsNullOrEmpty(entry.DisplayName) ? entry.DisplayName : prefab;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PositionPage.NameOf:62", 2d, $"PositionPage.NameOf: returns {returnedAt62} (line 62)");
+                ModLog.Every("PositionPage.NameOf:62", RuleLog.StatusSeconds,
+                    $"PositionPage.NameOf: returns {returnedAt62} (line 62)");
             }
 
             return returnedAt62;
@@ -335,7 +340,8 @@ internal sealed class PositionPage : IPositionActions
                                PlacementLimits.High(b, k).ToString("0.00");
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PositionPage.Range:319", 2d, $"PositionPage.Range: returns {returnedAt319}");
+            ModLog.Every("PositionPage.Range:319", RuleLog.StatusSeconds,
+                $"PositionPage.Range: returns {returnedAt319}");
         }
 
         return returnedAt319;
@@ -352,7 +358,7 @@ internal sealed class PositionPage : IPositionActions
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PositionPage.KeepInsideLimits:94", 2d,
+                ModLog.Every("PositionPage.KeepInsideLimits:94", RuleLog.StatusSeconds,
                     $"PositionPage.KeepInsideLimits: returns true (line 94) - inputs (a={a}, chest={chest})");
             }
 
@@ -368,7 +374,7 @@ internal sealed class PositionPage : IPositionActions
             bool returnedAt99 = PlacementLimits.Allowed(a.Position, chest);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PositionPage.KeepInsideLimits:99", 2d,
+                ModLog.Every("PositionPage.KeepInsideLimits:99", RuleLog.StatusSeconds,
                     $"PositionPage.KeepInsideLimits: returns {returnedAt99} (line 99)");
             }
 
@@ -380,7 +386,7 @@ internal sealed class PositionPage : IPositionActions
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PositionPage.ValueOf", 2d, $"PositionPage.ValueOf(a={a}, axis={axis})");
+            ModLog.Every("PositionPage.ValueOf", RuleLog.StatusSeconds, $"PositionPage.ValueOf(a={a}, axis={axis})");
         }
 
         switch (axis)
@@ -390,7 +396,7 @@ internal sealed class PositionPage : IPositionActions
                 float returnedAt107 = a.Position.x;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PositionPage.ValueOf:107", 2d,
+                    ModLog.Every("PositionPage.ValueOf:107", RuleLog.StatusSeconds,
                         $"PositionPage.ValueOf: returns {returnedAt107} (line 107)");
                 }
 
@@ -401,7 +407,7 @@ internal sealed class PositionPage : IPositionActions
                 float returnedAt108 = a.Position.y;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PositionPage.ValueOf:108", 2d,
+                    ModLog.Every("PositionPage.ValueOf:108", RuleLog.StatusSeconds,
                         $"PositionPage.ValueOf: returns {returnedAt108} (line 108)");
                 }
 
@@ -412,7 +418,7 @@ internal sealed class PositionPage : IPositionActions
                 float returnedAt109 = a.Position.z;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PositionPage.ValueOf:109", 2d,
+                    ModLog.Every("PositionPage.ValueOf:109", RuleLog.StatusSeconds,
                         $"PositionPage.ValueOf: returns {returnedAt109} (line 109)");
                 }
 
@@ -423,7 +429,7 @@ internal sealed class PositionPage : IPositionActions
                 float returnedAt110 = Wrap360(a.Euler.x);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PositionPage.ValueOf:110", 2d,
+                    ModLog.Every("PositionPage.ValueOf:110", RuleLog.StatusSeconds,
                         $"PositionPage.ValueOf: returns {returnedAt110} (line 110)");
                 }
 
@@ -434,7 +440,7 @@ internal sealed class PositionPage : IPositionActions
                 float returnedAt111 = Wrap360(a.Euler.y);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PositionPage.ValueOf:111", 2d,
+                    ModLog.Every("PositionPage.ValueOf:111", RuleLog.StatusSeconds,
                         $"PositionPage.ValueOf: returns {returnedAt111} (line 111)");
                 }
 
@@ -445,7 +451,7 @@ internal sealed class PositionPage : IPositionActions
                 float returnedAt112 = Wrap360(a.Euler.z);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PositionPage.ValueOf:112", 2d,
+                    ModLog.Every("PositionPage.ValueOf:112", RuleLog.StatusSeconds,
                         $"PositionPage.ValueOf: returns {returnedAt112} (line 112)");
                 }
 
@@ -456,7 +462,7 @@ internal sealed class PositionPage : IPositionActions
                 float returnedAt113 = a.Scale;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PositionPage.ValueOf:113", 2d,
+                    ModLog.Every("PositionPage.ValueOf:113", RuleLog.StatusSeconds,
                         $"PositionPage.ValueOf: returns {returnedAt113} (line 113)");
                 }
 
@@ -471,7 +477,8 @@ internal sealed class PositionPage : IPositionActions
         float returnedAt449 = d < 0f ? d + 360f : d;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PositionPage.Wrap360:449", 2d, $"PositionPage.Wrap360: returns {returnedAt449}");
+            ModLog.Every("PositionPage.Wrap360:449", RuleLog.StatusSeconds,
+                $"PositionPage.Wrap360: returns {returnedAt449}");
         }
 
         return returnedAt449;

@@ -1,3 +1,5 @@
+// ProduceCatalog.cs - works out what the Produce filter holds
+
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
@@ -51,7 +53,7 @@ internal static class ProduceCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Sapling.Collect", 2d, $"Sapling.Collect(db={db}, excluded={excluded})");
+            ModLog.Every("Sapling.Collect", RuleLog.StatusSeconds, $"Sapling.Collect(db={db}, excluded={excluded})");
         }
 
         var info = new ProduceInfo();
@@ -71,7 +73,8 @@ internal static class ProduceCatalog
             ProduceInfo returnedAt72 = info;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.Collect:72", 2d, $"Sapling.Collect: returns {returnedAt72} (line 72)");
+                ModLog.Every("Sapling.Collect:72", RuleLog.StatusSeconds,
+                    $"Sapling.Collect: returns {returnedAt72} (line 72)");
             }
 
             return returnedAt72;
@@ -364,7 +367,8 @@ internal static class ProduceCatalog
             ProduceInfo returnedAt267 = info;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.Collect:267", 2d, $"Sapling.Collect: returns {returnedAt267} (line 267)");
+                ModLog.Every("Sapling.Collect:267", RuleLog.StatusSeconds,
+                    $"Sapling.Collect: returns {returnedAt267} (line 267)");
             }
 
             return returnedAt267;
@@ -375,14 +379,15 @@ internal static class ProduceCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Sapling.AddPlant", 2d, $"Sapling.AddPlant(info={info}, taken={taken}, plant={plant})");
+            ModLog.Every("Sapling.AddPlant", RuleLog.StatusSeconds,
+                $"Sapling.AddPlant(info={info}, taken={taken}, plant={plant})");
         }
 
         if (plant.Object == null || plant.CostItem == null || plant.CostAmount <= 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.AddPlant:273", 2d,
+                ModLog.Every("Sapling.AddPlant:273", RuleLog.StatusSeconds,
                     $"Sapling.AddPlant: returns (line 273) - inputs (info={info}, taken={taken}, plant={plant})");
             }
 
@@ -393,7 +398,7 @@ internal static class ProduceCatalog
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.AddPlant:274", 2d,
+                ModLog.Every("Sapling.AddPlant:274", RuleLog.StatusSeconds,
                     $"Sapling.AddPlant: returns (line 274) - inputs (info={info}, taken={taken}, plant={plant})");
             }
 
@@ -408,7 +413,7 @@ internal static class ProduceCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Sapling.FirstRequirement", 2d, $"Sapling.FirstRequirement(piece={piece})");
+            ModLog.Every("Sapling.FirstRequirement", RuleLog.StatusSeconds, $"Sapling.FirstRequirement(piece={piece})");
         }
 
         amount = 0;
@@ -416,7 +421,7 @@ internal static class ProduceCatalog
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.FirstRequirement:284", 2d,
+                ModLog.Every("Sapling.FirstRequirement:284", RuleLog.StatusSeconds,
                     $"Sapling.FirstRequirement: returns null (line 284) - inputs (piece={piece})");
             }
 
@@ -440,7 +445,7 @@ internal static class ProduceCatalog
                 GameObject returnedAt292 = req.m_resItem.gameObject;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Sapling.FirstRequirement:292", 2d,
+                    ModLog.Every("Sapling.FirstRequirement:292", RuleLog.StatusSeconds,
                         $"Sapling.FirstRequirement: returns {returnedAt292} (line 292)");
                 }
 
@@ -451,7 +456,7 @@ internal static class ProduceCatalog
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.FirstRequirement:294", 2d,
+                ModLog.Every("Sapling.FirstRequirement:294", RuleLog.StatusSeconds,
                     $"Sapling.FirstRequirement: returns null (line 294) - inputs (piece={piece})");
             }
 
@@ -474,7 +479,7 @@ internal static class ProduceCatalog
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Sapling.FirstName", 2d,
+            ModLog.Every("Sapling.FirstName", RuleLog.StatusSeconds,
                 $"Sapling.FirstName: returns {name} - piece={pieceName}, plant={plantName}, fallback={fallback}");
         }
 
@@ -485,14 +490,14 @@ internal static class ProduceCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Sapling.ItemNameOf", 2d, $"Sapling.ItemNameOf(item={item})");
+            ModLog.Every("Sapling.ItemNameOf", RuleLog.StatusSeconds, $"Sapling.ItemNameOf(item={item})");
         }
 
         if (item == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.ItemNameOf:300", 2d,
+                ModLog.Every("Sapling.ItemNameOf:300", RuleLog.StatusSeconds,
                     $"Sapling.ItemNameOf: returns null (line 300) - inputs (item={item})");
             }
 
@@ -504,7 +509,7 @@ internal static class ProduceCatalog
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.ItemNameOf:302", 2d,
+                ModLog.Every("Sapling.ItemNameOf:302", RuleLog.StatusSeconds,
                     $"Sapling.ItemNameOf: returns null (line 302) - inputs (item={item})");
             }
 
@@ -516,7 +521,8 @@ internal static class ProduceCatalog
             string returnedAt304 = string.IsNullOrEmpty(key) ? null : key;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.ItemNameOf:304", 2d, $"Sapling.ItemNameOf: returns {returnedAt304} (line 304)");
+                ModLog.Every("Sapling.ItemNameOf:304", RuleLog.StatusSeconds,
+                    $"Sapling.ItemNameOf: returns {returnedAt304} (line 304)");
             }
 
             return returnedAt304;
@@ -527,14 +533,14 @@ internal static class ProduceCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Sapling.IconOf", 2d, $"Sapling.IconOf(item={item})");
+            ModLog.Every("Sapling.IconOf", RuleLog.StatusSeconds, $"Sapling.IconOf(item={item})");
         }
 
         if (item == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.IconOf:310", 2d,
+                ModLog.Every("Sapling.IconOf:310", RuleLog.StatusSeconds,
                     $"Sapling.IconOf: returns null (line 310) - inputs (item={item})");
             }
 
@@ -546,7 +552,7 @@ internal static class ProduceCatalog
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.IconOf:312", 2d,
+                ModLog.Every("Sapling.IconOf:312", RuleLog.StatusSeconds,
                     $"Sapling.IconOf: returns null (line 312) - inputs (item={item})");
             }
 
@@ -558,7 +564,8 @@ internal static class ProduceCatalog
             Sprite returnedAt314 = icons != null && icons.Length > 0 ? icons[0] : null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.IconOf:314", 2d, $"Sapling.IconOf: returns {returnedAt314} (line 314)");
+                ModLog.Every("Sapling.IconOf:314", RuleLog.StatusSeconds,
+                    $"Sapling.IconOf: returns {returnedAt314} (line 314)");
             }
 
             return returnedAt314;
@@ -570,7 +577,7 @@ internal static class ProduceCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Sapling.IsFood", 2d, $"Sapling.IsFood(item={item})");
+            ModLog.Every("Sapling.IsFood", RuleLog.StatusSeconds, $"Sapling.IsFood(item={item})");
         }
 
         ItemDrop drop = item.GetComponent<ItemDrop>();
@@ -578,7 +585,7 @@ internal static class ProduceCatalog
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.IsFood:322", 2d,
+                ModLog.Every("Sapling.IsFood:322", RuleLog.StatusSeconds,
                     $"Sapling.IsFood: returns false (line 322) - inputs (item={item})");
             }
 
@@ -594,7 +601,7 @@ internal static class ProduceCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Sapling.Contains", 2d, $"Sapling.Contains(text={text}, part={part})");
+            ModLog.Every("Sapling.Contains", RuleLog.StatusSeconds, $"Sapling.Contains(text={text}, part={part})");
         }
 
         {
@@ -602,7 +609,8 @@ internal static class ProduceCatalog
                                  text.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Sapling.Contains:332", 2d, $"Sapling.Contains: returns {returnedAt332} (line 332)");
+                ModLog.Every("Sapling.Contains:332", RuleLog.StatusSeconds,
+                    $"Sapling.Contains: returns {returnedAt332} (line 332)");
             }
 
             return returnedAt332;

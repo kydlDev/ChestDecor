@@ -1,3 +1,5 @@
+// AttachEntry.cs - one thing that can be attached to a chest
+
 using UnityEngine;
 
 namespace ChestDecor;

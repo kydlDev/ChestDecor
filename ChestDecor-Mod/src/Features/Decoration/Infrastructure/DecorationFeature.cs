@@ -1,3 +1,5 @@
+// DecorationFeature.cs - chests get the decorator, the Decorate hotkey / hover hint and the editor window
+
 using ChestDecor.Core;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -18,7 +20,8 @@ internal sealed class DecorationFeature : IFeature
         bool returnedAt17 = ModSettings.On;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DecorationFeature.IsEnabled:17", 2d, $"DecorationFeature.IsEnabled: returns {returnedAt17}");
+            ModLog.Every("DecorationFeature.IsEnabled:17", RuleLog.StatusSeconds,
+                $"DecorationFeature.IsEnabled: returns {returnedAt17}");
         }
 
         return returnedAt17;

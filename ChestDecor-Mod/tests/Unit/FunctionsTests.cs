@@ -1,3 +1,5 @@
+// FunctionsTests.cs - PROJECT_RULES 11 (user, 2026-10-30): a functionality works only when EnableMod AND its own ...
+
 namespace ChestDecor.Tests.Unit;
 
 /// <summary>

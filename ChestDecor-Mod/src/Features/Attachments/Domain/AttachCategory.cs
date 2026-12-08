@@ -1,3 +1,5 @@
+// AttachCategory.cs - everything traders sell, plus the valuables: gems (prefab name contains "gem") and the items ...
+
 using System;
 
 namespace ChestDecor;

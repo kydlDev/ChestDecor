@@ -1,3 +1,5 @@
+// PlantInfo.cs - one plant or bush that can be attached to a chest: what is shown, and what "planting" it costs
+
 using UnityEngine;
 
 namespace ChestDecor;

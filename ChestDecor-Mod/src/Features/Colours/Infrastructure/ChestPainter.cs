@@ -1,3 +1,5 @@
+// ChestPainter.cs - the colours on a chest's materials (split from ChestDecorator, class-size rule): material ...
+
 using System.Collections.Generic;
 using ChestDecor.Core;
 using KydlCore.Common;
@@ -24,7 +26,7 @@ internal sealed class ChestPainter
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestPainter.ChestPainter", 2d,
+            ModLog.Every("ChestPainter.ChestPainter", RuleLog.StatusSeconds,
                 $"ChestPainter.ChestPainter(renderers={renderers}, zones={zones})");
         }
 
@@ -40,7 +42,7 @@ internal sealed class ChestPainter
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestPainter.Paint", 2d, $"ChestPainter.Paint(colors={colors})");
+            ModLog.Every("ChestPainter.Paint", RuleLog.StatusSeconds, $"ChestPainter.Paint(colors={colors})");
         }
 
         var usedOriginals = new HashSet<Material>();
@@ -128,7 +130,7 @@ internal sealed class ChestPainter
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestPainter.BuildReplacement", 2d,
+            ModLog.Every("ChestPainter.BuildReplacement", RuleLog.StatusSeconds,
                 $"ChestPainter.BuildReplacement(key={key}, original={original}, colors={colors})");
         }
 
@@ -156,7 +158,7 @@ internal sealed class ChestPainter
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChestPainter.BuildReplacement:97", 2d,
+                    ModLog.Every("ChestPainter.BuildReplacement:97", RuleLog.StatusSeconds,
                         $"ChestPainter.BuildReplacement: returns null (line 97) - inputs (key={key}, " +
                         $"original={original}, colors={colors})");
                 }
@@ -170,7 +172,7 @@ internal sealed class ChestPainter
                 Material returnedAt101 = zoneClone;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChestPainter.BuildReplacement:101", 2d,
+                    ModLog.Every("ChestPainter.BuildReplacement:101", RuleLog.StatusSeconds,
                         $"ChestPainter.BuildReplacement: returns {returnedAt101} (line 101)");
                 }
 
@@ -182,7 +184,7 @@ internal sealed class ChestPainter
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestPainter.BuildReplacement:104", 2d,
+                ModLog.Every("ChestPainter.BuildReplacement:104", RuleLog.StatusSeconds,
                     $"ChestPainter.BuildReplacement: returns null (line 104) - inputs (key={key}, " +
                     $"original={original}, colors={colors})");
             }
@@ -196,7 +198,7 @@ internal sealed class ChestPainter
             Material returnedAt108 = clone;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestPainter.BuildReplacement:108", 2d,
+                ModLog.Every("ChestPainter.BuildReplacement:108", RuleLog.StatusSeconds,
                     $"ChestPainter.BuildReplacement: returns {returnedAt108} (line 108)");
             }
 
@@ -209,7 +211,7 @@ internal sealed class ChestPainter
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestPainter.ConfigureBaked", 2d,
+            ModLog.Every("ChestPainter.ConfigureBaked", RuleLog.StatusSeconds,
                 $"ChestPainter.ConfigureBaked(clone={clone}, original={original}, map={map}, zone0={zone0}, " +
                 $"zone1={zone1})");
         }
@@ -258,7 +260,7 @@ internal sealed class ChestPainter
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestPainter.ConfigureClone", 2d,
+            ModLog.Every("ChestPainter.ConfigureClone", RuleLog.StatusSeconds,
                 $"ChestPainter.ConfigureClone(clone={clone}, original={original}, part={part})");
         }
 
@@ -287,7 +289,7 @@ internal sealed class ChestPainter
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestPainter.GetClone", 2d, $"ChestPainter.GetClone(original={original})");
+            ModLog.Every("ChestPainter.GetClone", RuleLog.StatusSeconds, $"ChestPainter.GetClone(original={original})");
         }
 
         if (!_clones.TryGetValue(original, out Material clone) || clone == null)
@@ -301,7 +303,7 @@ internal sealed class ChestPainter
             Material returnedAt183 = clone;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestPainter.GetClone:183", 2d,
+                ModLog.Every("ChestPainter.GetClone:183", RuleLog.StatusSeconds,
                     $"ChestPainter.GetClone: returns {returnedAt183} (line 183)");
             }
 

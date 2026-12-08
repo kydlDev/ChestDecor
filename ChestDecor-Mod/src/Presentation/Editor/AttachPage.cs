@@ -1,3 +1,5 @@
+// AttachPage.cs - the "Attach items" tab, game side: category filter (KY-Items only while one of the user's own ...
+
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
@@ -78,7 +80,7 @@ internal sealed class AttachPage : IAttachActions
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPage.Attach:154", 2d,
+                ModLog.Every("AttachPage.Attach:154", RuleLog.StatusSeconds,
                     $"AttachPage.Attach: returns (line 154) - inputs (row={row})");
             }
 
@@ -91,7 +93,7 @@ internal sealed class AttachPage : IAttachActions
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPage.Attach:157", 2d,
+                ModLog.Every("AttachPage.Attach:157", RuleLog.StatusSeconds,
                     $"AttachPage.Attach: returns (line 157) - inputs (row={row})");
             }
 
@@ -112,7 +114,7 @@ internal sealed class AttachPage : IAttachActions
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachPage.Attach:161", 2d,
+                    ModLog.Every("AttachPage.Attach:161", RuleLog.StatusSeconds,
                         $"AttachPage.Attach: returns (line 161) - inputs (row={row})");
                 }
 
@@ -126,7 +128,7 @@ internal sealed class AttachPage : IAttachActions
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachPage.Attach:162", 2d,
+                    ModLog.Every("AttachPage.Attach:162", RuleLog.StatusSeconds,
                         $"AttachPage.Attach: returns (line 162) - inputs (row={row})");
                 }
 
@@ -142,7 +144,7 @@ internal sealed class AttachPage : IAttachActions
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachPage.Attach:168", 2d,
+                    ModLog.Every("AttachPage.Attach:168", RuleLog.StatusSeconds,
                         $"AttachPage.Attach: returns (line 168) - inputs (row={row})");
                 }
 
@@ -181,7 +183,7 @@ internal sealed class AttachPage : IAttachActions
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachPage.Attach:192", 2d,
+                    ModLog.Every("AttachPage.Attach:192", RuleLog.StatusSeconds,
                         $"AttachPage.Attach: returns (line 192) - inputs (row={row})");
                 }
 
@@ -224,14 +226,14 @@ internal sealed class AttachPage : IAttachActions
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachPage.Tick", 2d, $"AttachPage.Tick: page open={_page != null}");
+            ModLog.Every("AttachPage.Tick", RuleLog.StatusSeconds, $"AttachPage.Tick: page open={_page != null}");
         }
 
         if (_page == null || !_page._built || ChestDecorUI.Tab != ChestDecorTab.Attach)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPage.Tick:53", 2d,
+                ModLog.Every("AttachPage.Tick:53", RuleLog.StatusSeconds,
                     $"AttachPage.Tick: returns (line 53) - when _page == null || !_page._built || ChestDecorUI.Tab " +
                     $"!= ChestDecorTab.Attach: _page={_page}, ChestDecorUI.Tab={ChestDecorUI.Tab}, " +
                     $"ChestDecorTab.Attach={ChestDecorTab.Attach}");
@@ -244,7 +246,7 @@ internal sealed class AttachPage : IAttachActions
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPage.Tick:54", 2d,
+                ModLog.Every("AttachPage.Tick:54", RuleLog.StatusSeconds,
                     $"AttachPage.Tick: returns (line 54) - when Time.unscaledTime < _page._nextRefresh: " +
                     $"Time.unscaledTime={Time.unscaledTime}, _page._nextRefresh={_page._nextRefresh}");
             }
@@ -259,7 +261,7 @@ internal sealed class AttachPage : IAttachActions
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachPage.CategoryOf", 2d, $"AttachPage.CategoryOf(id={id})");
+            ModLog.Every("AttachPage.CategoryOf", RuleLog.StatusSeconds, $"AttachPage.CategoryOf(id={id})");
         }
 
         if (id == KyFilterId)
@@ -267,7 +269,7 @@ internal sealed class AttachPage : IAttachActions
             AttachCategory returnedAt61 = AttachCategory.KyItems;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPage.CategoryOf:61", 2d,
+                ModLog.Every("AttachPage.CategoryOf:61", RuleLog.StatusSeconds,
                     $"AttachPage.CategoryOf: returns {returnedAt61} (line 61)");
             }
 
@@ -279,7 +281,7 @@ internal sealed class AttachPage : IAttachActions
             AttachCategory returnedAt63 = i >= 0 ? FilterValues[i] : AttachCategory.None;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPage.CategoryOf:63", 2d,
+                ModLog.Every("AttachPage.CategoryOf:63", RuleLog.StatusSeconds,
                     $"AttachPage.CategoryOf: returns {returnedAt63} (line 63)");
             }
 
@@ -295,7 +297,7 @@ internal sealed class AttachPage : IAttachActions
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPage.RefreshList:69", 2d,
+                ModLog.Every("AttachPage.RefreshList:69", RuleLog.StatusSeconds,
                     $"AttachPage.RefreshList: returns 0 (line 69) - when _page == null || Decor == null: " +
                     $"_page={_page}, Decor={Decor}");
             }
@@ -362,7 +364,7 @@ internal sealed class AttachPage : IAttachActions
             int returnedAt96 = p._filtered.Count;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPage.RefreshList:96", 2d,
+                ModLog.Every("AttachPage.RefreshList:96", RuleLog.StatusSeconds,
                     $"AttachPage.RefreshList: returns {returnedAt96} (line 96)");
             }
 
@@ -375,7 +377,7 @@ internal sealed class AttachPage : IAttachActions
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachPage.RefreshRows", 2d,
+            ModLog.Every("AttachPage.RefreshRows", RuleLog.StatusSeconds,
                 $"AttachPage.RefreshRows: page open={_page != null}, refresh " +
                 $"every {ModSettings.AttachRefreshSeconds.Value} s");
         }
@@ -384,7 +386,7 @@ internal sealed class AttachPage : IAttachActions
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPage.RefreshRows:103", 2d,
+                ModLog.Every("AttachPage.RefreshRows:103", RuleLog.StatusSeconds,
                     $"AttachPage.RefreshRows: returns 0 (line 103) - when _page == null || Decor == null || " +
                     $"!_page._built: _page={_page}, Decor={Decor}");
             }
@@ -422,7 +424,7 @@ internal sealed class AttachPage : IAttachActions
             int returnedAt127 = shown;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPage.RefreshRows:127", 2d,
+                ModLog.Every("AttachPage.RefreshRows:127", RuleLog.StatusSeconds,
                     $"AttachPage.RefreshRows: returns {returnedAt127} (line 127)");
             }
 

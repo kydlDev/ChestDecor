@@ -1,3 +1,5 @@
+// CostKind.cs - what the player pays to attach an entry
+
 namespace ChestDecor;
 
 /// <summary>What the player pays to attach an entry.</summary>

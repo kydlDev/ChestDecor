@@ -1,3 +1,5 @@
+// ChestAttachmentView.cs - the attached items as they are SHOWN on one chest (split from ChestDecorator, ...
+
 using System.Collections.Generic;
 using ChestDecor.Core;
 using KydlCore.Common;
@@ -24,7 +26,7 @@ internal sealed class ChestAttachmentView
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachmentView.ChestAttachmentView", 2d,
+            ModLog.Every("ChestAttachmentView.ChestAttachmentView", RuleLog.StatusSeconds,
                 $"ChestAttachmentView.ChestAttachmentView(owner={owner})");
         }
 
@@ -101,7 +103,7 @@ internal sealed class ChestAttachmentView
         bool returnedAt95 = _attachRoot != null && t != null && t.IsChildOf(_attachRoot);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachmentView.IsAttachment:95", 2d,
+            ModLog.Every("ChestAttachmentView.IsAttachment:95", RuleLog.StatusSeconds,
                 $"ChestAttachmentView.IsAttachment: returns {returnedAt95}");
         }
 
@@ -116,7 +118,7 @@ internal sealed class ChestAttachmentView
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachmentView.ShowAttachments", 2d,
+            ModLog.Every("ChestAttachmentView.ShowAttachments", RuleLog.StatusSeconds,
                 $"ChestAttachmentView.ShowAttachments(list={list})");
         }
 
@@ -143,7 +145,7 @@ internal sealed class ChestAttachmentView
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachmentView.ShowAttachments:43", 2d,
+                ModLog.Every("ChestAttachmentView.ShowAttachments:43", RuleLog.StatusSeconds,
                     $"ChestAttachmentView.ShowAttachments: returns (line 43) - inputs (list={list})");
             }
 
@@ -192,7 +194,7 @@ internal sealed class ChestAttachmentView
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachmentView.EnsureAttachRoot", 2d,
+            ModLog.Every("ChestAttachmentView.EnsureAttachRoot", RuleLog.StatusSeconds,
                 $"ChestAttachmentView.EnsureAttachRoot: root exists={_attachRoot != null}");
         }
 
@@ -200,7 +202,7 @@ internal sealed class ChestAttachmentView
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachmentView.EnsureAttachRoot:77", 2d,
+                ModLog.Every("ChestAttachmentView.EnsureAttachRoot:77", RuleLog.StatusSeconds,
                     $"ChestAttachmentView.EnsureAttachRoot: returns (line 77) - when _attachRoot != null: " +
                     $"_attachRoot={_attachRoot}");
             }
@@ -218,7 +220,8 @@ internal sealed class ChestAttachmentView
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachmentView.BuildHolder", 2d, $"ChestAttachmentView.BuildHolder(a={a})");
+            ModLog.Every("ChestAttachmentView.BuildHolder", RuleLog.StatusSeconds,
+                $"ChestAttachmentView.BuildHolder(a={a})");
         }
 
         GameObject prefab = AttachCatalog.ResolvePrefab(a.Prefab);
@@ -228,7 +231,7 @@ internal sealed class ChestAttachmentView
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChestAttachmentView.BuildHolder:92", 2d,
+                    ModLog.Every("ChestAttachmentView.BuildHolder:92", RuleLog.StatusSeconds,
                         $"ChestAttachmentView.BuildHolder: returns null (line 92) - inputs (a={a})");
                 }
 
@@ -243,7 +246,7 @@ internal sealed class ChestAttachmentView
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChestAttachmentView.BuildHolder:99", 2d,
+                    ModLog.Every("ChestAttachmentView.BuildHolder:99", RuleLog.StatusSeconds,
                         $"ChestAttachmentView.BuildHolder: returns null (line 99) - inputs (a={a})");
                 }
 
@@ -255,7 +258,7 @@ internal sealed class ChestAttachmentView
             Transform returnedAt102 = AttachVisuals.Build(model, a.Prefab, _attachRoot, _attachRoot.gameObject.layer);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachmentView.BuildHolder:102", 2d,
+                ModLog.Every("ChestAttachmentView.BuildHolder:102", RuleLog.StatusSeconds,
                     $"ChestAttachmentView.BuildHolder: returns {returnedAt102} (line 102)");
             }
 
@@ -275,7 +278,7 @@ internal sealed class ChestAttachmentView
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachmentView.PlaceHolder", 2d,
+            ModLog.Every("ChestAttachmentView.PlaceHolder", RuleLog.StatusSeconds,
                 $"ChestAttachmentView.PlaceHolder(holder={holder}, a={a})");
         }
 
@@ -283,7 +286,7 @@ internal sealed class ChestAttachmentView
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachmentView.PlaceHolder:114", 2d,
+                ModLog.Every("ChestAttachmentView.PlaceHolder:114", RuleLog.StatusSeconds,
                     $"ChestAttachmentView.PlaceHolder: returns (line 114) - inputs (holder={holder}, a={a})");
             }
 
@@ -305,7 +308,7 @@ internal sealed class ChestAttachmentView
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachmentView.ExtentOf", 2d, $"ChestAttachmentView.ExtentOf(a={a})");
+            ModLog.Every("ChestAttachmentView.ExtentOf", RuleLog.StatusSeconds, $"ChestAttachmentView.ExtentOf(a={a})");
         }
 
         if (a == null)
@@ -313,7 +316,7 @@ internal sealed class ChestAttachmentView
             var returnedAt171 = new Bounds(Vector3.zero, Vector3.zero);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachmentView.ExtentOf:171", 2d,
+                ModLog.Every("ChestAttachmentView.ExtentOf:171", RuleLog.StatusSeconds,
                     $"ChestAttachmentView.ExtentOf: returns {returnedAt171} (line 171)");
             }
 
@@ -326,7 +329,7 @@ internal sealed class ChestAttachmentView
             var returnedAt174 = new Bounds(Vector3.zero, Vector3.zero);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachmentView.ExtentOf:174", 2d,
+                ModLog.Every("ChestAttachmentView.ExtentOf:174", RuleLog.StatusSeconds,
                     $"ChestAttachmentView.ExtentOf: returns {returnedAt174} (line 174)");
             }
 
@@ -339,7 +342,7 @@ internal sealed class ChestAttachmentView
             var returnedAt177 = new Bounds(Vector3.zero, Vector3.zero);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachmentView.ExtentOf:177", 2d,
+                ModLog.Every("ChestAttachmentView.ExtentOf:177", RuleLog.StatusSeconds,
                     $"ChestAttachmentView.ExtentOf: returns {returnedAt177} (line 177)");
             }
 
@@ -352,7 +355,7 @@ internal sealed class ChestAttachmentView
             Bounds returnedAt181 = model.ExtentAround(Quaternion.Euler(a.Euler), scale);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachmentView.ExtentOf:181", 2d,
+                ModLog.Every("ChestAttachmentView.ExtentOf:181", RuleLog.StatusSeconds,
                     $"ChestAttachmentView.ExtentOf: returns {returnedAt181} (line 181)");
             }
 
@@ -404,7 +407,7 @@ internal sealed class ChestAttachmentView
             ChestAttachment returnedAt217 = attachment;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachmentView.CreateDefault:217", 2d,
+                ModLog.Every("ChestAttachmentView.CreateDefault:217", RuleLog.StatusSeconds,
                     $"ChestAttachmentView.CreateDefault: returns {returnedAt217} (line 217)");
             }
 

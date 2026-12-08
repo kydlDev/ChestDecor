@@ -1,3 +1,5 @@
+// ChestDecorUI.cs - the decorate window, GAME side: opens and closes it, owns the state the pages share (the ...
+
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
@@ -69,7 +71,7 @@ internal static class ChestDecorUI
         string returnedAt69 = Loc.T(key);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorUI.T:69", 2d, $"ChestDecorUI.T: returns {returnedAt69}");
+            ModLog.Every("ChestDecorUI.T:69", RuleLog.StatusSeconds, $"ChestDecorUI.T: returns {returnedAt69}");
         }
 
         return returnedAt69;
@@ -81,7 +83,7 @@ internal static class ChestDecorUI
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorUI.PanelPoint", 2d, $"ChestDecorUI.PanelPoint(panel={panel})");
+            ModLog.Every("ChestDecorUI.PanelPoint", RuleLog.StatusSeconds, $"ChestDecorUI.PanelPoint(panel={panel})");
         }
 
         Vector3 m = Input.mousePosition;
@@ -89,7 +91,7 @@ internal static class ChestDecorUI
             Vector2 returnedAt50 = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(m.x, Screen.height - m.y));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestDecorUI.PanelPoint:50", 2d,
+                ModLog.Every("ChestDecorUI.PanelPoint:50", RuleLog.StatusSeconds,
                     $"ChestDecorUI.PanelPoint: returns {returnedAt50} (line 50)");
             }
 
@@ -103,7 +105,7 @@ internal static class ChestDecorUI
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorUI.PointerOverWindow", 2d,
+            ModLog.Every("ChestDecorUI.PointerOverWindow", RuleLog.StatusSeconds,
                 $"ChestDecorUI.PointerOverWindow: window open={_view != null}");
         }
 
@@ -111,7 +113,7 @@ internal static class ChestDecorUI
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestDecorUI.PointerOverWindow:57", 2d,
+                ModLog.Every("ChestDecorUI.PointerOverWindow:57", RuleLog.StatusSeconds,
                     $"ChestDecorUI.PointerOverWindow: returns false (line 57) - when !IsOpen || _view == null || " +
                     $"_view.Window.panel == null: IsOpen={IsOpen}, _view={_view}");
             }
@@ -124,7 +126,7 @@ internal static class ChestDecorUI
             bool returnedAt59 = _view.Window.worldBound.Contains(p);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestDecorUI.PointerOverWindow:59", 2d,
+                ModLog.Every("ChestDecorUI.PointerOverWindow:59", RuleLog.StatusSeconds,
                     $"ChestDecorUI.PointerOverWindow: returns {returnedAt59} (line 59)");
             }
 
@@ -136,7 +138,8 @@ internal static class ChestDecorUI
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorUI.Focused", 2d, $"ChestDecorUI.Focused: window open={_view != null}");
+            ModLog.Every("ChestDecorUI.Focused", RuleLog.StatusSeconds,
+                $"ChestDecorUI.Focused: window open={_view != null}");
         }
 
         IPanel panel = _view != null ? _view.Window.panel : null;
@@ -146,7 +149,8 @@ internal static class ChestDecorUI
                 : null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestDecorUI.Focused:66", 2d, $"ChestDecorUI.Focused: returns {returnedAt66} (line 66)");
+                ModLog.Every("ChestDecorUI.Focused:66", RuleLog.StatusSeconds,
+                    $"ChestDecorUI.Focused: returns {returnedAt66} (line 66)");
             }
 
             return returnedAt66;
@@ -252,7 +256,7 @@ internal static class ChestDecorUI
                     VisualElement returnedAt123 = _view.Window;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ChestDecorUI.Open:123", 2d,
+                        ModLog.Every("ChestDecorUI.Open:123", RuleLog.StatusSeconds,
                             $"ChestDecorUI.Open: returns {returnedAt123} (line 123)");
                     }
 
@@ -280,14 +284,15 @@ internal static class ChestDecorUI
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorUI.Close", 2d, $"ChestDecorUI.Close: window open={_view != null}");
+            ModLog.Every("ChestDecorUI.Close", RuleLog.StatusSeconds,
+                $"ChestDecorUI.Close: window open={_view != null}");
         }
 
         if (!IsOpen)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestDecorUI.Close:140", 2d,
+                ModLog.Every("ChestDecorUI.Close:140", RuleLog.StatusSeconds,
                     $"ChestDecorUI.Close: returns (line 140) - when !IsOpen: IsOpen={IsOpen}");
             }
 
@@ -404,7 +409,7 @@ internal static class ChestDecorUI
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestDecorUI.Tick:187", 2d,
+                ModLog.Every("ChestDecorUI.Tick:187", RuleLog.StatusSeconds,
                     $"ChestDecorUI.Tick: returns (line 187) - when !IsOpen: IsOpen={IsOpen}");
             }
 
@@ -454,7 +459,7 @@ internal static class ChestDecorUI
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ChestDecorUI.Tick:204", 2d,
+                        ModLog.Every("ChestDecorUI.Tick:204", RuleLog.StatusSeconds,
                             $"ChestDecorUI.Tick: returns (line 204) - window closed, open now={IsOpen}");
                     }
 
@@ -566,7 +571,7 @@ internal static class ChestDecorUI
         bool returnedAt559 = CanWriteToChest() && AttachmentsUnchanged();
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorUI.CanChangeAttachments:559", 2d,
+            ModLog.Every("ChestDecorUI.CanChangeAttachments:559", RuleLog.StatusSeconds,
                 $"ChestDecorUI.CanChangeAttachments: returns {returnedAt559}");
         }
 
@@ -577,7 +582,8 @@ internal static class ChestDecorUI
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorUI.ChestName", 2d, $"ChestDecorUI.ChestName: chest={Decor != null}");
+            ModLog.Every("ChestDecorUI.ChestName", RuleLog.StatusSeconds,
+                $"ChestDecorUI.ChestName: chest={Decor != null}");
         }
 
         string raw = Decor != null && Decor.Container != null ? Decor.Container.m_name : "";
@@ -585,7 +591,7 @@ internal static class ChestDecorUI
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestDecorUI.ChestName:261", 2d,
+                ModLog.Every("ChestDecorUI.ChestName:261", RuleLog.StatusSeconds,
                     $"ChestDecorUI.ChestName: returns \"Chest\" (line 261) - no container name " +
                     $"(decor={Decor != null})");
             }
@@ -597,7 +603,7 @@ internal static class ChestDecorUI
             string returnedAt262 = Localization.instance != null ? Localization.instance.Localize(raw) : raw;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestDecorUI.ChestName:262", 2d,
+                ModLog.Every("ChestDecorUI.ChestName:262", RuleLog.StatusSeconds,
                     $"ChestDecorUI.ChestName: returns {returnedAt262} (line 262)");
             }
 

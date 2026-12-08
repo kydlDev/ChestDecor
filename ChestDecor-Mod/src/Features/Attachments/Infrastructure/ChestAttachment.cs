@@ -1,3 +1,5 @@
+// ChestAttachment.cs - one item attached to a chest: which prefab to show and where it sits, in the chest's own ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -46,7 +48,7 @@ public sealed class ChestAttachment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachment.Clone", 2d,
+            ModLog.Every("ChestAttachment.Clone", RuleLog.StatusSeconds,
                 $"ChestAttachment.Clone: cost entries={(Cost != null ? Cost.Count : 0)}");
         }
 
@@ -60,7 +62,7 @@ public sealed class ChestAttachment
             ChestAttachment returnedAt49 = copy;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachment.Clone:49", 2d,
+                ModLog.Every("ChestAttachment.Clone:49", RuleLog.StatusSeconds,
                     $"ChestAttachment.Clone: returns {returnedAt49} (line 49)");
             }
 
@@ -96,7 +98,8 @@ public sealed class ChestAttachment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachment.CloneList", 2d, $"ChestAttachment.CloneList(source={source})");
+            ModLog.Every("ChestAttachment.CloneList", RuleLog.StatusSeconds,
+                $"ChestAttachment.CloneList(source={source})");
         }
 
         var result = new List<ChestAttachment>();
@@ -105,7 +108,7 @@ public sealed class ChestAttachment
             List<ChestAttachment> returnedAt65 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachment.CloneList:65", 2d,
+                ModLog.Every("ChestAttachment.CloneList:65", RuleLog.StatusSeconds,
                     $"ChestAttachment.CloneList: returns {returnedAt65} (line 65)");
             }
 
@@ -121,7 +124,7 @@ public sealed class ChestAttachment
             List<ChestAttachment> returnedAt67 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachment.CloneList:67", 2d,
+                ModLog.Every("ChestAttachment.CloneList:67", RuleLog.StatusSeconds,
                     $"ChestAttachment.CloneList: returns {returnedAt67} (line 67)");
             }
 
@@ -140,14 +143,14 @@ public sealed class ChestAttachment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachment.Serialize", 2d, $"ChestAttachment.Serialize(list={list})");
+            ModLog.Every("ChestAttachment.Serialize", RuleLog.StatusSeconds, $"ChestAttachment.Serialize(list={list})");
         }
 
         if (list == null || list.Count == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachment.Serialize:80", 2d,
+                ModLog.Every("ChestAttachment.Serialize:80", RuleLog.StatusSeconds,
                     $"ChestAttachment.Serialize: returns \"\" (line 80) - inputs (list={list})");
             }
 
@@ -186,7 +189,7 @@ public sealed class ChestAttachment
             string returnedAt94 = sb.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachment.Serialize:94", 2d,
+                ModLog.Every("ChestAttachment.Serialize:94", RuleLog.StatusSeconds,
                     $"ChestAttachment.Serialize: returns {returnedAt94} (line 94)");
             }
 
@@ -198,7 +201,8 @@ public sealed class ChestAttachment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachment.SerializeCost", 2d, $"ChestAttachment.SerializeCost(cost={cost})");
+            ModLog.Every("ChestAttachment.SerializeCost", RuleLog.StatusSeconds,
+                $"ChestAttachment.SerializeCost(cost={cost})");
         }
 
         var sb = new StringBuilder();
@@ -223,7 +227,7 @@ public sealed class ChestAttachment
             string returnedAt109 = sb.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachment.SerializeCost:109", 2d,
+                ModLog.Every("ChestAttachment.SerializeCost:109", RuleLog.StatusSeconds,
                     $"ChestAttachment.SerializeCost: returns {returnedAt109} (line 109)");
             }
 
@@ -235,7 +239,7 @@ public sealed class ChestAttachment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachment.ParseCost", 2d, $"ChestAttachment.ParseCost(text={text})");
+            ModLog.Every("ChestAttachment.ParseCost", RuleLog.StatusSeconds, $"ChestAttachment.ParseCost(text={text})");
         }
 
         var result = new List<PaidMaterial>();
@@ -244,7 +248,7 @@ public sealed class ChestAttachment
             List<PaidMaterial> returnedAt116 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachment.ParseCost:116", 2d,
+                ModLog.Every("ChestAttachment.ParseCost:116", RuleLog.StatusSeconds,
                     $"ChestAttachment.ParseCost: returns {returnedAt116} (line 116)");
             }
 
@@ -280,7 +284,7 @@ public sealed class ChestAttachment
             List<PaidMaterial> returnedAt133 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachment.ParseCost:133", 2d,
+                ModLog.Every("ChestAttachment.ParseCost:133", RuleLog.StatusSeconds,
                     $"ChestAttachment.ParseCost: returns {returnedAt133} (line 133)");
             }
 
@@ -292,7 +296,8 @@ public sealed class ChestAttachment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachment.Append", 2d, $"ChestAttachment.Append(sb={sb}, value={value})");
+            ModLog.Every("ChestAttachment.Append", RuleLog.StatusSeconds,
+                $"ChestAttachment.Append(sb={sb}, value={value})");
         }
 
         sb.Append('|').Append(value.ToString("0.####", CultureInfo.InvariantCulture));
@@ -306,7 +311,7 @@ public sealed class ChestAttachment
             List<ChestAttachment> returnedAt145 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachment.Parse:145", 2d,
+                ModLog.Every("ChestAttachment.Parse:145", RuleLog.StatusSeconds,
                     $"ChestAttachment.Parse: returns {returnedAt145} (line 145)");
             }
 
@@ -368,7 +373,7 @@ public sealed class ChestAttachment
             List<ChestAttachment> returnedAt172 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ChestAttachment.Parse:172", 2d,
+                ModLog.Every("ChestAttachment.Parse:172", RuleLog.StatusSeconds,
                     $"ChestAttachment.Parse: returns {returnedAt172} (line 172)");
             }
 
@@ -380,7 +385,7 @@ public sealed class ChestAttachment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestAttachment.Read", 2d, $"ChestAttachment.Read(text={text})");
+            ModLog.Every("ChestAttachment.Read", RuleLog.StatusSeconds, $"ChestAttachment.Read(text={text})");
         }
 
         // "NaN" and "Infinity" parse as valid floats, but an item at such a position / size can't be shown or measured

@@ -1,3 +1,5 @@
+// ChestDecorTab.cs - the three pages in the chest decoration window
+
 namespace ChestDecor;
 
 /// <summary>The three pages in the chest decoration window.</summary>

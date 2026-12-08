@@ -1,3 +1,5 @@
+// PlacementLimitsTests.cs - where an attached item may be (PlacementLimits; user, 2026-10-26 after the spear ...
+
 using System;
 using FsCheck;
 using UnityEngine;

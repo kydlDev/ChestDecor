@@ -1,3 +1,5 @@
+// ProduceInfo.cs - what found: the produce items, the seeds, and the plants / bushes
+
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
@@ -32,7 +34,7 @@ internal sealed class ProduceInfo
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ProduceInfo.IsProduce", 2d,
+            ModLog.Every("ProduceInfo.IsProduce", RuleLog.StatusSeconds,
                 $"ProduceInfo.IsProduce(prefabName={prefabName}, shared={shared})");
         }
 
@@ -40,7 +42,7 @@ internal sealed class ProduceInfo
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ProduceInfo.IsProduce:31", 2d,
+                ModLog.Every("ProduceInfo.IsProduce:31", RuleLog.StatusSeconds,
                     $"ProduceInfo.IsProduce: returns false (line 31) - inputs (prefabName={prefabName}, " +
                     $"shared={shared})");
             }
@@ -52,7 +54,7 @@ internal sealed class ProduceInfo
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ProduceInfo.IsProduce:32", 2d,
+                ModLog.Every("ProduceInfo.IsProduce:32", RuleLog.StatusSeconds,
                     $"ProduceInfo.IsProduce: returns false (line 32) - inputs (prefabName={prefabName}, " +
                     $"shared={shared})");
             }
@@ -64,7 +66,7 @@ internal sealed class ProduceInfo
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ProduceInfo.IsProduce:33", 2d,
+                ModLog.Every("ProduceInfo.IsProduce:33", RuleLog.StatusSeconds,
                     $"ProduceInfo.IsProduce: returns true (line 33) - inputs (prefabName={prefabName}, " +
                     $"shared={shared})");
             }

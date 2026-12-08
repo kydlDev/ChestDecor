@@ -1,3 +1,5 @@
+// MenuUpdatePatch.cs - esc closes the editor; without this the same key press would also open the game's pause menu
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -27,7 +29,8 @@ internal static class MenuUpdatePatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("MenuUpdatePatch.Transpiler", 2d, $"MenuUpdatePatch.Transpiler(instructions={instructions})");
+            ModLog.Every("MenuUpdatePatch.Transpiler", RuleLog.StatusSeconds,
+                $"MenuUpdatePatch.Transpiler(instructions={instructions})");
         }
 
         if (Show == null || GuardedShow == null)

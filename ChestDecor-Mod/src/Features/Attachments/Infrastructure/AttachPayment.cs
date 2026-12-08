@@ -1,3 +1,5 @@
+// AttachPayment.cs - paying for an attachment and giving it back (split from AttachCost, class-size rule): Pay ...
+
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
@@ -31,7 +33,7 @@ internal static class AttachPayment
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.Pay:25", 2d,
+                ModLog.Every("AttachPayment.Pay:25", RuleLog.StatusSeconds,
                     $"AttachPayment.Pay: returns false (line 25) - inputs (player={player}, entry={entry})");
             }
 
@@ -42,7 +44,7 @@ internal static class AttachPayment
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.Pay:26", 2d,
+                ModLog.Every("AttachPayment.Pay:26", RuleLog.StatusSeconds,
                     $"AttachPayment.Pay: returns true (line 26) - inputs (player={player}, entry={entry})");
             }
 
@@ -59,7 +61,7 @@ internal static class AttachPayment
                         IgnoredIngredients.Filter(entry.Piece != null ? entry.Piece.m_resources : null));
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("AttachPayment.Pay:33", 2d,
+                        ModLog.Every("AttachPayment.Pay:33", RuleLog.StatusSeconds,
                             $"AttachPayment.Pay: returns {returnedAt33} (line 33)");
                     }
 
@@ -71,7 +73,7 @@ internal static class AttachPayment
                         IgnoredIngredients.Filter(entry.Recipe != null ? entry.Recipe.m_resources : null));
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("AttachPayment.Pay:35", 2d,
+                        ModLog.Every("AttachPayment.Pay:35", RuleLog.StatusSeconds,
                             $"AttachPayment.Pay: returns {returnedAt35} (line 35)");
                     }
 
@@ -85,7 +87,7 @@ internal static class AttachPayment
                         bool returnedAt39 = Consume(player, loose.m_resources);
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("AttachPayment.Pay:39", 2d,
+                            ModLog.Every("AttachPayment.Pay:39", RuleLog.StatusSeconds,
                                 $"AttachPayment.Pay: returns {returnedAt39} (line 39)");
                         }
 
@@ -99,7 +101,7 @@ internal static class AttachPayment
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("AttachPayment.Pay:44", 2d,
+                            ModLog.Every("AttachPayment.Pay:44", RuleLog.StatusSeconds,
                                 $"AttachPayment.Pay: returns true (line 44) - inputs (player={player}, entry={entry})");
                         }
 
@@ -122,7 +124,7 @@ internal static class AttachPayment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachPayment.Consume", 2d,
+            ModLog.Every("AttachPayment.Consume", RuleLog.StatusSeconds,
                 $"AttachPayment.Consume(player={player}, requirements={requirements})");
         }
 
@@ -130,7 +132,7 @@ internal static class AttachPayment
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.Consume:61", 2d,
+                ModLog.Every("AttachPayment.Consume:61", RuleLog.StatusSeconds,
                     $"AttachPayment.Consume: returns true (line 61) - inputs (player={player}, " +
                     $"requirements={requirements})");
             }
@@ -143,7 +145,7 @@ internal static class AttachPayment
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.Consume:64", 2d,
+                ModLog.Every("AttachPayment.Consume:64", RuleLog.StatusSeconds,
                     $"AttachPayment.Consume: returns true (line 64) - inputs (player={player}, " +
                     $"requirements={requirements})");
             }
@@ -159,7 +161,7 @@ internal static class AttachPayment
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("AttachPayment.Consume:71", 2d,
+                        ModLog.Every("AttachPayment.Consume:71", RuleLog.StatusSeconds,
                             $"AttachPayment.Consume: returns (line 71) - inputs (player={player}, " +
                             $"requirements={requirements})");
                     }
@@ -181,7 +183,8 @@ internal static class AttachPayment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachPayment.Needed", 2d, $"AttachPayment.Needed(requirements={requirements})");
+            ModLog.Every("AttachPayment.Needed", RuleLog.StatusSeconds,
+                $"AttachPayment.Needed(requirements={requirements})");
         }
 
         var needed = new Dictionary<string, int>();
@@ -190,7 +193,8 @@ internal static class AttachPayment
             Dictionary<string, int> returnedAt85 = needed;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.Needed:85", 2d, $"AttachPayment.Needed: returns {returnedAt85} (line 85)");
+                ModLog.Every("AttachPayment.Needed:85", RuleLog.StatusSeconds,
+                    $"AttachPayment.Needed: returns {returnedAt85} (line 85)");
             }
 
             return returnedAt85;
@@ -212,7 +216,8 @@ internal static class AttachPayment
             Dictionary<string, int> returnedAt95 = needed;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.Needed:95", 2d, $"AttachPayment.Needed: returns {returnedAt95} (line 95)");
+                ModLog.Every("AttachPayment.Needed:95", RuleLog.StatusSeconds,
+                    $"AttachPayment.Needed: returns {returnedAt95} (line 95)");
             }
 
             return returnedAt95;
@@ -250,7 +255,7 @@ internal static class AttachPayment
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.TakeAndVerify:118", 2d,
+                ModLog.Every("AttachPayment.TakeAndVerify:118", RuleLog.StatusSeconds,
                     $"AttachPayment.TakeAndVerify: returns true (line 118) - inputs (player={player}, " +
                     $"needed={needed}, take={take})");
             }
@@ -285,7 +290,7 @@ internal static class AttachPayment
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.ConsumeIsPatchedByAnotherMod:135", 2d,
+                ModLog.Every("AttachPayment.ConsumeIsPatchedByAnotherMod:135", RuleLog.StatusSeconds,
                     $"AttachPayment.ConsumeIsPatchedByAnotherMod: returns false (line 135) - when ConsumeM == null: " +
                     $"ConsumeM={ConsumeM}");
             }
@@ -317,7 +322,7 @@ internal static class AttachPayment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachPayment.CostOf", 2d, $"AttachPayment.CostOf(entry={entry})");
+            ModLog.Every("AttachPayment.CostOf", RuleLog.StatusSeconds, $"AttachPayment.CostOf(entry={entry})");
         }
 
         var result = new List<PaidMaterial>();
@@ -326,7 +331,7 @@ internal static class AttachPayment
             List<PaidMaterial> returnedAt166 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.CostOf:166", 2d,
+                ModLog.Every("AttachPayment.CostOf:166", RuleLog.StatusSeconds,
                     $"AttachPayment.CostOf: returns {returnedAt166} (line 166)");
             }
 
@@ -364,7 +369,7 @@ internal static class AttachPayment
             List<PaidMaterial> returnedAt190 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.CostOf:190", 2d,
+                ModLog.Every("AttachPayment.CostOf:190", RuleLog.StatusSeconds,
                     $"AttachPayment.CostOf: returns {returnedAt190} (line 190)");
             }
 
@@ -376,7 +381,7 @@ internal static class AttachPayment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachPayment.AddRequirements", 2d,
+            ModLog.Every("AttachPayment.AddRequirements", RuleLog.StatusSeconds,
                 $"AttachPayment.AddRequirements(list={list}, requirements={requirements})");
         }
 
@@ -384,7 +389,7 @@ internal static class AttachPayment
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.AddRequirements:196", 2d,
+                ModLog.Every("AttachPayment.AddRequirements:196", RuleLog.StatusSeconds,
                     $"AttachPayment.AddRequirements: returns (line 196) - inputs (list={list}, " +
                     $"requirements={requirements})");
             }
@@ -408,7 +413,7 @@ internal static class AttachPayment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachPayment.AddMaterial", 2d,
+            ModLog.Every("AttachPayment.AddMaterial", RuleLog.StatusSeconds,
                 $"AttachPayment.AddMaterial(list={list}, prefab={prefab}, amount={amount})");
         }
 
@@ -416,7 +421,7 @@ internal static class AttachPayment
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.AddMaterial:209", 2d,
+                ModLog.Every("AttachPayment.AddMaterial:209", RuleLog.StatusSeconds,
                     $"AttachPayment.AddMaterial: returns (line 209) - inputs (list={list}, prefab={prefab}, " +
                     $"amount={amount})");
             }
@@ -435,7 +440,7 @@ internal static class AttachPayment
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachPayment.AddMaterial:215", 2d,
+                    ModLog.Every("AttachPayment.AddMaterial:215", RuleLog.StatusSeconds,
                         $"AttachPayment.AddMaterial: returns (line 215) - inputs (list={list}, prefab={prefab}, " +
                         $"amount={amount})");
                 }
@@ -464,7 +469,7 @@ internal static class AttachPayment
             var returnedAt232 = new List<PaidMaterial>();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.OwedMaterials:232", 2d,
+                ModLog.Every("AttachPayment.OwedMaterials:232", RuleLog.StatusSeconds,
                     $"AttachPayment.OwedMaterials: returns {returnedAt232} (line 232)");
             }
 
@@ -476,7 +481,7 @@ internal static class AttachPayment
             var returnedAt233 = new List<PaidMaterial>(attachment.Cost);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.OwedMaterials:233", 2d,
+                ModLog.Every("AttachPayment.OwedMaterials:233", RuleLog.StatusSeconds,
                     $"AttachPayment.OwedMaterials: returns {returnedAt233} (line 233)");
             }
 
@@ -493,7 +498,7 @@ internal static class AttachPayment
                 var returnedAt240 = new List<PaidMaterial>();
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachPayment.OwedMaterials:240", 2d,
+                    ModLog.Every("AttachPayment.OwedMaterials:240", RuleLog.StatusSeconds,
                         $"AttachPayment.OwedMaterials: returns {returnedAt240} (line 240)");
                 }
 
@@ -505,7 +510,7 @@ internal static class AttachPayment
             List<PaidMaterial> returnedAt242 = CostOf(entry);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.OwedMaterials:242", 2d,
+                ModLog.Every("AttachPayment.OwedMaterials:242", RuleLog.StatusSeconds,
                     $"AttachPayment.OwedMaterials: returns {returnedAt242} (line 242)");
             }
 
@@ -523,7 +528,7 @@ internal static class AttachPayment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachPayment.Refund", 2d,
+            ModLog.Every("AttachPayment.Refund", RuleLog.StatusSeconds,
                 $"AttachPayment.Refund(player={player}, position={position}, attachment={attachment})");
         }
 
@@ -532,7 +537,7 @@ internal static class AttachPayment
             var returnedAt254 = new List<PaidMaterial>();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.Refund:254", 2d,
+                ModLog.Every("AttachPayment.Refund:254", RuleLog.StatusSeconds,
                     $"AttachPayment.Refund: returns {returnedAt254} (line 254)");
             }
 
@@ -543,7 +548,7 @@ internal static class AttachPayment
             List<PaidMaterial> returnedAt255 = Give(attachment.Prefab, OwedMaterials(attachment), player, position);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.Refund:255", 2d,
+                ModLog.Every("AttachPayment.Refund:255", RuleLog.StatusSeconds,
                     $"AttachPayment.Refund: returns {returnedAt255} (line 255)");
             }
 
@@ -561,7 +566,7 @@ internal static class AttachPayment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachPayment.Give", 2d,
+            ModLog.Every("AttachPayment.Give", RuleLog.StatusSeconds,
                 $"AttachPayment.Give(label={label}, owed={owed}, player={player}, position={position})");
         }
 
@@ -575,7 +580,8 @@ internal static class AttachPayment
             List<PaidMaterial> returnedAt270 = outstanding;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.Give:270", 2d, $"AttachPayment.Give: returns {returnedAt270} (line 270)");
+                ModLog.Every("AttachPayment.Give:270", RuleLog.StatusSeconds,
+                    $"AttachPayment.Give: returns {returnedAt270} (line 270)");
             }
 
             return returnedAt270;
@@ -591,7 +597,7 @@ internal static class AttachPayment
             List<PaidMaterial> returnedAt276 = outstanding;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.HandOut:276", 2d,
+                ModLog.Every("AttachPayment.HandOut:276", RuleLog.StatusSeconds,
                     $"AttachPayment.HandOut: returns {returnedAt276} (line 276)");
             }
 
@@ -637,7 +643,7 @@ internal static class AttachPayment
             List<PaidMaterial> returnedAt303 = outstanding;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.HandOut:303", 2d,
+                ModLog.Every("AttachPayment.HandOut:303", RuleLog.StatusSeconds,
                     $"AttachPayment.HandOut: returns {returnedAt303} (line 303)");
             }
 
@@ -652,7 +658,8 @@ internal static class AttachPayment
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachPayment.ResolveItemPrefab", 2d, $"AttachPayment.ResolveItemPrefab(name={name})");
+            ModLog.Every("AttachPayment.ResolveItemPrefab", RuleLog.StatusSeconds,
+                $"AttachPayment.ResolveItemPrefab(name={name})");
         }
 
         GameObject prefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(name) : null;
@@ -665,7 +672,7 @@ internal static class AttachPayment
             GameObject returnedAt312 = prefab != null && prefab.GetComponent<ItemDrop>() != null ? prefab : null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.ResolveItemPrefab:312", 2d,
+                ModLog.Every("AttachPayment.ResolveItemPrefab:312", RuleLog.StatusSeconds,
                     $"AttachPayment.ResolveItemPrefab: returns {returnedAt312} (line 312)");
             }
 
@@ -683,7 +690,7 @@ internal static class AttachPayment
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.SpawnDrop:321", 2d,
+                ModLog.Every("AttachPayment.SpawnDrop:321", RuleLog.StatusSeconds,
                     $"AttachPayment.SpawnDrop: returns 0 (line 321) - inputs (label={label}, player={player}, " +
                     $"center={center}, prefab={prefab}, amount={amount})");
             }
@@ -736,7 +743,7 @@ internal static class AttachPayment
             int returnedAt354 = spawned;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachPayment.SpawnDrop:354", 2d,
+                ModLog.Every("AttachPayment.SpawnDrop:354", RuleLog.StatusSeconds,
                     $"AttachPayment.SpawnDrop: returns {returnedAt354} (line 354)");
             }
 

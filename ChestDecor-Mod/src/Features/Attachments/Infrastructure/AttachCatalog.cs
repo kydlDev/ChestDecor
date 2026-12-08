@@ -1,3 +1,5 @@
+// AttachCatalog.cs - builds (once per world load) the list of prefabs that may be attached to a chest
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -125,14 +127,14 @@ internal static class AttachCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCatalog.Find", 2d, $"AttachCatalog.Find(prefab={prefab})");
+            ModLog.Every("AttachCatalog.Find", RuleLog.StatusSeconds, $"AttachCatalog.Find(prefab={prefab})");
         }
 
         if (string.IsNullOrEmpty(prefab))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.Find:94", 2d,
+                ModLog.Every("AttachCatalog.Find:94", RuleLog.StatusSeconds,
                     $"AttachCatalog.Find: returns null (line 94) - inputs (prefab={prefab})");
             }
 
@@ -144,7 +146,8 @@ internal static class AttachCatalog
             AttachEntry returnedAt96 = _byName.TryGetValue(prefab, out AttachEntry entry) ? entry : null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.Find:96", 2d, $"AttachCatalog.Find: returns {returnedAt96} (line 96)");
+                ModLog.Every("AttachCatalog.Find:96", RuleLog.StatusSeconds,
+                    $"AttachCatalog.Find: returns {returnedAt96} (line 96)");
             }
 
             return returnedAt96;
@@ -193,14 +196,15 @@ internal static class AttachCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCatalog.IsTestEntry", 2d, $"AttachCatalog.IsTestEntry(entry={entry})");
+            ModLog.Every("AttachCatalog.IsTestEntry", RuleLog.StatusSeconds,
+                $"AttachCatalog.IsTestEntry(entry={entry})");
         }
 
         if (entry == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.IsTestEntry:129", 2d,
+                ModLog.Every("AttachCatalog.IsTestEntry:129", RuleLog.StatusSeconds,
                     $"AttachCatalog.IsTestEntry: returns false (line 129) - inputs (entry={entry})");
             }
 
@@ -211,7 +215,7 @@ internal static class AttachCatalog
             bool returnedAt130 = Contains(entry.Prefab, "test") || Contains(entry.DisplayName, "test");
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.IsTestEntry:130", 2d,
+                ModLog.Every("AttachCatalog.IsTestEntry:130", RuleLog.StatusSeconds,
                     $"AttachCatalog.IsTestEntry: returns {returnedAt130} (line 130)");
             }
 
@@ -227,14 +231,15 @@ internal static class AttachCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCatalog.IsHiddenEntry", 2d, $"AttachCatalog.IsHiddenEntry(entry={entry})");
+            ModLog.Every("AttachCatalog.IsHiddenEntry", RuleLog.StatusSeconds,
+                $"AttachCatalog.IsHiddenEntry(entry={entry})");
         }
 
         if (entry == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.IsHiddenEntry:153", 2d,
+                ModLog.Every("AttachCatalog.IsHiddenEntry:153", RuleLog.StatusSeconds,
                     $"AttachCatalog.IsHiddenEntry: returns false (line 153) - inputs (entry={entry})");
             }
 
@@ -264,7 +269,7 @@ internal static class AttachCatalog
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCatalog.IsHiddenEntry:169", 2d,
+                    ModLog.Every("AttachCatalog.IsHiddenEntry:169", RuleLog.StatusSeconds,
                         $"AttachCatalog.IsHiddenEntry: returns true (line 169) - inputs (entry={entry})");
                 }
 
@@ -275,7 +280,7 @@ internal static class AttachCatalog
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.IsHiddenEntry:170", 2d,
+                ModLog.Every("AttachCatalog.IsHiddenEntry:170", RuleLog.StatusSeconds,
                     $"AttachCatalog.IsHiddenEntry: returns false (line 170) - inputs (entry={entry})");
             }
 
@@ -287,7 +292,8 @@ internal static class AttachCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCatalog.Contains", 2d, $"AttachCatalog.Contains(text={text}, part={part})");
+            ModLog.Every("AttachCatalog.Contains", RuleLog.StatusSeconds,
+                $"AttachCatalog.Contains(text={text}, part={part})");
         }
 
         {
@@ -295,7 +301,7 @@ internal static class AttachCatalog
                                  text.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.Contains:176", 2d,
+                ModLog.Every("AttachCatalog.Contains:176", RuleLog.StatusSeconds,
                     $"AttachCatalog.Contains: returns {returnedAt176} (line 176)");
             }
 
@@ -328,14 +334,15 @@ internal static class AttachCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCatalog.ResolvePrefab", 2d, $"AttachCatalog.ResolvePrefab(name={name})");
+            ModLog.Every("AttachCatalog.ResolvePrefab", RuleLog.StatusSeconds,
+                $"AttachCatalog.ResolvePrefab(name={name})");
         }
 
         if (string.IsNullOrEmpty(name))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.ResolvePrefab:195", 2d,
+                ModLog.Every("AttachCatalog.ResolvePrefab:195", RuleLog.StatusSeconds,
                     $"AttachCatalog.ResolvePrefab: returns null (line 195) - inputs (name={name})");
             }
 
@@ -347,7 +354,7 @@ internal static class AttachCatalog
             GameObject returnedAt197 = cached;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.ResolvePrefab:197", 2d,
+                ModLog.Every("AttachCatalog.ResolvePrefab:197", RuleLog.StatusSeconds,
                     $"AttachCatalog.ResolvePrefab: returns {returnedAt197} (line 197)");
             }
 
@@ -382,7 +389,7 @@ internal static class AttachCatalog
             GameObject returnedAt216 = found;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.ResolvePrefab:216", 2d,
+                ModLog.Every("AttachCatalog.ResolvePrefab:216", RuleLog.StatusSeconds,
                     $"AttachCatalog.ResolvePrefab: returns {returnedAt216} (line 216)");
             }
 
@@ -424,7 +431,7 @@ internal static class AttachCatalog
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.EnsureBuilt:235", 2d,
+                ModLog.Every("AttachCatalog.EnsureBuilt:235", RuleLog.StatusSeconds,
                     $"AttachCatalog.EnsureBuilt: returns (line 235) - when db == null || db.m_items == null || " +
                     $"db.m_items.Count == 0: db={db}");
             }
@@ -439,7 +446,7 @@ internal static class AttachCatalog
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.EnsureBuilt:240", 2d,
+                ModLog.Every("AttachCatalog.EnsureBuilt:240", RuleLog.StatusSeconds,
                     $"AttachCatalog.EnsureBuilt: returns (line 240) - already built, {_byName.Count} entries");
             }
 
@@ -558,7 +565,7 @@ internal static class AttachCatalog
                     : string.Compare(a.Prefab, b.Prefab, StringComparison.OrdinalIgnoreCase);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCatalog.EnsureBuilt:316", 2d,
+                    ModLog.Every("AttachCatalog.EnsureBuilt:316", RuleLog.StatusSeconds,
                         $"AttachCatalog.EnsureBuilt: returns {returnedAt316} (line 316)");
                 }
 
@@ -740,7 +747,8 @@ internal static class AttachCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCatalog.Localize", 2d, $"AttachCatalog.Localize(key={key}, fallback={fallback})");
+            ModLog.Every("AttachCatalog.Localize", RuleLog.StatusSeconds,
+                $"AttachCatalog.Localize(key={key}, fallback={fallback})");
         }
 
         if (string.IsNullOrEmpty(key))
@@ -748,7 +756,7 @@ internal static class AttachCatalog
             string returnedAt412 = fallback;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.Localize:412", 2d,
+                ModLog.Every("AttachCatalog.Localize:412", RuleLog.StatusSeconds,
                     $"AttachCatalog.Localize: returns {returnedAt412} (line 412)");
             }
 
@@ -762,7 +770,7 @@ internal static class AttachCatalog
                 string returnedAt416 = string.IsNullOrEmpty(text) ? fallback : text;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCatalog.Localize:416", 2d,
+                    ModLog.Every("AttachCatalog.Localize:416", RuleLog.StatusSeconds,
                         $"AttachCatalog.Localize: returns {returnedAt416} (line 416)");
                 }
 
@@ -778,7 +786,7 @@ internal static class AttachCatalog
                 string returnedAt418 = fallback;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachCatalog.Localize:418", 2d,
+                    ModLog.Every("AttachCatalog.Localize:418", RuleLog.StatusSeconds,
                         $"AttachCatalog.Localize: returns {returnedAt418} (line 418)");
                 }
 
@@ -794,7 +802,8 @@ internal static class AttachCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCatalog.RowSignature", 2d, $"AttachCatalog.RowSignature(entry={entry})");
+            ModLog.Every("AttachCatalog.RowSignature", RuleLog.StatusSeconds,
+                $"AttachCatalog.RowSignature(entry={entry})");
         }
 
         var sb = new StringBuilder();
@@ -819,7 +828,7 @@ internal static class AttachCatalog
             string returnedAt437 = sb.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.RowSignature:437", 2d,
+                ModLog.Every("AttachCatalog.RowSignature:437", RuleLog.StatusSeconds,
                     $"AttachCatalog.RowSignature: returns {returnedAt437} (line 437)");
             }
 
@@ -831,14 +840,14 @@ internal static class AttachCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCatalog.Normalize", 2d, $"AttachCatalog.Normalize(text={text})");
+            ModLog.Every("AttachCatalog.Normalize", RuleLog.StatusSeconds, $"AttachCatalog.Normalize(text={text})");
         }
 
         if (string.IsNullOrEmpty(text))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.Normalize:443", 2d,
+                ModLog.Every("AttachCatalog.Normalize:443", RuleLog.StatusSeconds,
                     $"AttachCatalog.Normalize: returns \"\" (line 443) - inputs (text={text})");
             }
 
@@ -858,7 +867,7 @@ internal static class AttachCatalog
             string returnedAt448 = sb.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.Normalize:448", 2d,
+                ModLog.Every("AttachCatalog.Normalize:448", RuleLog.StatusSeconds,
                     $"AttachCatalog.Normalize: returns {returnedAt448} (line 448)");
             }
 
@@ -870,7 +879,8 @@ internal static class AttachCatalog
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachCatalog.Shorten", 2d, $"AttachCatalog.Shorten(names={names}, max={max})");
+            ModLog.Every("AttachCatalog.Shorten", RuleLog.StatusSeconds,
+                $"AttachCatalog.Shorten(names={names}, max={max})");
         }
 
         if (names.Count <= max)
@@ -878,7 +888,7 @@ internal static class AttachCatalog
             string returnedAt454 = string.Join(", ", names);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.Shorten:454", 2d,
+                ModLog.Every("AttachCatalog.Shorten:454", RuleLog.StatusSeconds,
                     $"AttachCatalog.Shorten: returns {returnedAt454} (line 454)");
             }
 
@@ -889,7 +899,7 @@ internal static class AttachCatalog
             string returnedAt455 = string.Join(", ", names.GetRange(0, max)) + $" +{names.Count - max} more";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCatalog.Shorten:455", 2d,
+                ModLog.Every("AttachCatalog.Shorten:455", RuleLog.StatusSeconds,
                     $"AttachCatalog.Shorten: returns {returnedAt455} (line 455)");
             }
 

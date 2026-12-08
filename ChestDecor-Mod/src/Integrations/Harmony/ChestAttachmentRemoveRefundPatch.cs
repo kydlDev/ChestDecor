@@ -1,3 +1,5 @@
+// ChestAttachmentRemoveRefundPatch.cs - refunds the attachments of a chest that a player removes with the hammer, ...
+
 using System;
 using ChestDecor.Core;
 using HarmonyLib;

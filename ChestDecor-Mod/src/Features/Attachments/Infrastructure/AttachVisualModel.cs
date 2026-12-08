@@ -1,3 +1,5 @@
+// AttachVisualModel.cs - bounds of the model's geometry around the holder's position (the model's centre) once the ...
+
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
@@ -32,7 +34,8 @@ internal sealed class AttachVisualModel
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachVisualModel.SameTurn", 2d, $"AttachVisualModel.SameTurn(a={a}, b={b})");
+            ModLog.Every("AttachVisualModel.SameTurn", RuleLog.StatusSeconds,
+                $"AttachVisualModel.SameTurn(a={a}, b={b})");
         }
 
         {
@@ -40,7 +43,7 @@ internal sealed class AttachVisualModel
                                 Mathf.Approximately(a.z, b.z) && Mathf.Approximately(a.w, b.w);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachVisualModel.SameTurn:34", 2d,
+                ModLog.Every("AttachVisualModel.SameTurn:34", RuleLog.StatusSeconds,
                     $"AttachVisualModel.SameTurn: returns {returnedAt34} (line 34)");
             }
 
@@ -58,7 +61,7 @@ internal sealed class AttachVisualModel
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachVisualModel.ExtentAround", 2d,
+            ModLog.Every("AttachVisualModel.ExtentAround", RuleLog.StatusSeconds,
                 $"AttachVisualModel.ExtentAround(rotation={rotation}, scale={scale})");
         }
 
@@ -68,7 +71,7 @@ internal sealed class AttachVisualModel
             var returnedAt47 = new Bounds(Vector3.zero, Vector3.zero);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachVisualModel.ExtentAround:47", 2d,
+                ModLog.Every("AttachVisualModel.ExtentAround:47", RuleLog.StatusSeconds,
                     $"AttachVisualModel.ExtentAround: returns {returnedAt47} (line 47)");
             }
 
@@ -81,7 +84,7 @@ internal sealed class AttachVisualModel
             Bounds returnedAt51 = _extent;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachVisualModel.ExtentAround:51", 2d,
+                ModLog.Every("AttachVisualModel.ExtentAround:51", RuleLog.StatusSeconds,
                     $"AttachVisualModel.ExtentAround: returns {returnedAt51} (line 51)");
             }
 
@@ -141,7 +144,7 @@ internal sealed class AttachVisualModel
             Bounds returnedAt79 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachVisualModel.ExtentAround:79", 2d,
+                ModLog.Every("AttachVisualModel.ExtentAround:79", RuleLog.StatusSeconds,
                     $"AttachVisualModel.ExtentAround: returns {returnedAt79} (line 79)");
             }
 
@@ -153,7 +156,7 @@ internal sealed class AttachVisualModel
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachVisualModel.BuildOutline", 2d,
+            ModLog.Every("AttachVisualModel.BuildOutline", RuleLog.StatusSeconds,
                 $"AttachVisualModel.BuildOutline: bounds centre={Bounds.center}, size={Bounds.size}");
         }
 
@@ -214,7 +217,7 @@ internal sealed class AttachVisualModel
             Vector3[] returnedAt126 = list.ToArray();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachVisualModel.BuildOutline:126", 2d,
+                ModLog.Every("AttachVisualModel.BuildOutline:126", RuleLog.StatusSeconds,
                     $"AttachVisualModel.BuildOutline: returns {returnedAt126} (line 126)");
             }
 
