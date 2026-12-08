@@ -1,3 +1,4 @@
+using ChestDecor.Core;
 using KydlCore.Common;
 using KydlCore.Core;
 
@@ -15,7 +16,14 @@ internal sealed class AttachmentsFeature : IFeature
 
     public bool IsEnabled()
     {
-        return ModSettings.On && ModSettings.AttachmentsEnable.Value;
+        bool returnedAt18 = ModSettings.On && ModSettings.AttachmentsEnable.Value;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachmentsFeature.IsEnabled:18", 2d,
+                $"AttachmentsFeature.IsEnabled: returns {returnedAt18}");
+        }
+
+        return returnedAt18;
     }
 
     public bool Start()

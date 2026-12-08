@@ -102,6 +102,7 @@ internal sealed class AttachPage : IAttachActions
                        entry.Cost + ")");
         if (!ChestDecorUI.CanChangeAttachments())
         {
+            ModLog.Verbose($"AttachPage.Attach: returns early - '{entry.Prefab}' not attached, changes not allowed");
             return; // before anything is paid
         }
 
@@ -157,6 +158,7 @@ internal sealed class AttachPage : IAttachActions
         {
             ModLog.Warn("AttachPage: paying for '" + entry.Prefab + "' failed");
             ChestDecorUI.Toast("Could not pay for " + entry.DisplayName + ".");
+            ModLog.Verbose($"AttachPage.Attach: returns - '{entry.Prefab}' not attached, payment failed");
             return;
         }
 
@@ -209,6 +211,11 @@ internal sealed class AttachPage : IAttachActions
 
     internal static void Close()
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"AttachPage.Close: page open={_page != null}");
+        }
+
         _page = null;
     }
 

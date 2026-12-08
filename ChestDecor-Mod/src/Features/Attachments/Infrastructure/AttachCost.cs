@@ -172,7 +172,15 @@ internal static class AttachCost
             } // no recipe could be made for this item: the inventory count is all there is
         }
 
-        reason = coins ? "Not enough coins" : material ? "Missing materials" : "You need this item";
+        if (coins)
+        {
+            reason = "Not enough coins";
+        }
+        else
+        {
+            reason = material ? "Missing materials" : "You need this item";
+        }
+
         {
             if (RuleLog.IsOn())
             {

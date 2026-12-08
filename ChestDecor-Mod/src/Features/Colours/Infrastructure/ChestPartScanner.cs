@@ -215,7 +215,14 @@ internal static class ChestPartScanner
 
     internal static string ShaderNameOf(Material m)
     {
-        return m.shader != null ? m.shader.name : "?";
+        string returnedAt218 = m.shader != null ? m.shader.name : "?";
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestPartScanner.ShaderNameOf:218", 2d,
+                $"ChestPartScanner.ShaderNameOf: returns {returnedAt218}");
+        }
+
+        return returnedAt218;
     }
 
     internal static string DescribeMainTex(Material m)
@@ -250,7 +257,13 @@ internal static class ChestPartScanner
 
     internal static string ZoneKey(string materialKey, int zone)
     {
-        return materialKey + "#" + zone;
+        string returnedAt253 = materialKey + "#" + zone;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestPartScanner.ZoneKey:253", 2d, $"ChestPartScanner.ZoneKey: returns {returnedAt253}");
+        }
+
+        return returnedAt253;
     }
 
     internal static string StripInstance(string name)

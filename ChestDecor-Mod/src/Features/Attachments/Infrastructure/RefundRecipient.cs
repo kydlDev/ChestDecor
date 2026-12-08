@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using ChestDecor.Core;
 using KydlCore.Common;
 
+// kydl:read-only-observer - reads who dealt a hit to pick the refund recipient; nothing is driven.
+
 namespace ChestDecor;
 
 /// <summary>

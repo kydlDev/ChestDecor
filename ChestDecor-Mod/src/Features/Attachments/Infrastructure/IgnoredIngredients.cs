@@ -22,6 +22,11 @@ internal static class IgnoredIngredients
 
     public static void Invalidate()
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"IgnoredIngredients.Invalidate: token list dropped (was loaded {_tokens != null})");
+        }
+
         _tokens = null;
     }
 

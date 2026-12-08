@@ -323,9 +323,17 @@ public class PlacementLimitsTests
 
             int a = c.Axis;
             float lo = InnerLow(c.Chest, a), hi = InnerHigh(c.Chest, a);
-            float want = c.Previous[a] <= lo ? lo :
-                c.Previous[a] >= hi ? hi :
-                ranged[a] - lo < hi - ranged[a] ? lo : hi;
+            float nearer = ranged[a] - lo < hi - ranged[a] ? lo : hi;
+            float want = nearer;
+            if (c.Previous[a] <= lo)
+            {
+                want = lo;
+            }
+            else if (c.Previous[a] >= hi)
+            {
+                want = hi;
+            }
+
             return Math.Abs(r[a] - want) <= Tol && !TooDeep(r, c.Chest);
         }));
     }

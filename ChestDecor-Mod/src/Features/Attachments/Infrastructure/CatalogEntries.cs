@@ -587,7 +587,13 @@ internal static class CatalogEntries
 
     private static string Join(string a, string b)
     {
-        return string.IsNullOrEmpty(a) ? b : a + "; " + b;
+        string returnedAt590 = string.IsNullOrEmpty(a) ? b : a + "; " + b;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.Join:590", 2d, $"CatalogEntries.Join: returns {returnedAt590}");
+        }
+
+        return returnedAt590;
     }
 
     /// <summary>The lookup tables the item rules read (built once per catalog build).</summary>

@@ -28,12 +28,12 @@ namespace ChestDecor.Ui
         string _filter = "all";
         int _selPart, _selItem;
         bool _full;
-        readonly List<PartRowData> _parts = new List<PartRowData>
+        readonly List<PartRowData> _parts = new()
         {
             new PartRowData { Name = "Wood (base)", Color = new Color(0.55f, 0.36f, 0.2f), Custom = true },
             new PartRowData { Name = "Metal (trim)", Color = new Color(0.4f, 0.4f, 0.42f), Custom = false },
         };
-        readonly List<string> _items = new List<string> { "Deer Trophy", "Torch", "Copper Knife" };
+        readonly List<string> _items = new() { "Deer Trophy", "Torch", "Copper Knife" };
 
         void OnEnable()
         {

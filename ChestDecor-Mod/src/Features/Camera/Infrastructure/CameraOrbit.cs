@@ -59,7 +59,13 @@ internal static class CameraOrbit
     /// </summary>
     public static float YawOf(Vector3 offset)
     {
-        return Mathf.Atan2(-offset.x, -offset.z) * Mathf.Rad2Deg;
+        float returnedAt62 = Mathf.Atan2(-offset.x, -offset.z) * Mathf.Rad2Deg;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CameraOrbit.YawOf:62", 2d, $"CameraOrbit.YawOf: returns {returnedAt62}");
+        }
+
+        return returnedAt62;
     }
 
     /// <summary>
@@ -89,7 +95,13 @@ internal static class CameraOrbit
 
     public static float ClampPitch(float pitch)
     {
-        return Mathf.Clamp(pitch, MinPitch, MaxPitch);
+        float returnedAt92 = Mathf.Clamp(pitch, MinPitch, MaxPitch);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CameraOrbit.ClampPitch:92", 2d, $"CameraOrbit.ClampPitch: returns {returnedAt92}");
+        }
+
+        return returnedAt92;
     }
 
     /// <summary>
@@ -97,7 +109,13 @@ internal static class CameraOrbit
     /// </summary>
     public static float ClampDistance(float distance, float max)
     {
-        return Mathf.Clamp(distance, MinDistance, Mathf.Max(MinDistance, max));
+        float returnedAt100 = Mathf.Clamp(distance, MinDistance, Mathf.Max(MinDistance, max));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CameraOrbit.ClampDistance:100", 2d, $"CameraOrbit.ClampDistance: returns {returnedAt100}");
+        }
+
+        return returnedAt100;
     }
 
     /// <summary>Distance from a point to a box (0 inside it): to its nearest side, edge or corner.</summary>

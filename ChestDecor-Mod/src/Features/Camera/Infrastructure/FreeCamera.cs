@@ -707,7 +707,13 @@ internal static class FreeCamera
 
         private bool Counts(Collider c)
         {
-            return c != null && !c.transform.IsChildOf(Root) && !c.transform.IsChildOf(Player);
+            bool returnedAt710 = c != null && !c.transform.IsChildOf(Root) && !c.transform.IsChildOf(Player);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("Spot.Counts:710", 2d, $"Spot.Counts: returns {returnedAt710}");
+            }
+
+            return returnedAt710;
         }
     }
 }

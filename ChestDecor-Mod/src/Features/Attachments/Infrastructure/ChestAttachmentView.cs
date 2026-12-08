@@ -22,6 +22,12 @@ internal sealed class ChestAttachmentView
 
     internal ChestAttachmentView(ChestDecorator owner)
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachmentView.ChestAttachmentView", 2d,
+                $"ChestAttachmentView.ChestAttachmentView(owner={owner})");
+        }
+
         _owner = owner;
     }
 
@@ -92,7 +98,14 @@ internal sealed class ChestAttachmentView
     /// </summary>
     internal bool IsAttachment(Transform t)
     {
-        return _attachRoot != null && t != null && t.IsChildOf(_attachRoot);
+        bool returnedAt95 = _attachRoot != null && t != null && t.IsChildOf(_attachRoot);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachmentView.IsAttachment:95", 2d,
+                $"ChestAttachmentView.IsAttachment: returns {returnedAt95}");
+        }
+
+        return returnedAt95;
     }
 
     /// <summary>

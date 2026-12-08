@@ -66,7 +66,13 @@ internal static class ChestDecorUI
     /// Localized text of a key (the pages and views use it).
     internal static string T(string key)
     {
-        return Loc.T(key);
+        string returnedAt69 = Loc.T(key);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorUI.T:69", 2d, $"ChestDecorUI.T: returns {returnedAt69}");
+        }
+
+        return returnedAt69;
     }
 
     // --- pointer / keyboard (the free camera asks)
@@ -411,6 +417,7 @@ internal static class ChestDecorUI
                 $"ChestDecorUI: chest or player gone - closing (view={_view != null}, chest={Decor != null}, " +
                 $"player={Player.m_localPlayer != null})");
             Close();
+            ModLog.Verbose($"ChestDecorUI.Tick: returns - window closed={_view == null}");
             return;
         }
 
@@ -419,10 +426,9 @@ internal static class ChestDecorUI
         if (Time.unscaledTime >= _nextDistanceLog)
         {
             _nextDistanceLog = Time.unscaledTime + 5f;
+            string camera = FreeCamera.IsArmed ? "armed" : "off";
             ModLog.Verbose("ChestDecorUI: open, player " + dist.ToString("0.0") + " m from the chest (closes beyond " +
-                           max + " m), free camera " + (ModSettings.CameraOn
-                               ? FreeCamera.IsArmed ? "armed" : "off"
-                               : "disabled in the config"));
+                           max + " m), free camera " + (ModSettings.CameraOn ? camera : "disabled in the config"));
         }
 
         if (dist > max)
@@ -430,6 +436,7 @@ internal static class ChestDecorUI
             ModLog.Verbose(
                 "ChestDecorUI: player walked away (" + dist.ToString("0.0") + " m > " + max + " m) - closing");
             Close();
+            ModLog.Verbose($"ChestDecorUI.Tick: returns - walked away, window closed={_view == null}");
             return;
         }
 
@@ -556,7 +563,14 @@ internal static class ChestDecorUI
     /// Both checks, for an action that changes the attachments.
     internal static bool CanChangeAttachments()
     {
-        return CanWriteToChest() && AttachmentsUnchanged();
+        bool returnedAt559 = CanWriteToChest() && AttachmentsUnchanged();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestDecorUI.CanChangeAttachments:559", 2d,
+                $"ChestDecorUI.CanChangeAttachments: returns {returnedAt559}");
+        }
+
+        return returnedAt559;
     }
 
     private static string ChestName()

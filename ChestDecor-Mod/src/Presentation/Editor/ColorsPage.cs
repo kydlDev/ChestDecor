@@ -241,12 +241,22 @@ internal sealed class ColorsPage : IColorsActions
     /// The window is closing.
     internal static void Close()
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ColorsPage.Close: page open={_page != null}");
+        }
+
         _page = null;
     }
 
     /// The tab was chosen again: show the current state.
     internal static void Refresh()
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ColorsPage.Refresh: page open={_page != null}");
+        }
+
         if (_page != null)
         {
             _page.ShowAll();

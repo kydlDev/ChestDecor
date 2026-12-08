@@ -22,6 +22,12 @@ internal sealed class ChestPainter
 
     internal ChestPainter(List<ChestDecoratorRendererInfo> renderers, Dictionary<string, ZoneMap> zones)
     {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestPainter.ChestPainter", 2d,
+                $"ChestPainter.ChestPainter(renderers={renderers}, zones={zones})");
+        }
+
         _renderers = renderers;
         _zones = zones;
     }
