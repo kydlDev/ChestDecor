@@ -1,10 +1,13 @@
 namespace ChestDecor.Tests.Unit;
 
-/// <summary>PROJECT_RULES 11 (user, 2026-10-30): a functionality works only when EnableMod AND its own Enable are on; a switched-off one has no window page.</summary>
+/// <summary>
+///     PROJECT_RULES 11 (user, 2026-10-30): a functionality works only when EnableMod AND its own Enable are on; a
+///     switched-off one has no window page.
+/// </summary>
 [TestFixture]
 public class FunctionsTests
 {
-    const string Type = "ChestDecor.Functions";
+    private const string Type = "ChestDecor.Functions";
 
     [TestCase(true, true, true)]
     [TestCase(true, false, false)]
@@ -30,7 +33,7 @@ public class FunctionsTests
     [TestCase(new[] { false, false, false }, -1)]
     public void FirstPage_IsTheFirstShownOrMinusOne(bool[] pages, int expected)
     {
-        Assert.That((int)ModAssembly.Call(Type, "FirstPage", new object[] { pages }), Is.EqualTo(expected));
+        Assert.That((int)ModAssembly.Call(Type, "FirstPage", pages), Is.EqualTo(expected));
     }
 
     [Test]
@@ -45,6 +48,6 @@ public class FunctionsTests
     [TestCase(new[] { true, false, true }, -1, false)]
     public void PageShown_OnlyForAnExistingShownPage(bool[] pages, int page, bool expected)
     {
-        Assert.That((bool)ModAssembly.Call(Type, "PageShown", new object[] { pages, page }), Is.EqualTo(expected));
+        Assert.That((bool)ModAssembly.Call(Type, "PageShown", pages, page), Is.EqualTo(expected));
     }
 }

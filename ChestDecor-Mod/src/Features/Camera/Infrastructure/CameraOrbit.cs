@@ -1,80 +1,169 @@
-using UnityEngine;
 using ChestDecor.Core;
 using KydlCore.Common;
+using UnityEngine;
 
 namespace ChestDecor;
 
 /// <summary>
-/// The maths of the orbit camera (user, 2026-10-26: "make the directional keys always rotate around the chest ... self centre around the
-/// chest from the distance set by zoom, minimum 1 m"; after the 2nd test: "hit a hard limit 1 m before the chest so I can't go into it").
-/// Pure: no engine calls (unit tested); FreeCamera does the input and the physics.
-/// Angles in degrees: yaw = compass direction the camera LOOKS (0 = +z), pitch = how far it looks DOWN (positive = camera above the chest).
-/// The zoom is the camera's distance from the chest's BOX (its nearest side / edge / corner), never from its middle.
+///     The maths of the orbit camera (user, 2026-10-26: "make the directional keys always rotate around the chest ...
+///     self centre around the chest from the distance set by zoom, minimum 1 m"; after the 2nd test: "hit a hard limit
+///     1 m before the chest so I can't go into it"). Pure: no engine calls (unit tested); FreeCamera does the input and
+///     the physics. Angles in degrees: yaw = compass direction the camera LOOKS (0 = +z), pitch = how far it looks DOWN
+///     (positive = camera above the chest). The zoom is the camera's distance from the chest's BOX (its nearest side /
+///     edge / corner), never from its middle.
 /// </summary>
 internal static class CameraOrbit
 {
     /// <summary>Hard limit: the camera is never closer than this to the chest's box, whatever else happens.</summary>
     public const float MinDistance = 1f;
-    /// <summary>Looking up at the chest from below the floor shows nothing; looking straight down is allowed up to here.</summary>
+
+    /// <summary>
+    ///     Looking up at the chest from below the floor shows nothing; looking straight down is allowed up to here.
+    /// </summary>
     public const float MinPitch = -60f;
+
     public const float MaxPitch = 85f;
-    /// <summary>Radius around the camera that must be free of walls, ceilings and floors (else the near clip plane shows through them).</summary>
+
+    /// <summary>
+    ///     Radius around the camera that must be free of walls, ceilings and floors (else the near clip plane shows
+    ///     through them).
+    /// </summary>
     public const float Clearance = 0.3f;
 
-    /// <summary>Unit vector from the orbit centre to the camera. Expected: length 1, pointing opposite to where the camera looks.</summary>
+    /// <summary>
+    ///     Unit vector from the orbit centre to the camera. Expected: length 1, pointing opposite to where the camera
+    ///     looks.
+    /// </summary>
     public static Vector3 Offset(float yaw, float pitch)
     {
-        if (RuleLog.IsOn()) ModLog.Every("CameraOrbit.Offset", 2d, $"CameraOrbit.Offset(yaw={yaw}, pitch={pitch})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CameraOrbit.Offset", 2d, $"CameraOrbit.Offset(yaw={yaw}, pitch={pitch})");
+        }
+
         float y = yaw * Mathf.Deg2Rad, p = pitch * Mathf.Deg2Rad, cp = Mathf.Cos(p);
-        { var returnedAt29 = new Vector3(-Mathf.Sin(y) * cp, Mathf.Sin(p), -Mathf.Cos(y) * cp); if (RuleLog.IsOn()) ModLog.Every("CameraOrbit.Offset:29", 2d, $"CameraOrbit.Offset: returns {returnedAt29} (line 29)"); return returnedAt29; }
+        {
+            var returnedAt29 = new Vector3(-Mathf.Sin(y) * cp, Mathf.Sin(p), -Mathf.Cos(y) * cp);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CameraOrbit.Offset:29", 2d, $"CameraOrbit.Offset: returns {returnedAt29} (line 29)");
+            }
+
+            return returnedAt29;
+        }
     }
 
-    /// <summary>Yaw of a camera at <paramref name="offset"/> from the centre, looking at it (the inverse of <see cref="Offset"/>).</summary>
-    public static float YawOf(Vector3 offset) { return Mathf.Atan2(-offset.x, -offset.z) * Mathf.Rad2Deg; }
+    /// <summary>
+    ///     Yaw of a camera at <paramref name="offset" /> from the centre, looking at it (the inverse of
+    ///     <see cref="Offset" />).
+    /// </summary>
+    public static float YawOf(Vector3 offset)
+    {
+        return Mathf.Atan2(-offset.x, -offset.z) * Mathf.Rad2Deg;
+    }
 
-    /// <summary>Pitch of a camera at <paramref name="offset"/> from the centre, looking at it, inside the allowed pitch.</summary>
+    /// <summary>
+    ///     Pitch of a camera at <paramref name="offset" /> from the centre, looking at it, inside the allowed pitch.
+    /// </summary>
     public static float PitchOf(Vector3 offset)
     {
-        if (RuleLog.IsOn()) ModLog.Every("CameraOrbit.PitchOf", 2d, $"CameraOrbit.PitchOf(offset={offset})");
-        var len = offset.magnitude;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CameraOrbit.PitchOf", 2d, $"CameraOrbit.PitchOf(offset={offset})");
+        }
+
+        float len = offset.magnitude;
         // Stryker disable once Equality : < vs <= differ only at a length of exactly 1e-5 (both give 0 there)
-        { var returnedAt41 = len < 1e-5f ? 0f : ClampPitch(Mathf.Asin(Mathf.Clamp(offset.y / len, -1f, 1f)) * Mathf.Rad2Deg); if (RuleLog.IsOn()) ModLog.Every("CameraOrbit.PitchOf:41", 2d, $"CameraOrbit.PitchOf: returns {returnedAt41} (line 41)"); return returnedAt41; }
+        {
+            float returnedAt41 = len < 1e-5f
+                ? 0f
+                : ClampPitch(Mathf.Asin(Mathf.Clamp(offset.y / len, -1f, 1f)) * Mathf.Rad2Deg);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CameraOrbit.PitchOf:41", 2d, $"CameraOrbit.PitchOf: returns {returnedAt41} (line 41)");
+            }
+
+            return returnedAt41;
+        }
     }
 
-    public static float ClampPitch(float pitch) { return Mathf.Clamp(pitch, MinPitch, MaxPitch); }
+    public static float ClampPitch(float pitch)
+    {
+        return Mathf.Clamp(pitch, MinPitch, MaxPitch);
+    }
 
-    /// <summary>The zoom (distance from the chest's box) kept between <see cref="MinDistance"/> and the configured maximum.</summary>
-    public static float ClampDistance(float distance, float max) { return Mathf.Clamp(distance, MinDistance, Mathf.Max(MinDistance, max)); }
+    /// <summary>
+    ///     The zoom (distance from the chest's box) kept between <see cref="MinDistance" /> and the configured maximum.
+    /// </summary>
+    public static float ClampDistance(float distance, float max)
+    {
+        return Mathf.Clamp(distance, MinDistance, Mathf.Max(MinDistance, max));
+    }
 
     /// <summary>Distance from a point to a box (0 inside it): to its nearest side, edge or corner.</summary>
     public static float BoxDistance(Bounds box, Vector3 p)
     {
-        if (RuleLog.IsOn()) ModLog.Every("CameraOrbit.BoxDistance", 2d, $"CameraOrbit.BoxDistance(box={box}, p={p})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CameraOrbit.BoxDistance", 2d, $"CameraOrbit.BoxDistance(box={box}, p={p})");
+        }
+
         float sum = 0f;
         for (int k = 0; k < 3; k++)
         {
             float d = Mathf.Max(Mathf.Max(box.min[k] - p[k], 0f), p[k] - box.max[k]);
             sum += d * d;
         }
-        { var returnedAt59 = Mathf.Sqrt(sum); if (RuleLog.IsOn()) ModLog.Every("CameraOrbit.BoxDistance:59", 2d, $"CameraOrbit.BoxDistance: returns {returnedAt59} (line 59)"); return returnedAt59; }
+
+        {
+            float returnedAt59 = Mathf.Sqrt(sum);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CameraOrbit.BoxDistance:59", 2d,
+                    $"CameraOrbit.BoxDistance: returns {returnedAt59} (line 59)");
+            }
+
+            return returnedAt59;
+        }
     }
 
     /// <summary>
-    /// How far from the box's middle the camera must be, along the unit direction <paramref name="dir"/>, to be exactly
-    /// <paramref name="gap"/> from the box. The box distance only grows along such a ray, so a bisection finds it.
-    /// Expected outcome: BoxDistance(centre + dir * result) == gap (within a millimetre).
+    ///     How far from the box's middle the camera must be, along the unit direction <paramref name="dir" />, to be
+    ///     exactly <paramref name="gap" /> from the box. The box distance only grows along such a ray, so a bisection
+    ///     finds it. Expected outcome: BoxDistance(centre + dir * result) == gap (within a millimetre).
     /// </summary>
     public static float ReachFor(Bounds box, Vector3 dir, float gap)
     {
-        if (RuleLog.IsOn()) ModLog.Every("CameraOrbit.ReachFor", 2d, $"CameraOrbit.ReachFor(box={box}, dir={dir}, gap={gap})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CameraOrbit.ReachFor", 2d, $"CameraOrbit.ReachFor(box={box}, dir={dir}, gap={gap})");
+        }
+
         float lo = 0f, hi = box.extents.magnitude + gap + 0.01f;
         // Stryker disable once Equality : one bisection step more or less is below float precision here
         for (int i = 0; i < 32; i++)
         {
             float mid = (lo + hi) * 0.5f;
-            // Stryker disable once all : a box is symmetric about its middle (so + / - dir give the same distance) and '<' vs '<=' only differ at exactly 'gap'
-            if (BoxDistance(box, box.center + dir * mid) < gap) lo = mid; else hi = mid;
+            // Stryker disable once all : a box is symmetric about its middle (so + / - dir give the same distance) and
+            // '<' vs '<=' only differ at exactly 'gap'
+            if (BoxDistance(box, box.center + dir * mid) < gap)
+            {
+                lo = mid;
+            }
+            else
+            {
+                hi = mid;
+            }
         }
-        { var returnedAt78 = hi; if (RuleLog.IsOn()) ModLog.Every("CameraOrbit.ReachFor:78", 2d, $"CameraOrbit.ReachFor: returns {returnedAt78} (line 78)"); return returnedAt78; }
+
+        {
+            float returnedAt78 = hi;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CameraOrbit.ReachFor:78", 2d, $"CameraOrbit.ReachFor: returns {returnedAt78} (line 78)");
+            }
+
+            return returnedAt78;
+        }
     }
 }

@@ -3,13 +3,13 @@ using System.Collections.Generic;
 namespace ChestDecor.Ui;
 
 /// <summary>
-/// Player-facing text of the decorate window, English only (user rule: no other languages). Shared by the game (registered in
-/// Plugin.Awake through KydlCore.Common.Loc) and the Unity preview (English). Every key starts with "chestdecor_" so it never clashes with another mod.
-/// {0} {1} are filled in by the caller.
+///     Player-facing text of the decorate window, English only (user rule: no other languages). Shared by the game
+///     (registered in Plugin.Awake through KydlCore.Common.Loc) and the Unity preview (English). Every key starts with
+///     "chestdecor_" so it never clashes with another mod. {0} {1} are filled in by the caller.
 /// </summary>
 internal static class UiText
 {
-    internal static readonly Dictionary<string, string> En = new Dictionary<string, string>
+    internal static readonly Dictionary<string, string> En = new()
     {
         { "chestdecor_title", "Chest Decor" },
         { "chestdecor_footer", "Esc closes  ·  right mouse + WASD: free camera  ·  F: normal camera" },
@@ -66,9 +66,18 @@ internal static class UiText
         { "chestdecor_axis_roll", "Roll (°)" },
         { "chestdecor_axis_size", "Size (x)" },
         { "chestdecor_reset_item", "Reset item" },
-        { "chestdecor_note_dots", "Click a dot under a slider to jump there: there is a dot every 12.5% of the slider, on every slider." },
-        { "chestdecor_note_pos1", "Changes show on the chest right away. Save keeps them; closing the window drops unsaved moves." },
-        { "chestdecor_note_pos2", "Remove takes the item off the chest (and drops the materials it cost at your feet)." },
+        {
+            "chestdecor_note_dots",
+            "Click a dot under a slider to jump there: there is a dot every 12.5% of the slider, on every slider."
+        },
+        {
+            "chestdecor_note_pos1",
+            "Changes show on the chest right away. Save keeps them; closing the window drops unsaved moves."
+        },
+        {
+            "chestdecor_note_pos2",
+            "Remove takes the item off the chest (and drops the materials it cost at your feet)."
+        }
     };
 
     /// English text (the Unity preview; the game reads the same table through KydlCore.Common.Loc).

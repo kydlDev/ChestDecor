@@ -1,19 +1,20 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using UnityEngine;
 using ChestDecor.Core;
 using KydlCore.Common;
+using UnityEngine;
 
 namespace ChestDecor;
 
 /// <summary>
-/// The saved colour format of a chest (split from ChestDecorator, class-size rule):  key=RRGGBB;key2=RRGGBB,f  (no suffix = Tint, ",f" = Full colour).
+///     The saved colour format of a chest (split from ChestDecorator, class-size rule): key=RRGGBB;key2=RRGGBB,f (no
+///     suffix = Tint, ",f" = Full colour).
 /// </summary>
 internal static class ChestColorData
 {
-    // ------------------------------------------------------------------------------------------------
-    // Serialisation:  key=RRGGBB;key2=RRGGBB,f
+    // ------------------------------------------------------------------------------------------------ Serialisation:
+    // key=RRGGBB;key2=RRGGBB,f
     //   no suffix = Tint, ",f" = Full colour
     // ------------------------------------------------------------------------------------------------
 
@@ -21,61 +22,148 @@ internal static class ChestColorData
 
     public static string Serialize(IDictionary<string, PartColor> colors)
     {
-        if (RuleLog.IsOn()) ModLog.Every("ChestColorData.Serialize", 2d, $"ChestColorData.Serialize(colors={colors})");
-        if (colors == null || colors.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("ChestColorData.Serialize:25", 2d, $"ChestColorData.Serialize: returns \"\" (line 25) - inputs (colors={colors})"); return ""; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestColorData.Serialize", 2d, $"ChestColorData.Serialize(colors={colors})");
+        }
+
+        if (colors == null || colors.Count == 0)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestColorData.Serialize:25", 2d,
+                    $"ChestColorData.Serialize: returns \"\" (line 25) - inputs (colors={colors})");
+            }
+
+            return "";
+        }
 
         var keys = new List<string>(colors.Keys);
         keys.Sort(StringComparer.Ordinal);
 
         var sb = new StringBuilder();
-        foreach (var key in keys)
+        foreach (string key in keys)
         {
-            var part = colors[key];
-            if (sb.Length > 0) sb.Append(';');
+            PartColor part = colors[key];
+            if (sb.Length > 0)
+            {
+                sb.Append(';');
+            }
+
             sb.Append(key).Append('=').Append(ColorUtility.ToHtmlStringRGB(part.Rgb));
-            if (part.Mode == ColorMode.Full) sb.Append(FullSuffix);
+            if (part.Mode == ColorMode.Full)
+            {
+                sb.Append(FullSuffix);
+            }
         }
-        { var returnedAt38 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("ChestColorData.Serialize:38", 2d, $"ChestColorData.Serialize: returns {returnedAt38} (line 38)"); return returnedAt38; }
+
+        {
+            string returnedAt38 = sb.ToString();
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestColorData.Serialize:38", 2d,
+                    $"ChestColorData.Serialize: returns {returnedAt38} (line 38)");
+            }
+
+            return returnedAt38;
+        }
     }
 
     public static Dictionary<string, PartColor> Parse(string data)
     {
-        if (RuleLog.IsOn()) ModLog.Every("ChestColorData.Parse", 2d, $"ChestColorData.Parse(data={data})");
-        var result = new Dictionary<string, PartColor>();
-        if (string.IsNullOrEmpty(data)) { var returnedAt45 = result; if (RuleLog.IsOn()) ModLog.Every("ChestColorData.Parse:45", 2d, $"ChestColorData.Parse: returns {returnedAt45} (line 45)"); return returnedAt45; }
-
-        foreach (var entry in data.Split(';'))
+        if (RuleLog.IsOn())
         {
-            var idx = entry.IndexOf('=');
-            if (idx <= 0) continue;
+            ModLog.Every("ChestColorData.Parse", 2d, $"ChestColorData.Parse(data={data})");
+        }
 
-            var key = entry.Substring(0, idx);
-            var value = entry.Substring(idx + 1);
+        var result = new Dictionary<string, PartColor>();
+        if (string.IsNullOrEmpty(data))
+        {
+            Dictionary<string, PartColor> returnedAt45 = result;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestColorData.Parse:45", 2d, $"ChestColorData.Parse: returns {returnedAt45} (line 45)");
+            }
 
-            var mode = ColorMode.Tint;
-            var comma = value.IndexOf(',');
+            return returnedAt45;
+        }
+
+        foreach (string entry in data.Split(';'))
+        {
+            int idx = entry.IndexOf('=');
+            if (idx <= 0)
+            {
+                continue;
+            }
+
+            string key = entry.Substring(0, idx);
+            string value = entry.Substring(idx + 1);
+
+            ColorMode mode = ColorMode.Tint;
+            int comma = value.IndexOf(',');
             if (comma >= 0)
             {
                 if (string.Equals(value.Substring(comma), FullSuffix, StringComparison.OrdinalIgnoreCase))
+                {
                     mode = ColorMode.Full;
+                }
+
                 value = value.Substring(0, comma);
             }
 
-            if (ColorUtility.TryParseHtmlString("#" + value, out var color))
+            if (ColorUtility.TryParseHtmlString("#" + value, out Color color))
+            {
                 result[key] = new PartColor(color, mode);
+            }
         }
-        { var returnedAt67 = result; if (RuleLog.IsOn()) ModLog.Every("ChestColorData.Parse:67", 2d, $"ChestColorData.Parse: returns {returnedAt67} (line 67)"); return returnedAt67; }
+
+        {
+            Dictionary<string, PartColor> returnedAt67 = result;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestColorData.Parse:67", 2d, $"ChestColorData.Parse: returns {returnedAt67} (line 67)");
+            }
+
+            return returnedAt67;
+        }
     }
 
     public static bool SameColors(IDictionary<string, PartColor> a, IDictionary<string, PartColor> b)
     {
-        if (RuleLog.IsOn()) ModLog.Every("ChestColorData.SameColors", 2d, $"ChestColorData.SameColors(a={a}, b={b})");
-        { var returnedAt73 = string.Equals(Serialize(a), Serialize(b), StringComparison.Ordinal); if (RuleLog.IsOn()) ModLog.Every("ChestColorData.SameColors:73", 2d, $"ChestColorData.SameColors: returns {returnedAt73} (line 73)"); return returnedAt73; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestColorData.SameColors", 2d, $"ChestColorData.SameColors(a={a}, b={b})");
+        }
+
+        {
+            bool returnedAt73 = string.Equals(Serialize(a), Serialize(b), StringComparison.Ordinal);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestColorData.SameColors:73", 2d,
+                    $"ChestColorData.SameColors: returns {returnedAt73} (line 73)");
+            }
+
+            return returnedAt73;
+        }
     }
 
     public static Dictionary<string, PartColor> Clone(IDictionary<string, PartColor> source)
     {
-        if (RuleLog.IsOn()) ModLog.Every("ChestColorData.Clone", 2d, $"ChestColorData.Clone(source={source})");
-        { var returnedAt79 = source == null ? new Dictionary<string, PartColor>() : new Dictionary<string, PartColor>(source); if (RuleLog.IsOn()) ModLog.Every("ChestColorData.Clone:79", 2d, $"ChestColorData.Clone: returns {returnedAt79} (line 79)"); return returnedAt79; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestColorData.Clone", 2d, $"ChestColorData.Clone(source={source})");
+        }
+
+        {
+            Dictionary<string, PartColor> returnedAt79 = source == null
+                ? new Dictionary<string, PartColor>()
+                : new Dictionary<string, PartColor>(source);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ChestColorData.Clone:79", 2d, $"ChestColorData.Clone: returns {returnedAt79} (line 79)");
+            }
+
+            return returnedAt79;
+        }
     }
 }

@@ -1,47 +1,110 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
-using System.Text;
+using ChestDecor.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 using static ChestDecor.AttachCost;
-using ChestDecor.Core;
+using Object = UnityEngine.Object;
+using Random = UnityEngine.Random;
 
 namespace ChestDecor;
 
 /// <summary>
-/// Paying for an attachment and giving it back (split from AttachCost, class-size rule): Pay takes the cost through the game's own
-/// methods; CostOf records exactly what was taken; Refund / Give hand it out again (inventory first, the ground when it is full).
+///     Paying for an attachment and giving it back (split from AttachCost, class-size rule): Pay takes the cost through
+///     the game's own methods; CostOf records exactly what was taken; Refund / Give hand it out again (inventory first,
+///     the ground when it is full).
 /// </summary>
 internal static class AttachPayment
 {
+    // ------------------------------------------------------------------------------------------------ What was paid,
+    // and the refund when an attachment is removed again
     // ------------------------------------------------------------------------------------------------
-    // Paying
+
+    internal const string CoinsPrefab = "Coins";
+    // ------------------------------------------------------------------------------------------------ Paying
     // ------------------------------------------------------------------------------------------------
 
     public static bool Pay(Player player, AttachEntry entry)
     {
-        if (player == null || entry == null) { if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Pay:25", 2d, $"AttachPayment.Pay: returns false (line 25) - inputs (player={player}, entry={entry})"); return false; }
-        if (IsFree(player)) { if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Pay:26", 2d, $"AttachPayment.Pay: returns true (line 26) - inputs (player={player}, entry={entry})"); return true; }
+        if (player == null || entry == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.Pay:25", 2d,
+                    $"AttachPayment.Pay: returns false (line 25) - inputs (player={player}, entry={entry})");
+            }
+
+            return false;
+        }
+
+        if (IsFree(player))
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.Pay:26", 2d,
+                    $"AttachPayment.Pay: returns true (line 26) - inputs (player={player}, entry={entry})");
+            }
+
+            return true;
+        }
 
         try
         {
             switch (entry.Cost)
             {
                 case CostKind.Piece:
-                    { var returnedAt33 = Consume(player, IgnoredIngredients.Filter(entry.Piece != null ? entry.Piece.m_resources : null)); if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Pay:33", 2d, $"AttachPayment.Pay: returns {returnedAt33} (line 33)"); return returnedAt33; }
+                {
+                    bool returnedAt33 = Consume(player,
+                        IgnoredIngredients.Filter(entry.Piece != null ? entry.Piece.m_resources : null));
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Every("AttachPayment.Pay:33", 2d,
+                            $"AttachPayment.Pay: returns {returnedAt33} (line 33)");
+                    }
+
+                    return returnedAt33;
+                }
                 case CostKind.Recipe:
-                    { var returnedAt35 = Consume(player, IgnoredIngredients.Filter(entry.Recipe != null ? entry.Recipe.m_resources : null)); if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Pay:35", 2d, $"AttachPayment.Pay: returns {returnedAt35} (line 35)"); return returnedAt35; }
+                {
+                    bool returnedAt35 = Consume(player,
+                        IgnoredIngredients.Filter(entry.Recipe != null ? entry.Recipe.m_resources : null));
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Every("AttachPayment.Pay:35", 2d,
+                            $"AttachPayment.Pay: returns {returnedAt35} (line 35)");
+                    }
+
+                    return returnedAt35;
+                }
                 default:
                 {
-                    var loose = LooseRecipe(entry);
-                    if (loose != null) { var returnedAt39 = Consume(player, loose.m_resources); if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Pay:39", 2d, $"AttachPayment.Pay: returns {returnedAt39} (line 39)"); return returnedAt39; }
+                    Recipe loose = LooseRecipe(entry);
+                    if (loose != null)
+                    {
+                        bool returnedAt39 = Consume(player, loose.m_resources);
+                        if (RuleLog.IsOn())
+                        {
+                            ModLog.Every("AttachPayment.Pay:39", 2d,
+                                $"AttachPayment.Pay: returns {returnedAt39} (line 39)");
+                        }
+
+                        return returnedAt39;
+                    }
 
                     // fallback: inventory only
-                    var name = LooseName(entry);
-                    var amount = LooseAmount(entry);
-                    if (string.IsNullOrEmpty(name) || amount <= 0) { if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Pay:44", 2d, $"AttachPayment.Pay: returns true (line 44) - inputs (player={player}, entry={entry})"); return true; }
+                    string name = LooseName(entry);
+                    int amount = LooseAmount(entry);
+                    if (string.IsNullOrEmpty(name) || amount <= 0)
+                    {
+                        if (RuleLog.IsOn())
+                        {
+                            ModLog.Every("AttachPayment.Pay:44", 2d,
+                                $"AttachPayment.Pay: returns true (line 44) - inputs (player={player}, entry={entry})");
+                        }
+
+                        return true;
+                    }
 
                     return TakeAndVerify(player, new Dictionary<string, int> { { name, amount } },
                         () => player.GetInventory().RemoveItem(name, amount));
@@ -57,111 +120,218 @@ internal static class AttachPayment
 
     internal static bool Consume(Player player, Piece.Requirement[] requirements)
     {
-        if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Consume", 2d, $"AttachPayment.Consume(player={player}, requirements={requirements})");
-        if (requirements == null) { if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Consume:61", 2d, $"AttachPayment.Consume: returns true (line 61) - inputs (player={player}, requirements={requirements})"); return true; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPayment.Consume", 2d,
+                $"AttachPayment.Consume(player={player}, requirements={requirements})");
+        }
 
-        var needed = Needed(requirements);
-        if (needed.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Consume:64", 2d, $"AttachPayment.Consume: returns true (line 64) - inputs (player={player}, requirements={requirements})"); return true; }   // nothing to take
+        if (requirements == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.Consume:61", 2d,
+                    $"AttachPayment.Consume: returns true (line 61) - inputs (player={player}, " +
+                    $"requirements={requirements})");
+            }
+
+            return true;
+        }
+
+        Dictionary<string, int> needed = Needed(requirements);
+        if (needed.Count == 0)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.Consume:64", 2d,
+                    $"AttachPayment.Consume: returns true (line 64) - inputs (player={player}, " +
+                    $"requirements={requirements})");
+            }
+
+            return true;
+        } // nothing to take
 
         return TakeAndVerify(player, needed, () =>
         {
             if (ConsumeM != null)
             {
                 ConsumeM.Invoke(player, BuildArgs(ConsumeM, requirements));
-                { if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Consume:71", 2d, $"AttachPayment.Consume: returns (line 71) - inputs (player={player}, requirements={requirements})"); return; }
+                {
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Every("AttachPayment.Consume:71", 2d,
+                            $"AttachPayment.Consume: returns (line 71) - inputs (player={player}, " +
+                            $"requirements={requirements})");
+                    }
+
+                    return;
+                }
             }
 
             // fallback: inventory only
-            foreach (var pair in needed)
+            foreach (KeyValuePair<string, int> pair in needed)
+            {
                 player.GetInventory().RemoveItem(pair.Key, pair.Value);
+            }
         });
     }
 
     /// <summary>The total amount of every item (by shared name) that a list of requirements asks for.</summary>
     internal static Dictionary<string, int> Needed(Piece.Requirement[] requirements)
     {
-        if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Needed", 2d, $"AttachPayment.Needed(requirements={requirements})");
-        var needed = new Dictionary<string, int>();
-        if (requirements == null) { var returnedAt85 = needed; if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Needed:85", 2d, $"AttachPayment.Needed: returns {returnedAt85} (line 85)"); return returnedAt85; }
-
-        foreach (var req in requirements)
+        if (RuleLog.IsOn())
         {
-            if (req == null || req.m_resItem == null || req.m_amount <= 0) continue;
+            ModLog.Every("AttachPayment.Needed", 2d, $"AttachPayment.Needed(requirements={requirements})");
+        }
 
-            var name = req.m_resItem.m_itemData.m_shared.m_name;
-            needed.TryGetValue(name, out var have);
+        var needed = new Dictionary<string, int>();
+        if (requirements == null)
+        {
+            Dictionary<string, int> returnedAt85 = needed;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.Needed:85", 2d, $"AttachPayment.Needed: returns {returnedAt85} (line 85)");
+            }
+
+            return returnedAt85;
+        }
+
+        foreach (Piece.Requirement req in requirements)
+        {
+            if (req == null || req.m_resItem == null || req.m_amount <= 0)
+            {
+                continue;
+            }
+
+            string name = req.m_resItem.m_itemData.m_shared.m_name;
+            needed.TryGetValue(name, out int have);
             needed[name] = have + req.m_amount;
         }
-        { var returnedAt95 = needed; if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Needed:95", 2d, $"AttachPayment.Needed: returns {returnedAt95} (line 95)"); return returnedAt95; }
+
+        {
+            Dictionary<string, int> returnedAt95 = needed;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.Needed:95", 2d, $"AttachPayment.Needed: returns {returnedAt95} (line 95)");
+            }
+
+            return returnedAt95;
+        }
     }
 
     /// <summary>
-    /// Runs <paramref name="take"/> (which takes the materials) and then checks that they really left the player:
-    /// the item attaches only when the payment is confirmed, never just because the take call did not throw.
+    ///     Runs <paramref name="take" /> (which takes the materials) and then checks that they really left the player:
+    ///     the item attaches only when the payment is confirmed, never just because the take call did not throw.
     /// </summary>
     internal static bool TakeAndVerify(Player player, Dictionary<string, int> needed, Action take)
     {
         var before = new Dictionary<string, int>();
-        foreach (var name in needed.Keys) before[name] = Count(player, name);
+        foreach (string name in needed.Keys)
+        {
+            before[name] = Count(player, name);
+        }
 
         take();
 
-        var anyShort = false;
-        foreach (var pair in needed)
+        bool anyShort = false;
+        foreach (KeyValuePair<string, int> pair in needed)
         {
-            var taken = before[pair.Key] - Count(player, pair.Key);
-            if (taken >= pair.Value) continue;
+            int taken = before[pair.Key] - Count(player, pair.Key);
+            if (taken >= pair.Value)
+            {
+                continue;
+            }
 
             anyShort = true;
             ModLog.Verbose($"Payment check: {pair.Key} needed {pair.Value}, {taken} left the inventory.");
         }
-        if (!anyShort) { if (RuleLog.IsOn()) ModLog.Every("AttachPayment.TakeAndVerify:118", 2d, $"AttachPayment.TakeAndVerify: returns true (line 118) - inputs (player={player}, needed={needed}, take={take})"); return true; }
 
-        // A crafting-from-storage mod (AzuCraftyBoxes and similar) takes part of the cost from nearby chests, so
-        // the inventory alone can legitimately fall short of the full amount. That can't be measured from here,
-        // so with such a mod on the game's consume method the game's own result is trusted.
-        if (ConsumeIsPatchedByAnotherMod())
+        if (!anyShort)
         {
-            { var trusted = true; ModLog.Verbose($"Payment check: part of the cost did not come from the inventory; trusting the crafting-from-storage mod (result={trusted})."); return trusted; }
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.TakeAndVerify:118", 2d,
+                    $"AttachPayment.TakeAndVerify: returns true (line 118) - inputs (player={player}, " +
+                    $"needed={needed}, take={take})");
+            }
+
+            return true;
         }
 
-        { var attached = false; ModLog.Warn($"The materials were not taken from the player, so nothing is attached (result={attached})."); return attached; }
+        // A crafting-from-storage mod (AzuCraftyBoxes and similar) takes part of the cost from nearby chests, so the
+        // inventory alone can legitimately fall short of the full amount. That can't be measured from here, so with
+        // such a mod on the game's consume method the game's own result is trusted.
+        if (ConsumeIsPatchedByAnotherMod())
+        {
+            {
+                bool trusted = true;
+                ModLog.Verbose(
+                    $"Payment check: part of the cost did not come from the inventory; trusting the " +
+                    $"crafting-from-storage mod (result={trusted}).");
+                return trusted;
+            }
+        }
+
+        {
+            bool attached = false;
+            ModLog.Warn($"The materials were not taken from the player, so nothing is attached (result={attached}).");
+            return attached;
+        }
     }
 
     internal static bool ConsumeIsPatchedByAnotherMod()
     {
-        if (ConsumeM == null) { if (RuleLog.IsOn()) ModLog.Every("AttachPayment.ConsumeIsPatchedByAnotherMod:135", 2d, $"AttachPayment.ConsumeIsPatchedByAnotherMod: returns false (line 135) - when ConsumeM == null: ConsumeM={(ConsumeM)}"); return false; }   // the by-hand removal takes exactly from the inventory
+        if (ConsumeM == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.ConsumeIsPatchedByAnotherMod:135", 2d,
+                    $"AttachPayment.ConsumeIsPatchedByAnotherMod: returns false (line 135) - when ConsumeM == null: " +
+                    $"ConsumeM={ConsumeM}");
+            }
+
+            return false;
+        } // the by-hand removal takes exactly from the inventory
 
         try
         {
-            var info = Harmony.GetPatchInfo(ConsumeM);
+            Patches info = Harmony.GetPatchInfo(ConsumeM);
             return info != null &&
-                   (info.Prefixes.Count > 0 || info.Postfixes.Count > 0 || info.Transpilers.Count > 0 || info.Finalizers.Count > 0);
+                   (info.Prefixes.Count > 0 || info.Postfixes.Count > 0 || info.Transpilers.Count > 0 ||
+                    info.Finalizers.Count > 0);
         }
         catch (Exception e)
         {
             ModLog.Verbose($"Could not read the patches on ConsumeResources: {e.Message}");
-            return true;   // can't tell: don't turn a payment the game made into a failure
+            return true; // can't tell: don't turn a payment the game made into a failure
         }
     }
 
-    // ------------------------------------------------------------------------------------------------
-    // What was paid, and the refund when an attachment is removed again
-    // ------------------------------------------------------------------------------------------------
-
-    internal const string CoinsPrefab = "Coins";
-
     /// <summary>
-    /// The materials <see cref="Pay"/> takes for this entry right now, broken down to base materials (the
-    /// ingredients of a recipe / piece, the coins of a trader item, or the item itself). The caller stores this
-    /// list on the new attachment, so the refund later returns exactly these materials and never a recalculation
-    /// from the then-current recipe, build cost or config.
+    ///     The materials <see cref="Pay" /> takes for this entry right now, broken down to base materials (the
+    ///     ingredients of a recipe / piece, the coins of a trader item, or the item itself). The caller stores this
+    ///     list on the new attachment, so the refund later returns exactly these materials and never a recalculation
+    ///     from the then-current recipe, build cost or config.
     /// </summary>
     public static List<PaidMaterial> CostOf(AttachEntry entry)
     {
-        if (RuleLog.IsOn()) ModLog.Every("AttachPayment.CostOf", 2d, $"AttachPayment.CostOf(entry={entry})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPayment.CostOf", 2d, $"AttachPayment.CostOf(entry={entry})");
+        }
+
         var result = new List<PaidMaterial>();
-        if (entry == null) { var returnedAt166 = result; if (RuleLog.IsOn()) ModLog.Every("AttachPayment.CostOf:166", 2d, $"AttachPayment.CostOf: returns {returnedAt166} (line 166)"); return returnedAt166; }
+        if (entry == null)
+        {
+            List<PaidMaterial> returnedAt166 = result;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.CostOf:166", 2d,
+                    $"AttachPayment.CostOf: returns {returnedAt166} (line 166)");
+            }
+
+            return returnedAt166;
+        }
 
         switch (entry.Cost)
         {
@@ -178,24 +348,57 @@ internal static class AttachPayment
                 break;
 
             case CostKind.Material:
-                if (entry.CostItem != null) AddMaterial(result, entry.CostItem.name, entry.CostAmount);
+                if (entry.CostItem != null)
+                {
+                    AddMaterial(result, entry.CostItem.name, entry.CostAmount);
+                }
+
                 break;
 
             default:
                 AddMaterial(result, entry.Prefab, 1);
                 break;
         }
-        { var returnedAt190 = result; if (RuleLog.IsOn()) ModLog.Every("AttachPayment.CostOf:190", 2d, $"AttachPayment.CostOf: returns {returnedAt190} (line 190)"); return returnedAt190; }
+
+        {
+            List<PaidMaterial> returnedAt190 = result;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.CostOf:190", 2d,
+                    $"AttachPayment.CostOf: returns {returnedAt190} (line 190)");
+            }
+
+            return returnedAt190;
+        }
     }
 
     internal static void AddRequirements(List<PaidMaterial> list, Piece.Requirement[] requirements)
     {
-        if (RuleLog.IsOn()) ModLog.Every("AttachPayment.AddRequirements", 2d, $"AttachPayment.AddRequirements(list={list}, requirements={requirements})");
-        if (requirements == null) { if (RuleLog.IsOn()) ModLog.Every("AttachPayment.AddRequirements:196", 2d, $"AttachPayment.AddRequirements: returns (line 196) - inputs (list={list}, requirements={requirements})"); return; }
-
-        foreach (var req in IgnoredIngredients.Filter(requirements))   // the same ingredients Pay takes
+        if (RuleLog.IsOn())
         {
-            if (req == null || req.m_resItem == null || req.m_amount <= 0) continue;
+            ModLog.Every("AttachPayment.AddRequirements", 2d,
+                $"AttachPayment.AddRequirements(list={list}, requirements={requirements})");
+        }
+
+        if (requirements == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.AddRequirements:196", 2d,
+                    $"AttachPayment.AddRequirements: returns (line 196) - inputs (list={list}, " +
+                    $"requirements={requirements})");
+            }
+
+            return;
+        }
+
+        foreach (Piece.Requirement req in IgnoredIngredients.Filter(requirements)) // the same ingredients Pay takes
+        {
+            if (req == null || req.m_resItem == null || req.m_amount <= 0)
+            {
+                continue;
+            }
+
             AddMaterial(list, req.m_resItem.gameObject.name, req.m_amount);
         }
     }
@@ -203,82 +406,210 @@ internal static class AttachPayment
     /// <summary>Adds a material, merging it into an earlier entry for the same prefab.</summary>
     internal static void AddMaterial(List<PaidMaterial> list, string prefab, int amount)
     {
-        if (RuleLog.IsOn()) ModLog.Every("AttachPayment.AddMaterial", 2d, $"AttachPayment.AddMaterial(list={list}, prefab={prefab}, amount={amount})");
-        if (string.IsNullOrEmpty(prefab) || amount <= 0) { if (RuleLog.IsOn()) ModLog.Every("AttachPayment.AddMaterial:209", 2d, $"AttachPayment.AddMaterial: returns (line 209) - inputs (list={list}, prefab={prefab}, amount={amount})"); return; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPayment.AddMaterial", 2d,
+                $"AttachPayment.AddMaterial(list={list}, prefab={prefab}, amount={amount})");
+        }
+
+        if (string.IsNullOrEmpty(prefab) || amount <= 0)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.AddMaterial:209", 2d,
+                    $"AttachPayment.AddMaterial: returns (line 209) - inputs (list={list}, prefab={prefab}, " +
+                    $"amount={amount})");
+            }
+
+            return;
+        }
 
         for (int i = 0; i < list.Count; i++)
         {
-            if (!string.Equals(list[i].Prefab, prefab, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!string.Equals(list[i].Prefab, prefab, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
             list[i] = new PaidMaterial(list[i].Prefab, list[i].Amount + amount);
-            { if (RuleLog.IsOn()) ModLog.Every("AttachPayment.AddMaterial:215", 2d, $"AttachPayment.AddMaterial: returns (line 215) - inputs (list={list}, prefab={prefab}, amount={amount})"); return; }
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("AttachPayment.AddMaterial:215", 2d,
+                        $"AttachPayment.AddMaterial: returns (line 215) - inputs (list={list}, prefab={prefab}, " +
+                        $"amount={amount})");
+                }
+
+                return;
+            }
         }
+
         list.Add(new PaidMaterial(prefab, amount));
     }
 
     /// <summary>
-    /// The materials this attachment is owed back: exactly what is stored on it, never the finished item.
-    /// The attachment's own saved state is the only authority:
-    ///  * <see cref="ChestAttachment.Paid"/> false (attached for free) -> nothing, whatever the settings are now.
-    ///  * Paid true -> the stored materials, even if Free Attachments (or the no-cost cheat) is switched on later,
-    ///    and even if the recipe, build cost, catalog or ignored-ingredients setting has changed since.
-    ///  * Paid true but no stored cost (an attachment saved without its cost) -> the only thing left to go on is
-    ///    the current catalog entry, so it is rebuilt from that.
-    /// Mirrors <see cref="Pay"/>, so an attach / remove cycle can never gain anything.
+    ///     The materials this attachment is owed back: exactly what is stored on it, never the finished item. The
+    ///     attachment's own saved state is the only authority:
+    ///     * <see cref="ChestAttachment.Paid" /> false (attached for free) -> nothing, whatever the settings are now.
+    ///     * Paid true -> the stored materials, even if Free Attachments (or the no-cost cheat) is switched on later,
+    ///     and even if the recipe, build cost, catalog or ignored-ingredients setting has changed since.
+    ///     * Paid true but no stored cost (an attachment saved without its cost) -> the only thing left to go on is the
+    ///     current catalog entry, so it is rebuilt from that. Mirrors <see cref="Pay" />, so an attach / remove cycle
+    ///     can never gain anything.
     /// </summary>
     public static List<PaidMaterial> OwedMaterials(ChestAttachment attachment)
     {
-        if (attachment == null || !attachment.Paid) { var returnedAt232 = new List<PaidMaterial>(); if (RuleLog.IsOn()) ModLog.Every("AttachPayment.OwedMaterials:232", 2d, $"AttachPayment.OwedMaterials: returns {returnedAt232} (line 232)"); return returnedAt232; }
-        if (attachment.Cost != null) { var returnedAt233 = new List<PaidMaterial>(attachment.Cost); if (RuleLog.IsOn()) ModLog.Every("AttachPayment.OwedMaterials:233", 2d, $"AttachPayment.OwedMaterials: returns {returnedAt233} (line 233)"); return returnedAt233; }
+        if (attachment == null || !attachment.Paid)
+        {
+            var returnedAt232 = new List<PaidMaterial>();
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.OwedMaterials:232", 2d,
+                    $"AttachPayment.OwedMaterials: returns {returnedAt232} (line 232)");
+            }
 
-        var entry = AttachCatalog.Find(attachment.Prefab);
+            return returnedAt232;
+        }
+
+        if (attachment.Cost != null)
+        {
+            var returnedAt233 = new List<PaidMaterial>(attachment.Cost);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.OwedMaterials:233", 2d,
+                    $"AttachPayment.OwedMaterials: returns {returnedAt233} (line 233)");
+            }
+
+            return returnedAt233;
+        }
+
+        AttachEntry entry = AttachCatalog.Find(attachment.Prefab);
         if (entry == null)
         {
             ModLog.Warn(
-                $"Could not refund attachment '{attachment.Prefab}': its cost was not stored (older save) and it is no longer in the catalog.");
-            { var returnedAt240 = new List<PaidMaterial>(); if (RuleLog.IsOn()) ModLog.Every("AttachPayment.OwedMaterials:240", 2d, $"AttachPayment.OwedMaterials: returns {returnedAt240} (line 240)"); return returnedAt240; }
+                $"Could not refund attachment '{attachment.Prefab}': its cost was not stored (older save) and it is " +
+                $"no longer in the catalog.");
+            {
+                var returnedAt240 = new List<PaidMaterial>();
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("AttachPayment.OwedMaterials:240", 2d,
+                        $"AttachPayment.OwedMaterials: returns {returnedAt240} (line 240)");
+                }
+
+                return returnedAt240;
+            }
         }
-        { var returnedAt242 = CostOf(entry); if (RuleLog.IsOn()) ModLog.Every("AttachPayment.OwedMaterials:242", 2d, $"AttachPayment.OwedMaterials: returns {returnedAt242} (line 242)"); return returnedAt242; }
+
+        {
+            List<PaidMaterial> returnedAt242 = CostOf(entry);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.OwedMaterials:242", 2d,
+                    $"AttachPayment.OwedMaterials: returns {returnedAt242} (line 242)");
+            }
+
+            return returnedAt242;
+        }
     }
 
     /// <summary>
-    /// Gives back what was paid for this attachment (see <see cref="OwedMaterials"/>) to <paramref name="player"/>,
-    /// at their feet, or on the ground at <paramref name="position"/> when there is no player. Returns the
-    /// materials that could NOT be returned because something went wrong while handing them out (empty = all
-    /// done), so the caller can keep them for another attempt instead of losing them.
+    ///     Gives back what was paid for this attachment (see <see cref="OwedMaterials" />) to
+    ///     <paramref name="player" />, at their feet, or on the ground at <paramref name="position" /> when there is no
+    ///     player. Returns the materials that could NOT be returned because something went wrong while handing them out
+    ///     (empty = all done), so the caller can keep them for another attempt instead of losing them.
     /// </summary>
     public static List<PaidMaterial> Refund(Player player, Vector3 position, ChestAttachment attachment)
     {
-        if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Refund", 2d, $"AttachPayment.Refund(player={player}, position={position}, attachment={attachment})");
-        if (attachment == null) { var returnedAt254 = new List<PaidMaterial>(); if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Refund:254", 2d, $"AttachPayment.Refund: returns {returnedAt254} (line 254)"); return returnedAt254; }
-        { var returnedAt255 = Give(attachment.Prefab, OwedMaterials(attachment), player, position); if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Refund:255", 2d, $"AttachPayment.Refund: returns {returnedAt255} (line 255)"); return returnedAt255; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPayment.Refund", 2d,
+                $"AttachPayment.Refund(player={player}, position={position}, attachment={attachment})");
+        }
+
+        if (attachment == null)
+        {
+            var returnedAt254 = new List<PaidMaterial>();
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.Refund:254", 2d,
+                    $"AttachPayment.Refund: returns {returnedAt254} (line 254)");
+            }
+
+            return returnedAt254;
+        }
+
+        {
+            List<PaidMaterial> returnedAt255 = Give(attachment.Prefab, OwedMaterials(attachment), player, position);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.Refund:255", 2d,
+                    $"AttachPayment.Refund: returns {returnedAt255} (line 255)");
+            }
+
+            return returnedAt255;
+        }
     }
 
     /// <summary>
-    /// Hands out materials: at the player's feet, or on the ground at <paramref name="position"/> when
-    /// <paramref name="player"/> is null. A material that failed part-way is tried once more right away.
-    /// Returns what is still outstanding after that. A material whose item no longer exists in the game is
-    /// logged and not reported as outstanding, because trying again can never succeed. Never throws.
+    ///     Hands out materials: at the player's feet, or on the ground at <paramref name="position" /> when
+    ///     <paramref name="player" /> is null. A material that failed part-way is tried once more right away. Returns
+    ///     what is still outstanding after that. A material whose item no longer exists in the game is logged and not
+    ///     reported as outstanding, because trying again can never succeed. Never throws.
     /// </summary>
     public static List<PaidMaterial> Give(string label, IList<PaidMaterial> owed, Player player, Vector3 position)
     {
-        if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Give", 2d, $"AttachPayment.Give(label={label}, owed={owed}, player={player}, position={position})");
-        var outstanding = HandOut(label, owed, player, position);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPayment.Give", 2d,
+                $"AttachPayment.Give(label={label}, owed={owed}, player={player}, position={position})");
+        }
+
+        List<PaidMaterial> outstanding = HandOut(label, owed, player, position);
         if (outstanding.Count > 0)
-            outstanding = HandOut(label, outstanding, player, position);   // one more try for transient failures
-        { var returnedAt270 = outstanding; if (RuleLog.IsOn()) ModLog.Every("AttachPayment.Give:270", 2d, $"AttachPayment.Give: returns {returnedAt270} (line 270)"); return returnedAt270; }
+        {
+            outstanding = HandOut(label, outstanding, player, position); // one more try for transient failures
+        }
+
+        {
+            List<PaidMaterial> returnedAt270 = outstanding;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.Give:270", 2d, $"AttachPayment.Give: returns {returnedAt270} (line 270)");
+            }
+
+            return returnedAt270;
+        }
     }
 
-    internal static List<PaidMaterial> HandOut(string label, IList<PaidMaterial> materials, Player player, Vector3 position)
+    internal static List<PaidMaterial> HandOut(string label, IList<PaidMaterial> materials, Player player,
+        Vector3 position)
     {
         var outstanding = new List<PaidMaterial>();
-        if (materials == null) { var returnedAt276 = outstanding; if (RuleLog.IsOn()) ModLog.Every("AttachPayment.HandOut:276", 2d, $"AttachPayment.HandOut: returns {returnedAt276} (line 276)"); return returnedAt276; }
-
-        foreach (var material in materials)
+        if (materials == null)
         {
-            if (string.IsNullOrEmpty(material.Prefab) || material.Amount <= 0) continue;
+            List<PaidMaterial> returnedAt276 = outstanding;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.HandOut:276", 2d,
+                    $"AttachPayment.HandOut: returns {returnedAt276} (line 276)");
+            }
+
+            return returnedAt276;
+        }
+
+        foreach (PaidMaterial material in materials)
+        {
+            if (string.IsNullOrEmpty(material.Prefab) || material.Amount <= 0)
+            {
+                continue;
+            }
 
             GameObject prefab = null;
-            try { prefab = ResolveItemPrefab(material.Prefab); }
+            try
+            {
+                prefab = ResolveItemPrefab(material.Prefab);
+            }
             catch (Exception e)
             {
                 // could not even look it up: that can be temporary, so keep it outstanding
@@ -290,65 +621,126 @@ internal static class AttachPayment
             if (prefab == null)
             {
                 ModLog.Warn(
-                    $"Refunding '{label}': the paid material '{material.Prefab}' no longer exists, {material.Amount}x could not be returned.");
+                    $"Refunding '{label}': the paid material '{material.Prefab}' no longer " +
+                    $"exists, {material.Amount}x could not be returned.");
                 continue;
             }
 
-            var given = SpawnDrop(label, player, position, prefab, material.Amount);
+            int given = SpawnDrop(label, player, position, prefab, material.Amount);
             if (given < material.Amount)
+            {
                 outstanding.Add(new PaidMaterial(material.Prefab, material.Amount - given));
+            }
         }
-        { var returnedAt303 = outstanding; if (RuleLog.IsOn()) ModLog.Every("AttachPayment.HandOut:303", 2d, $"AttachPayment.HandOut: returns {returnedAt303} (line 303)"); return returnedAt303; }
-    }
 
-    /// <summary>Finds the item prefab for a stored material name. Only real items are returned, never other prefabs.</summary>
-    internal static GameObject ResolveItemPrefab(string name)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("AttachPayment.ResolveItemPrefab", 2d, $"AttachPayment.ResolveItemPrefab(name={name})");
-        GameObject prefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(name) : null;
-        if (prefab == null) prefab = AttachCatalog.ResolvePrefab(name);
-        { var returnedAt312 = prefab != null && prefab.GetComponent<ItemDrop>() != null ? prefab : null; if (RuleLog.IsOn()) ModLog.Every("AttachPayment.ResolveItemPrefab:312", 2d, $"AttachPayment.ResolveItemPrefab: returns {returnedAt312} (line 312)"); return returnedAt312; }
+        {
+            List<PaidMaterial> returnedAt303 = outstanding;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.HandOut:303", 2d,
+                    $"AttachPayment.HandOut: returns {returnedAt303} (line 303)");
+            }
+
+            return returnedAt303;
+        }
     }
 
     /// <summary>
-    /// Spawns up to <paramref name="amount"/> of an item, at the player's feet or (no player) on the ground around
-    /// <paramref name="center"/>. Returns how many were really spawned, so a failure part-way is known exactly.
+    ///     Finds the item prefab for a stored material name. Only real items are returned, never other prefabs.
+    /// </summary>
+    internal static GameObject ResolveItemPrefab(string name)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPayment.ResolveItemPrefab", 2d, $"AttachPayment.ResolveItemPrefab(name={name})");
+        }
+
+        GameObject prefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(name) : null;
+        if (prefab == null)
+        {
+            prefab = AttachCatalog.ResolvePrefab(name);
+        }
+
+        {
+            GameObject returnedAt312 = prefab != null && prefab.GetComponent<ItemDrop>() != null ? prefab : null;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.ResolveItemPrefab:312", 2d,
+                    $"AttachPayment.ResolveItemPrefab: returns {returnedAt312} (line 312)");
+            }
+
+            return returnedAt312;
+        }
+    }
+
+    /// <summary>
+    ///     Spawns up to <paramref name="amount" /> of an item, at the player's feet or (no player) on the ground around
+    ///     <paramref name="center" />. Returns how many were really spawned, so a failure part-way is known exactly.
     /// </summary>
     internal static int SpawnDrop(string label, Player player, Vector3 center, GameObject prefab, int amount)
     {
-        if (prefab == null || amount <= 0) { if (RuleLog.IsOn()) ModLog.Every("AttachPayment.SpawnDrop:321", 2d, $"AttachPayment.SpawnDrop: returns 0 (line 321) - inputs (label={label}, player={player}, center={center}, prefab={prefab}, amount={amount})"); return 0; }
+        if (prefab == null || amount <= 0)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.SpawnDrop:321", 2d,
+                    $"AttachPayment.SpawnDrop: returns 0 (line 321) - inputs (label={label}, player={player}, " +
+                    $"center={center}, prefab={prefab}, amount={amount})");
+            }
 
-        var spawned = 0;
+            return 0;
+        }
+
+        int spawned = 0;
         try
         {
-            var probe = prefab.GetComponent<ItemDrop>();
-            var maxStack = probe != null && probe.m_itemData != null && probe.m_itemData.m_shared != null
+            ItemDrop probe = prefab.GetComponent<ItemDrop>();
+            int maxStack = probe != null && probe.m_itemData != null && probe.m_itemData.m_shared != null
                 ? Mathf.Max(1, probe.m_itemData.m_shared.m_maxStackSize)
                 : 1;
 
-            var remaining = amount;
+            int remaining = amount;
             while (remaining > 0)
             {
-                var stack = Mathf.Min(remaining, maxStack);
+                int stack = Mathf.Min(remaining, maxStack);
 
                 Vector3 pos;
                 if (player != null)
+                {
                     pos = player.transform.position + player.transform.forward * 0.8f + Vector3.up * 1.2f;
+                }
                 else
-                    pos = center + Vector3.up + UnityEngine.Random.insideUnitSphere * 0.25f;   // a little spread so stacks don't overlap
+                {
+                    pos = center + Vector3.up +
+                          Random.insideUnitSphere * 0.25f; // a little spread so stacks don't overlap
+                }
 
-                var go = UnityEngine.Object.Instantiate(prefab, pos, Quaternion.identity);
+                GameObject go = Object.Instantiate(prefab, pos, Quaternion.identity);
                 remaining -= stack;
                 spawned += stack;
 
-                var drop = go.GetComponent<ItemDrop>();
-                if (drop != null && stack > 1) drop.SetStack(stack);
+                ItemDrop drop = go.GetComponent<ItemDrop>();
+                if (drop != null && stack > 1)
+                {
+                    drop.SetStack(stack);
+                }
             }
         }
         catch (Exception e)
         {
-            ModLog.Warn($"Refunding '{label}': handing out '{prefab.name}' failed after {spawned} of {amount}: {e.Message}");
+            ModLog.Warn(
+                $"Refunding '{label}': handing out '{prefab.name}' failed after {spawned} of {amount}: {e.Message}");
         }
-        { var returnedAt354 = spawned; if (RuleLog.IsOn()) ModLog.Every("AttachPayment.SpawnDrop:354", 2d, $"AttachPayment.SpawnDrop: returns {returnedAt354} (line 354)"); return returnedAt354; }
+
+        {
+            int returnedAt354 = spawned;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("AttachPayment.SpawnDrop:354", 2d,
+                    $"AttachPayment.SpawnDrop: returns {returnedAt354} (line 354)");
+            }
+
+            return returnedAt354;
+        }
     }
 }

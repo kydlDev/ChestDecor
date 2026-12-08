@@ -1,6 +1,6 @@
-using UnityEngine;
 using ChestDecor.Core;
 using KydlCore.Common;
+using UnityEngine;
 
 namespace ChestDecor;
 
@@ -22,7 +22,11 @@ public struct PartColor
 
     public PartColor(Color rgb, ColorMode mode)
     {
-        if (RuleLog.IsOn()) ModLog.Every("PartColor.PartColor", 2d, $"PartColor.PartColor(rgb={rgb}, mode={mode})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PartColor.PartColor", 2d, $"PartColor.PartColor(rgb={rgb}, mode={mode})");
+        }
+
         Rgb = new Color(rgb.r, rgb.g, rgb.b, 1f);
         Mode = mode;
     }
