@@ -11,7 +11,7 @@ namespace ChestDecor.Integrations.Harmony;
 [HarmonyPatch(typeof(Container), "Awake")]
 internal static class ContainerAwakePatch
 {
-    private static void Postfix(Container __instance)
+    internal static void Postfix(Container __instance)
     {
         try
         {

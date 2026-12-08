@@ -26,7 +26,7 @@ internal static class MenuUpdatePatch
     private static readonly MethodInfo GuardedShow =
         AccessTools.Method(typeof(MenuUpdatePatch), nameof(ShowUnlessEditing));
 
-    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         if (RuleLog.IsOn())
         {

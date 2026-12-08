@@ -61,8 +61,8 @@ internal static class LightSources
     {
         string type = shared != null ? shared.m_itemType.ToString() : "";
         // the torch item type is only ever used for torches
-        bool light = item != null && shared != null &&
-                     (NameIsLight(item.name, shownName) || type == "Torch" || CarriedLight(item, type));
+        bool known = item != null && shared != null;
+        bool light = known && (NameIsLight(item.name, shownName) || type == "Torch" || CarriedLight(item, type));
         if (RuleLog.IsOn())
         {
             ModLog.Every("LightSources.IsLightItem", RuleLog.StatusSeconds,
