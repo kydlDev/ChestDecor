@@ -16,6 +16,22 @@ namespace ChestDecor.Ui;
 /// </summary>
 internal sealed class DecorWindowView
 {
+    private const int HeaderPadVertical = 8;
+    private const int HeaderPadHorizontal = 18;
+    private const int HeaderNameGap = 6;
+    private const int StatusGap = 8;
+    private const int ActionsGap = 12;
+    private const int ActionButtonHeight = 44;
+    private const int RowButtonHeight = 38;
+    private const int SwatchIndent = 46;
+    private const int SwatchLeft = 8;
+    private const int SwatchTop = 7;
+    private const int SwatchWidth = 28;
+    private const int SwatchHeight = 22;
+    private const int SwatchRadius = 3;
+    private const float DisabledOpacity = 0.45f;
+    private const int NotesGap = 10;
+
     internal const int TabCount = 3;
 
     private static readonly string[] TabKeys =
@@ -64,12 +80,12 @@ internal sealed class DecorWindowView
 
         var top = new VisualElement();
         top.style.flexShrink = 0;
-        UiKit.Pad(top, 8, 18);
+        UiKit.Pad(top, HeaderPadVertical, HeaderPadHorizontal);
         top.style.borderBottomWidth = 1;
         top.style.borderBottomColor = UiKit.Border;
         Label name = UiKit.TextLabel(chestName ?? "", TextRole.Body);
         name.style.unityTextAlign = TextAnchor.MiddleCenter;
-        name.style.marginBottom = 6;
+        name.style.marginBottom = HeaderNameGap;
         top.Add(name);
         _tabs = new VisualElement();
         _tabs.style.flexDirection = FlexDirection.Row;
@@ -140,7 +156,7 @@ internal sealed class DecorWindowView
     {
         Label l = UiKit.TextLabel(text, TextRole.Body);
         l.style.unityTextAlign = TextAnchor.MiddleCenter;
-        l.style.marginTop = 8;
+        l.style.marginTop = StatusGap;
         l.style.flexShrink = 0;
         return l;
     }
@@ -157,11 +173,11 @@ internal sealed class DecorWindowView
         var r = new VisualElement();
         r.style.flexDirection = FlexDirection.Row;
         r.style.flexShrink = 0;
-        r.style.marginTop = 12;
+        r.style.marginTop = ActionsGap;
         foreach (Button b in buttons)
         {
             b.style.flexGrow = 1;
-            b.style.height = 44;
+            b.style.height = ActionButtonHeight;
             UiKit.Size(b, TextRole.Body);
             r.Add(b);
         }
@@ -175,19 +191,19 @@ internal sealed class DecorWindowView
         Button b = UiControls.Button(text, onClick, selected);
         b.style.flexGrow = 1;
         b.style.unityTextAlign = TextAnchor.MiddleLeft;
-        b.style.height = 38;
+        b.style.height = RowButtonHeight;
         if (swatch.HasValue)
         {
-            b.style.paddingLeft = 46;
+            b.style.paddingLeft = SwatchIndent;
             var sw = new VisualElement();
             sw.pickingMode = PickingMode.Ignore;
             sw.style.position = Position.Absolute;
-            sw.style.left = 8;
-            sw.style.top = 7;
-            sw.style.width = 28;
-            sw.style.height = 22;
+            sw.style.left = SwatchLeft;
+            sw.style.top = SwatchTop;
+            sw.style.width = SwatchWidth;
+            sw.style.height = SwatchHeight;
             sw.style.backgroundColor = swatch.Value;
-            UiKit.Radius(sw, 3);
+            UiKit.Radius(sw, SwatchRadius);
             UiKit.Borders(sw, 1, UiKit.OnDark);
             b.Add(sw);
         }
@@ -198,14 +214,14 @@ internal sealed class DecorWindowView
     internal static void SetEnabled(Button b, bool on)
     {
         b.SetEnabled(on);
-        b.style.opacity = on ? 1f : 0.45f;
+        b.style.opacity = on ? 1f : DisabledOpacity;
     }
 
     internal static VisualElement Notes(Func<string, string> text, IEnumerable<string> keys)
     {
         var box = new VisualElement();
         box.style.flexShrink = 0;
-        box.style.marginTop = 10;
+        box.style.marginTop = NotesGap;
         foreach (string k in keys)
         {
             box.Add(UiControls.Note(text(k)));

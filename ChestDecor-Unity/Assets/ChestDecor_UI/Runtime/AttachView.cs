@@ -9,13 +9,26 @@ using UnityEngine.UIElements;
 namespace ChestDecor.Ui;
 
 /// <summary>One row of the Attach items list as the view shows it.</summary>
-internal struct AttachRowData
+internal sealed class AttachRowData
 {
-    internal Sprite Icon;
-    internal string Name;
-    internal string Cost; // cost text (and the reason it can't be attached, on a second line)
     internal bool Affordable; // cost in green, else red
     internal bool CanAttach; // Attach button enabled
+    internal string Cost; // cost text (and the reason it can't be attached, on a second line)
+    internal Sprite Icon;
+    internal string Name;
+}
+
+/// <summary>One category filter button: its id (sent back on a click) and its label.</summary>
+internal sealed class AttachFilter
+{
+    internal AttachFilter(string id, string text)
+    {
+        Id = id;
+        Text = text;
+    }
+
+    internal string Id { get; }
+    internal string Text { get; }
 }
 
 /// <summary>The game side of the Attach page (AttachPage in the mod; a stub in the Unity preview).</summary>
@@ -34,6 +47,21 @@ internal interface IAttachActions
 /// </summary>
 internal sealed class AttachView
 {
+    private const int SectionGap = 6;
+    private const int BarGap = 8;
+    private const int SearchMaxLength = 40;
+    private const int PageLabelWidth = 110;
+    private const int SearchLabelWidth = 90;
+    private const int FilterButtonMinWidth = 108;
+    private const int RowRadius = 4;
+    private const int RowPadVertical = 4;
+    private const int RowPadHorizontal = 6;
+    private const int RowGap = 3;
+    private const int IconSize = 40;
+    private const int IconGap = 8;
+    private const int NameWidth = 230;
+    private const int AttachButtonWidth = 110;
+
     private readonly IAttachActions _act;
     private readonly VisualElement _filters, _rowsBox;
     private readonly Label _pageLabel, _status;
@@ -47,25 +75,25 @@ internal sealed class AttachView
         _act = act;
         _filters = new VisualElement();
         _filters.style.flexShrink = 0;
-        _filters.style.marginTop = 6;
+        _filters.style.marginTop = SectionGap;
         page.Add(_filters);
 
-        SearchField = UiControls.TextField("", 40, s => _act.Search(s));
-        Button prev = UiControls.Button("<", () => _act.Page(-1));
-        Button next = UiControls.Button(">", () => _act.Page(1));
-        _pageLabel = UiKit.TextLabel("", TextRole.Body);
-        _pageLabel.style.width = 110;
+        SearchField = UiControls.TextField(string.Empty, SearchMaxLength, s => _act.Search(s));
+        Button prev = UiControls.Button(text("chestdecor_page_prev"), () => _act.Page(-1));
+        Button next = UiControls.Button(text("chestdecor_page_next"), () => _act.Page(1));
+        _pageLabel = UiKit.TextLabel(string.Empty, TextRole.Body);
+        _pageLabel.style.width = PageLabelWidth;
         _pageLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
         _pageLabel.style.flexShrink = 0;
         var bar = new VisualElement();
         bar.style.flexDirection = FlexDirection.Row;
         bar.style.alignItems = Align.Center;
         bar.style.flexShrink = 0;
-        bar.style.marginTop = 8;
+        bar.style.marginTop = BarGap;
         VisualElement searchRow = UiControls.Row(text("chestdecor_search"), SearchField);
         searchRow.style.flexGrow = 1;
         searchRow.style.flexShrink = 1;
-        searchRow.Q<Label>().style.width = 90;
+        searchRow.Q<Label>().style.width = SearchLabelWidth;
         bar.Add(searchRow);
         bar.Add(prev);
         bar.Add(_pageLabel);
@@ -74,9 +102,9 @@ internal sealed class AttachView
 
         _rowsBox = new VisualElement();
         _rowsBox.style.flexShrink = 0;
-        _rowsBox.style.marginTop = 6;
+        _rowsBox.style.marginTop = SectionGap;
         page.Add(_rowsBox);
-        _status = DecorWindowView.Status("");
+        _status = DecorWindowView.Status(string.Empty);
         page.Add(_status);
         page.Add(DecorWindowView.Notes(text,
             new[] { "chestdecor_note_attach1", "chestdecor_note_attach2", "chestdecor_note_attach3" }));
@@ -85,17 +113,16 @@ internal sealed class AttachView
 
     internal TextField SearchField { get; }
 
-    /// The filter buttons: (id, text) pairs in screen order; `current` is highlighted. Expected outcome: one button per
-    /// filter.
-    internal int ShowFilters(IList<KeyValuePair<string, string>> filters, string current)
+    /// The filter buttons in screen order; `current` is highlighted. Expected outcome: one button per filter.
+    internal int ShowFilters(IReadOnlyList<AttachFilter> filters, string current)
     {
         _filters.Clear();
         VisualElement line = UiControls.Line();
-        foreach (KeyValuePair<string, string> f in filters)
+        foreach (AttachFilter f in filters)
         {
-            string id = f.Key;
-            Button b = UiControls.Button(f.Value, () => _act.Filter(id), id == current);
-            b.style.minWidth = 108;
+            string id = f.Id;
+            Button b = UiControls.Button(f.Text, () => _act.Filter(id), id == current);
+            b.style.minWidth = FilterButtonMinWidth;
             line.Add(b);
         }
 
@@ -111,25 +138,25 @@ internal sealed class AttachView
         r.Root.style.alignItems = Align.Center;
         r.Root.style.flexShrink = 0;
         r.Root.style.backgroundColor = UiKit.PanelLight;
-        UiKit.Radius(r.Root, 4);
-        UiKit.Pad(r.Root, 4, 6);
-        r.Root.style.marginTop = 3;
+        UiKit.Radius(r.Root, RowRadius);
+        UiKit.Pad(r.Root, RowPadVertical, RowPadHorizontal);
+        r.Root.style.marginTop = RowGap;
         r.Icon = new VisualElement();
         r.Icon.pickingMode = PickingMode.Ignore;
-        r.Icon.style.width = 40;
-        r.Icon.style.height = 40;
+        r.Icon.style.width = IconSize;
+        r.Icon.style.height = IconSize;
         r.Icon.style.flexShrink = 0;
-        r.Icon.style.marginRight = 8;
-        r.Name = UiKit.TextLabel("", TextRole.Body);
-        r.Name.style.width = 230;
+        r.Icon.style.marginRight = IconGap;
+        r.Name = UiKit.TextLabel(string.Empty, TextRole.Body);
+        r.Name.style.width = NameWidth;
         r.Name.style.flexShrink = 0;
         r.Name.style.whiteSpace = WhiteSpace.Normal;
-        r.Cost = UiKit.TextLabel("", TextRole.Small);
+        r.Cost = UiKit.TextLabel(string.Empty, TextRole.Small);
         r.Cost.style.flexGrow = 1;
         r.Cost.style.flexShrink = 1;
         r.Cost.style.whiteSpace = WhiteSpace.Normal;
         r.Attach = UiControls.Button(_text("chestdecor_attach"), () => _act.Attach(index), true);
-        r.Attach.style.width = 110;
+        r.Attach.style.width = AttachButtonWidth;
         r.Root.Add(r.Icon);
         r.Root.Add(r.Name);
         r.Root.Add(r.Cost);
@@ -140,7 +167,7 @@ internal sealed class AttachView
 
     /// Fills the rows (`rows.Count` may be less than `perPage`: the rest are hidden). Expected outcome: returns the
     /// number shown.
-    internal int ShowRows(IList<AttachRowData> rows, int perPage)
+    internal int ShowRows(IReadOnlyList<AttachRowData> rows, int perPage)
     {
         while (_rows.Count < perPage)
         {

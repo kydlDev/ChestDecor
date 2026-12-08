@@ -110,7 +110,7 @@ internal sealed class AttachPage : IAttachActions
 
         if (ChestDecorUI.SavedAtt.Count >= Decor.MaxAttachments)
         {
-            ChestDecorUI.Toast("This chest can't hold more attachments.");
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_chest_full"));
             {
                 if (RuleLog.IsOn())
                 {
@@ -159,7 +159,7 @@ internal sealed class AttachPage : IAttachActions
         if (!AttachPayment.Pay(player, entry))
         {
             ModLog.Warn("AttachPage: paying for '" + entry.Prefab + "' failed");
-            ChestDecorUI.Toast("Could not pay for " + entry.DisplayName + ".");
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_pay_failed").Replace("{0}", entry.DisplayName));
             ModLog.Verbose($"AttachPage.Attach: returns - '{entry.Prefab}' not attached, payment failed");
             return;
         }
@@ -178,7 +178,7 @@ internal sealed class AttachPage : IAttachActions
             AttachPayment.Refund(player, player.transform.position,
                 attachment); // gives back exactly what was just paid
             ModLog.Warn("AttachPage: saving '" + entry.Prefab + "' to the chest failed - payment returned");
-            ChestDecorUI.Toast("Could not attach to the chest.");
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_attach_failed"));
             RefreshRows();
             {
                 if (RuleLog.IsOn())
@@ -198,7 +198,7 @@ internal sealed class AttachPage : IAttachActions
         ModLog.Verbose("AttachPage: attached '" + entry.Prefab + "' (" +
                        (charged ? cost.Count + " material(s) paid" : "free") + "), now " + ChestDecorUI.SavedAtt.Count +
                        " / " + Decor.MaxAttachments);
-        ChestDecorUI.Toast("Attached " + entry.DisplayName);
+        ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_attached").Replace("{0}", entry.DisplayName));
         RefreshRows();
     }
 
@@ -316,15 +316,15 @@ internal sealed class AttachPage : IAttachActions
             p._filter = "all";
         }
 
-        var filters = new List<KeyValuePair<string, string>>();
+        var filters = new List<AttachFilter>();
         foreach (string id in FilterIds)
         {
-            filters.Add(new KeyValuePair<string, string>(id, ChestDecorUI.T("chestdecor_filter_" + id)));
+            filters.Add(new AttachFilter(id, ChestDecorUI.T("chestdecor_filter_" + id)));
         }
 
         if (ky)
         {
-            filters.Add(new KeyValuePair<string, string>(KyFilterId, ChestDecorUI.T("chestdecor_filter_kyitems")));
+            filters.Add(new AttachFilter(KyFilterId, ChestDecorUI.T("chestdecor_filter_kyitems")));
         }
 
         p._view.ShowFilters(filters, p._filter);

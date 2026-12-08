@@ -9,11 +9,11 @@ using UnityEngine.UIElements;
 namespace ChestDecor.Ui;
 
 /// <summary>One colourable part as the Colours page shows it.</summary>
-internal struct PartRowData
+internal sealed class PartRowData
 {
-    internal string Name;
     internal Color Color; // the custom colour, or the part's own colour when it has none
     internal bool Custom; // has a custom colour (Reset is enabled)
+    internal string Name;
 }
 
 /// <summary>The game side of the Colours page (ColorsPage in the mod; a stub in the Unity preview).</summary>
@@ -36,6 +36,8 @@ internal interface IColorsActions
 /// </summary>
 internal sealed class ColorsView
 {
+    private const int ResetButtonWidth = 100;
+
     private readonly IColorsActions _act;
     private readonly VisualElement _parts, _mode;
     private readonly UiColorPicker _picker;
@@ -65,7 +67,7 @@ internal sealed class ColorsView
         Button save = UiControls.Button(text("chestdecor_save"), () => _act.Save(), true);
         Button revert = UiControls.Button(text("chestdecor_revert"), () => _act.Revert());
         page.Add(DecorWindowView.Actions(preview, save, revert));
-        _status = DecorWindowView.Status("");
+        _status = DecorWindowView.Status(string.Empty);
         page.Add(_status);
         page.Add(DecorWindowView.Notes(text, new[] { "chestdecor_note_tint", "chestdecor_note_full" }));
         UiLog.Verbose("ColorsView: built");
@@ -103,7 +105,7 @@ internal sealed class ColorsView
             line.style.flexShrink = 0;
             line.Add(DecorWindowView.RowButton(rows[i].Name, i == selected, rows[i].Color, () => _act.SelectPart(idx)));
             Button reset = UiControls.Button(_text("chestdecor_reset"), () => _act.ResetPart(idx));
-            reset.style.width = 100;
+            reset.style.width = ResetButtonWidth;
             DecorWindowView.SetEnabled(reset, rows[i].Custom);
             line.Add(reset);
             _parts.Add(line);

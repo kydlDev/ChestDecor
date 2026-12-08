@@ -27,6 +27,8 @@ internal interface IPositionActions
 internal sealed class PositionView
 {
     internal const int Axes = 7;
+    private const int AxisLabelWidth = 190;
+    private const int RemoveButtonWidth = 110;
 
     private static readonly string[] AxisKeys =
     {
@@ -61,7 +63,7 @@ internal sealed class PositionView
             int axis = k;
             _sliders[k] = new UiSlider(0f, 1f, 0.5f, Formats[k], v => _act.Slider(axis, v), Marks);
             VisualElement row = UiControls.Row(text(AxisKeys[k]), _sliders[k].Root);
-            row.Q<Label>().style.width = 190;
+            row.Q<Label>().style.width = AxisLabelWidth;
             page.Add(row);
         }
 
@@ -71,7 +73,7 @@ internal sealed class PositionView
         Button revert = UiControls.Button(text("chestdecor_revert"), () => _act.Revert());
         Button reset = UiControls.Button(text("chestdecor_reset_item"), () => _act.ResetItem());
         page.Add(DecorWindowView.Actions(save, revert, reset));
-        _status = DecorWindowView.Status("");
+        _status = DecorWindowView.Status(string.Empty);
         page.Add(_status);
         page.Add(DecorWindowView.Notes(text, new[] { "chestdecor_note_pos1", "chestdecor_note_pos2" }));
         UiLog.Verbose("PositionView: built");
@@ -95,7 +97,7 @@ internal sealed class PositionView
             line.style.flexShrink = 0;
             line.Add(DecorWindowView.RowButton(names[i], i == selected, null, () => _act.Select(idx)));
             Button remove = UiControls.Button(_text("chestdecor_remove"), () => _act.Remove(idx));
-            remove.style.width = 110;
+            remove.style.width = RemoveButtonWidth;
             line.Add(remove);
             _items.Add(line);
         }

@@ -77,7 +77,7 @@ internal static class AttachmentRemoval
         next.RemoveAt(index);
         if (!Decor.SaveAttachments(next))
         {
-            ChestDecorUI.Toast("Could not remove the attachment.");
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_remove_failed"));
             {
                 if (RuleLog.IsOn())
                 {
@@ -126,13 +126,11 @@ internal static class AttachmentRemoval
         if (ModSettings.RefundOnRemove.Value && removed.Paid && removed.Cost == null && entry == null)
         {
             // an older attachment whose cost was never recorded, and its item is gone from the game
-            ChestDecorUI.Toast("Removed " + shownName +
-                               ". Its cost was not recorded and the item no longer exists, so nothing could be " +
-                               "returned.");
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_removed_no_refund").Replace("{0}", shownName));
         }
         else
         {
-            ChestDecorUI.Toast("Removed " + shownName);
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_removed").Replace("{0}", shownName));
         }
 
         PositionPage.Refresh();
@@ -163,14 +161,13 @@ internal static class AttachmentRemoval
             ChestDecorUI.WorkAtt.Insert(Mathf.Min(index, ChestDecorUI.WorkAtt.Count), shown);
             PositionPage.SelectedIndex = selectionBefore;
             Decor.ShowAttachments(ChestDecorUI.WorkAtt);
-            ChestDecorUI.Toast("Could not return all materials for " + shownName +
-                               ". It stays on the chest; remove it again to retry.");
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_refund_kept").Replace("{0}", shownName));
         }
         else
         {
             ModLog.Warn(
                 $"Refund of '{removed.Prefab}' was incomplete and the attachment could not be put back on the chest.");
-            ChestDecorUI.Toast("Could not return all materials for " + shownName + ".");
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_refund_incomplete").Replace("{0}", shownName));
         }
 
         PositionPage.Refresh();

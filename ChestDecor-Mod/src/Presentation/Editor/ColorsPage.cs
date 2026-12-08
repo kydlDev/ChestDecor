@@ -190,12 +190,12 @@ internal sealed class ColorsPage : IColorsActions
             _saved = ChestColorData.Clone(_working);
             ModLog.Verbose("ColorsPage: " + _saved.Count + " colour(s) saved");
             ShowAll();
-            ChestDecorUI.Toast("Chest colours saved");
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_colours_saved"));
         }
         else
         {
             ModLog.Warn($"ColorsPage: saving the colours to the chest failed ({_working.Count} working colour(s))");
-            ChestDecorUI.Toast("Could not save the chest colours.");
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_colours_failed"));
         }
     }
 
