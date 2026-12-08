@@ -33,10 +33,10 @@ internal static class CatalogBuilder
         var entries = new List<AttachEntry>();
         try
         {
-            Dictionary<string, int> prices = CollectTraderPrices(out Dictionary<string, List<string>> sellers);
+            Dictionary<string, int> prices = CollectTraderPrices(out NameLists sellers);
             Dictionary<string, Recipe> recipes = CollectRecipes(db);
             Dictionary<string, AttachPieceInfo> pieces = CollectBuildPieces(db, recipes);
-            Dictionary<string, List<string>> mobDrops = CollectMobDrops();
+            NameLists mobDrops = CollectMobDrops();
             Dictionary<string, string> rawFood = CollectRawFood(db, out Dictionary<string, CastInfo> castItems);
             ProduceInfo produce = ProduceCatalog.Collect(db, Excluded);
             var lookups = new ItemLookups

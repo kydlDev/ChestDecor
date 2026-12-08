@@ -822,11 +822,11 @@ internal static class CatalogEntries
     internal sealed class ItemLookups
     {
         internal Dictionary<string, CastInfo> CastItems;
-        internal Dictionary<string, List<string>> MobDrops;
+        internal NameLists MobDrops;
         internal Dictionary<string, int> Prices;
         internal ProduceInfo Produce;
         internal Dictionary<string, string> RawFood;
         internal Dictionary<string, Recipe> Recipes;
-        internal Dictionary<string, List<string>> Sellers;
+        internal NameLists Sellers;
     }
 }

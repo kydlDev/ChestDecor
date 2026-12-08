@@ -25,10 +25,10 @@ internal static class CatalogSources
     ///     that are not physical items are skipped: entries without a prefab, and the Wider / Deeper Pockets inventory
     ///     upgrades.
     /// </summary>
-    internal static Dictionary<string, int> CollectTraderPrices(out Dictionary<string, List<string>> sellers)
+    internal static Dictionary<string, int> CollectTraderPrices(out NameLists sellers)
     {
         var result = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        sellers = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        sellers = new NameLists();
         int traders = 0;
         ZNetScene scene = ZNetScene.instance;
         if (scene != null && scene.m_prefabs != null)
@@ -58,7 +58,7 @@ internal static class CatalogSources
     ///     One trader entry: its price per unit (the lowest over every trader) and who sells it. Expected outcome:
     ///     returns whether it was listed (a physical item with a prefab).
     /// </summary>
-    private static bool AddTradeItem(Dictionary<string, int> result, Dictionary<string, List<string>> sellers,
+    private static bool AddTradeItem(Dictionary<string, int> result, NameLists sellers,
         Trader.TradeItem item, string traderName)
     {
         if (item == null)
@@ -94,7 +94,7 @@ internal static class CatalogSources
     }
 
     /// <summary>Adds <paramref name="who" /> to the list of <paramref name="key" /> once.</summary>
-    private static void AddOnce(Dictionary<string, List<string>> lists, string key, string who)
+    private static void AddOnce(NameLists lists, string key, string who)
     {
         if (!lists.TryGetValue(key, out List<string> list))
         {
@@ -156,27 +156,15 @@ internal static class CatalogSources
     ///     random weapons / armor / shields, attack items, the FW_ / SP_ loadout copies) is not in a drop table, so it
     ///     never shows up here.
     /// </summary>
-    internal static Dictionary<string, List<string>> CollectMobDrops()
+    internal static NameLists CollectMobDrops()
     {
-        var result = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        var result = new NameLists();
         ZNetScene scene = ZNetScene.instance;
         if (scene != null && scene.m_prefabs != null)
         {
             foreach (GameObject prefab in scene.m_prefabs)
             {
-                CharacterDrop table = prefab != null ? prefab.GetComponentInChildren<CharacterDrop>(true) : null;
-                if (table == null || table.m_drops == null)
-                {
-                    continue;
-                }
-
-                foreach (CharacterDrop.Drop drop in table.m_drops)
-                {
-                    if (CanDropItem(drop))
-                    {
-                        AddOnce(result, drop.m_prefab.name, prefab.name);
-                    }
-                }
+                AddDropTable(result, prefab);
             }
         }
 
@@ -186,12 +174,41 @@ internal static class CatalogSources
     }
 
     /// <summary>
+    ///     The items <paramref name="prefab" /> drops, noted under its name. Expected outcome: returns how many.
+    /// </summary>
+    private static int AddDropTable(NameLists result, GameObject prefab)
+    {
+        CharacterDrop table = prefab != null ? prefab.GetComponentInChildren<CharacterDrop>(true) : null;
+        int added = 0;
+        if (table != null && table.m_drops != null)
+        {
+            foreach (CharacterDrop.Drop drop in table.m_drops)
+            {
+                if (CanDropItem(drop))
+                {
+                    AddOnce(result, drop.m_prefab.name, prefab.name);
+                    added++;
+                }
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogSources.AddDropTable", RuleLog.StatusSeconds,
+                $"CatalogSources.AddDropTable: returns {added} - prefab={prefab}, drop table {table != null}");
+        }
+
+        return added;
+    }
+
+    /// <summary>
     ///     A drop-table entry that can really drop an item (chance and amount above 0, the prefab is an item).
     /// </summary>
     private static bool CanDropItem(CharacterDrop.Drop drop)
     {
-        bool can = drop != null && drop.m_prefab != null && drop.m_chance > 0f && drop.m_amountMax > 0 &&
-                   drop.m_prefab.GetComponent<ItemDrop>() != null;
+        bool hasPrefab = drop != null && drop.m_prefab != null;
+        bool drops = hasPrefab && drop.m_chance > 0f && drop.m_amountMax > 0;
+        bool can = drops && drop.m_prefab.GetComponent<ItemDrop>() != null;
         if (RuleLog.IsOn())
         {
             ModLog.Every("CatalogSources.CanDropItem", RuleLog.StatusSeconds,
@@ -239,16 +256,13 @@ internal static class CatalogSources
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            Dictionary<string, Recipe> returnedAt137 = result;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("CatalogSources.CollectRecipes:137", RuleLog.StatusSeconds,
-                    $"CatalogSources.CollectRecipes: returns {returnedAt137} (line 137)");
-            }
-
-            return returnedAt137;
+            ModLog.Every("CatalogSources.CollectRecipes:returns", RuleLog.StatusSeconds,
+                $"CatalogSources.CollectRecipes: returns {result.Count} craftable recipe(s)");
         }
+
+        return result;
     }
 
     /// <summary>
@@ -257,12 +271,8 @@ internal static class CatalogSources
     /// </summary>
     internal static bool IsCraftable(Recipe r)
     {
-        ItemDrop.ItemData.SharedData shared = r != null && r.m_item != null && r.m_item.m_itemData != null
-            ? r.m_item.m_itemData.m_shared
-            : null;
-        bool craftable = r != null && r.m_enabled && r.m_item != null && HasIngredients(r.m_resources) &&
-                         shared != null && shared.m_icons != null && shared.m_icons.Length > 0 &&
-                         !StationDisabled(r);
+        bool makesItem = r != null && r.m_enabled && r.m_item != null;
+        bool craftable = makesItem && HasIngredients(r.m_resources) && HasIcon(r.m_item) && !StationDisabled(r);
         if (RuleLog.IsOn())
         {
             ModLog.Every("CatalogSources.IsCraftable", RuleLog.StatusSeconds,
@@ -270,6 +280,20 @@ internal static class CatalogSources
         }
 
         return craftable;
+    }
+
+    /// <summary>The item shows in the crafting list: its shared data has at least one icon.</summary>
+    private static bool HasIcon(ItemDrop item)
+    {
+        ItemDrop.ItemData.SharedData shared = item.m_itemData != null ? item.m_itemData.m_shared : null;
+        bool hasIcon = shared != null && shared.m_icons != null && shared.m_icons.Length > 0;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogSources.HasIcon", RuleLog.StatusSeconds,
+                $"CatalogSources.HasIcon: returns {hasIcon} - item={item}");
+        }
+
+        return hasIcon;
     }
 
     /// <summary>The station the recipe needs is a disabled piece (the player can never build it).</summary>
