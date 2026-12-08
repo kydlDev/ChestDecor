@@ -8,9 +8,9 @@ namespace ChestDecor.Tests.Unit;
 
 /// <summary>
 ///     The 2-means split on hundreds of made-up textures (several colour blobs, equal halves, a slow ramp, almost no
-///     solid texel, transparent texels with extreme values) must give the same centres, counts and quality numbers
-///     as a short straightforward re-implementation of the same rule. Plus the exact limits of IsClear, the exact
-///     membership weights and the text of the result.
+///     solid texel, transparent texels with extreme values) must give the same centres, counts and quality numbers as a
+///     short straightforward re-implementation of the same rule. Plus the exact limits of IsClear, the exact membership
+///     weights and the text of the result.
 /// </summary>
 [TestFixture]
 public class TwoMeansSplitReferenceTests
@@ -27,7 +27,10 @@ public class TwoMeansSplitReferenceTests
         internal int CountA, CountB, SolidCount;
     }
 
-    private static float D2(float dx, float dy) => dx * dx + dy * dy;
+    private static float D2(float dx, float dy)
+    {
+        return dx * dx + dy * dy;
+    }
 
     private static int Farthest(float[] fx, float[] fy, int[] solid, float x, float y)
     {
@@ -208,8 +211,11 @@ public class TwoMeansSplitReferenceTests
     [Test]
     public void IsClear_NeedsEachLimit_AtItsExactValue()
     {
-        SplitResult Make(float separation, float ratio, float share) =>
-            new() { Separation = separation, Ratio = ratio, MinShare = share };
+        SplitResult Make(float separation, float ratio, float share)
+        {
+            return new SplitResult { Separation = separation, Ratio = ratio, MinShare = share };
+        }
+
         float s = TwoMeansSplit.MinSeparation, q = TwoMeansSplit.MinSeparationRatio, m = TwoMeansSplit.MinShare;
 
         using (Assert.EnterMultipleScope())

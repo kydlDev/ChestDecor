@@ -1,5 +1,6 @@
 // MeshIslandsBenchmarks.cs - cost of finding the small mesh islands of a chest (MeshIslands, the Grausten skulls)
 
+using System;
 using System.Collections.Generic;
 using BenchmarkDotNet.Attributes;
 using ChestDecor.Features.Colours.Domain;
@@ -7,8 +8,8 @@ using ChestDecor.Features.Colours.Domain;
 namespace ChestDecor.Tests.Benchmarks;
 
 /// <summary>
-///     Coverage benchmark of the island search that runs once per chest mesh when a chest is scanned (GeometryParts):
-///     a big body (a grid of quads) and five small cubes (like the four corner skulls and the lid skull). Triangle
+///     Coverage benchmark of the island search that runs once per chest mesh when a chest is scanned (GeometryParts): a
+///     big body (a grid of quads) and five small cubes (like the four corner skulls and the lid skull). Triangle
 ///     counts: a simple chest and a detailed one. Comparison axis: builds (before / after a change of the search).
 /// </summary>
 [MemoryDiagnoser]
@@ -34,10 +35,10 @@ public class MeshIslandsBenchmarks
         var y = new List<float>();
         var z = new List<float>();
         var indices = new List<int>();
-        AddGrid(x, y, z, indices, (int)System.Math.Sqrt(BodyTriangles / 2.0));
+        AddGrid(x, y, z, indices, (int)Math.Sqrt(BodyTriangles / 2.0));
         for (int c = 0; c < SmallCubes; c++)
         {
-            AddCube(x, y, z, indices, 0.1f + (0.2f * c), 1.1f);
+            AddCube(x, y, z, indices, 0.1f + 0.2f * c, 1.1f);
         }
 
         _x = x.ToArray();
@@ -48,7 +49,10 @@ public class MeshIslandsBenchmarks
 
     /// <summary>One flag per triangle: true for the triangles of a small island.</summary>
     [Benchmark]
-    public bool[] SmallIslandTriangles() => MeshIslands.SmallIslandTriangles(_x, _y, _z, _indices, MaxDiagonalShare);
+    public bool[] SmallIslandTriangles()
+    {
+        return MeshIslands.SmallIslandTriangles(_x, _y, _z, _indices, MaxDiagonalShare);
+    }
 
     /// <summary>A flat grid of side x side quads, 1 m wide, sharing its corners (one island).</summary>
     private static void AddGrid(List<float> x, List<float> y, List<float> z, List<int> indices, int side)
@@ -68,7 +72,7 @@ public class MeshIslandsBenchmarks
         {
             for (int col = 0; col < side; col++)
             {
-                int corner = start + (row * (side + 1)) + col;
+                int corner = start + row * (side + 1) + col;
                 indices.AddRange(new[] { corner, corner + side + 1, corner + 1 });
                 indices.AddRange(new[] { corner + 1, corner + side + 1, corner + side + 2 });
             }
@@ -81,12 +85,15 @@ public class MeshIslandsBenchmarks
         int start = x.Count;
         for (int corner = 0; corner < 8; corner++)
         {
-            x.Add(px + ((corner & 1) * CubeSize));
-            y.Add((corner >> 1 & 1) * CubeSize);
-            z.Add(pz + ((corner >> 2 & 1) * CubeSize));
+            x.Add(px + (corner & 1) * CubeSize);
+            y.Add(((corner >> 1) & 1) * CubeSize);
+            z.Add(pz + ((corner >> 2) & 1) * CubeSize);
         }
 
-        int[] faces = { 0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3 };
+        int[] faces =
+        {
+            0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3
+        };
         foreach (int f in faces)
         {
             indices.Add(start + f);
