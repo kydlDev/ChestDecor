@@ -236,9 +236,9 @@ public class PlacementLimitsTests
         {
             Vector3 slider = Clamp(c.P, c.Chest, c.Axis, c.Previous);
             Vector3 spot = Clamp(c.P, c.Chest);
-            return InRange(slider, c.Chest) && !TooDeep(slider, c.Chest) && InRange(spot, c.Chest) &&
-                   !TooDeep(spot, c.Chest)
-                   && Allowed(spot, c.Chest);
+            bool sliderOk = InRange(slider, c.Chest) && !TooDeep(slider, c.Chest);
+            bool spotOk = InRange(spot, c.Chest) && !TooDeep(spot, c.Chest);
+            return sliderOk && spotOk && Allowed(spot, c.Chest);
         }));
     }
 
@@ -338,6 +338,10 @@ public class PlacementLimitsTests
             else if (c.Previous[a] >= hi)
             {
                 want = hi;
+            }
+            else
+            {
+                // the previous value is inside the range: the nearer limit stays the wanted value
             }
 
             return Math.Abs(r[a] - want) <= Tol && !TooDeep(r, c.Chest);

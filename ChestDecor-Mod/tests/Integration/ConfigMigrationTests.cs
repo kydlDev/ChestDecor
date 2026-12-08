@@ -32,6 +32,7 @@ public class ConfigMigrationTests
         }
         catch (IOException)
         {
+            // a temp folder that is still locked is left for the system to clean up
         }
     }
 

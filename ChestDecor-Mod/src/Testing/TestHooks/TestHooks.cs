@@ -185,7 +185,9 @@ internal static class TestHooks
             }
         }
 
+#pragma warning disable S4055 // D-030: a log / hook text, not a UI string
         ModLog.Verbose("TestHooks.DecorTint: returns no split renderer");
+#pragma warning restore S4055
         return "no split renderer";
     }
 

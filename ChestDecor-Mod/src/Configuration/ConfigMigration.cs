@@ -22,7 +22,9 @@ internal static class ConfigMigration
         try
         {
             PropertyInfo prop = typeof(ConfigFile).GetProperty("OrphanedEntries",
+#pragma warning disable S3011 // D-030: BepInEx OrphanedEntries has no public accessor
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+#pragma warning restore S3011
             IDictionary dict = prop != null ? prop.GetValue(c, null) as IDictionary : null;
             var def = new ConfigDefinition(oldSection, oldKey);
             if (dict == null || !dict.Contains(def))

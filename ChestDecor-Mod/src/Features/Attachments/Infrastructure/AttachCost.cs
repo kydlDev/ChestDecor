@@ -172,6 +172,7 @@ internal static class AttachCost
     }
 
     /// <summary>The shared name of the one item a coins / item / material cost takes.</summary>
+#pragma warning disable S4055 // D-030: log texts inside this method, not UI strings
     internal static string LooseName(AttachEntry entry)
     {
         if (RuleLog.IsOn())
@@ -255,6 +256,7 @@ internal static class AttachCost
             }
         }
     }
+#pragma warning restore S4055
 
     internal static Recipe LooseRecipe(AttachEntry entry)
     {
@@ -454,7 +456,9 @@ internal static class AttachCost
 
         if (RecipeKnownM == null)
         {
+#pragma warning disable S4055 // D-030: a log text, not a UI string
             WarnOnce("Player.IsRecipeKnown was not found, so 'Require Known Recipe' treats every recipe as unknown.");
+#pragma warning restore S4055
             {
                 if (RuleLog.IsOn())
                 {
@@ -571,7 +575,9 @@ internal static class AttachCost
             if (!canBuildMode)
             {
                 WarnOnce(
+#pragma warning disable S4055 // D-030: a log text, not a UI string
                     "Player.HaveRequirements was not found, so 'Require Known Recipe' treats every piece as unknown.");
+#pragma warning restore S4055
             }
 
             have = canBuildMode && HaveByHand(player, piece.m_resources);
@@ -907,7 +913,9 @@ internal static class AttachCost
     internal static MethodInfo Find(Type type, string name, Type firstParam)
     {
         MethodInfo found = null;
+#pragma warning disable S3011 // D-030: game recipe fields are private
         foreach (MethodInfo m in type.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+#pragma warning restore S3011
         {
             if (m.Name == name && FirstParamMatches(m.GetParameters(), firstParam))
             {
