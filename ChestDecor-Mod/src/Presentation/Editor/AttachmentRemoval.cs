@@ -21,123 +21,105 @@ internal static class AttachmentRemoval
     /// <summary>Takes an item off the chest right away (and refunds it if the config says so).</summary>
     internal static void Remove(int index)
     {
+        // the range is checked again after CanChangeAttachments (it may reload), so the index below is still right
+        bool ok = Decor != null && InRange(index) && ChestDecorUI.CanChangeAttachments() && InRange(index);
+        if (ok)
+        {
+            TakeOff(index);
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachmentRemoval.Remove", RuleLog.StatusSeconds, $"AttachmentRemoval.Remove(index={index})");
+            ModLog.Every("AttachmentRemoval.Remove", RuleLog.StatusSeconds,
+                $"AttachmentRemoval.Remove: index {index}, removable {ok}");
+        }
+    }
+
+    /// <summary>True when <paramref name="index" /> is an attachment in both the saved and the edited list.</summary>
+    private static bool InRange(int index)
+    {
+        bool inRange = index >= 0 && index < ChestDecorUI.SavedAtt.Count && index < ChestDecorUI.WorkAtt.Count;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachmentRemoval.InRange", RuleLog.StatusSeconds,
+                $"AttachmentRemoval.InRange: returns {inRange} - index {index}, saved {ChestDecorUI.SavedAtt.Count}");
         }
 
-        if (Decor == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachmentRemoval.Remove:19", RuleLog.StatusSeconds,
-                    $"AttachmentRemoval.Remove: returns (line 19) - inputs (index={index})");
-            }
+        return inRange;
+    }
 
-            return;
-        }
-
-        if (index < 0 || index >= ChestDecorUI.SavedAtt.Count || index >= ChestDecorUI.WorkAtt.Count)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachmentRemoval.Remove:20", RuleLog.StatusSeconds,
-                    $"AttachmentRemoval.Remove: returns (line 20) - inputs (index={index})");
-            }
-
-            return;
-        }
-
-        if (!ChestDecorUI.CanChangeAttachments())
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachmentRemoval.Remove:21", RuleLog.StatusSeconds,
-                    $"AttachmentRemoval.Remove: returns (line 21) - inputs (index={index})");
-            }
-
-            return;
-        } // checked again after the reload, so the index below is still right
-
-        if (index >= ChestDecorUI.SavedAtt.Count || index >= ChestDecorUI.WorkAtt.Count)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachmentRemoval.Remove:22", RuleLog.StatusSeconds,
-                    $"AttachmentRemoval.Remove: returns (line 22) - inputs (index={index})");
-            }
-
-            return;
-        }
-
-        ChestAttachment
-            removed = ChestDecorUI.SavedAtt[index]; // the saved state: its paid flag and stored cost decide the refund
-        ChestAttachment
-            removedWork = ChestDecorUI.WorkAtt[index]; // what the editor shows: may hold unsaved position edits
-        string prefab = removed.Prefab;
+    /// <summary>Saves the chest without the attachment; then refunds it (or tells the player why not).</summary>
+    private static void TakeOff(int index)
+    {
+        // the saved state: its paid flag and stored cost decide the refund
+        ChestAttachment removed = ChestDecorUI.SavedAtt[index];
+        // what the editor shows: may hold unsaved position edits
+        ChestAttachment removedWork = ChestDecorUI.WorkAtt[index];
         int selectionBefore = PositionPage.SelectedIndex;
-
         List<ChestAttachment> next = ChestAttachment.CloneList(ChestDecorUI.SavedAtt);
         next.RemoveAt(index);
-        if (!Decor.SaveAttachments(next))
+        bool saved = Decor.SaveAttachments(next);
+        if (saved)
         {
-            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_remove_failed"));
+            ChestDecorUI.SavedAtt = next;
+            ChestDecorUI.WorkAtt.RemoveAt(index);
+            Decor.ShowAttachments(ChestDecorUI.WorkAtt);
+            if (index < PositionPage.SelectedIndex)
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachmentRemoval.Remove:34", RuleLog.StatusSeconds,
-                        $"AttachmentRemoval.Remove: returns (line 34) - inputs (index={index})");
-                }
-
-                return;
+                PositionPage.SelectedIndex--;
             }
-        }
 
-        ChestDecorUI.SavedAtt = next;
-        ChestDecorUI.WorkAtt.RemoveAt(index);
-        Decor.ShowAttachments(ChestDecorUI.WorkAtt);
-
-        if (index < PositionPage.SelectedIndex)
-        {
-            PositionPage.SelectedIndex--;
-        }
-
-        AttachEntry entry = AttachCatalog.Find(prefab);
-        string shownName = entry != null ? entry.DisplayName : prefab;
-
-        if (ModSettings.RefundOnRemove.Value && removed.Paid)
-        {
-            Player player = Player.m_localPlayer;
-            List<PaidMaterial> outstanding = player != null
-                ? AttachPayment.Refund(player, player.transform.position, removed)
-                : AttachPayment.OwedMaterials(removed);
-
-            if (outstanding.Count > 0)
-            {
-                PutBackWithOutstanding(index, removed, removedWork, outstanding, shownName, selectionBefore);
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("AttachmentRemoval.Remove:56", RuleLog.StatusSeconds,
-                            $"AttachmentRemoval.Remove: returns (line 56) - inputs (index={index})");
-                    }
-
-                    return;
-                }
-            }
-        }
-
-        if (ModSettings.RefundOnRemove.Value && removed.Paid && removed.Cost == null && entry == null)
-        {
-            // an older attachment whose cost was never recorded, and its item is gone from the game
-            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_removed_no_refund").Replace("{0}", shownName));
+            Settle(index, removed, removedWork, selectionBefore);
         }
         else
         {
-            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_removed").Replace("{0}", shownName));
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_remove_failed"));
         }
 
-        PositionPage.Refresh();
+        ModLog.Verbose($"AttachmentRemoval.TakeOff: '{removed.Prefab}' at {index}, saved {saved}");
+    }
+
+    /// <summary>
+    ///     Refunds a removed attachment when the config says so. A refund that could not be completed puts it back
+    ///     owing the rest; otherwise the player is told it is gone.
+    /// </summary>
+    private static void Settle(int index, ChestAttachment removed, ChestAttachment removedWork, int selectionBefore)
+    {
+        AttachEntry entry = AttachCatalog.Find(removed.Prefab);
+        string shownName = entry != null ? entry.DisplayName : removed.Prefab;
+        bool refund = ModSettings.RefundOnRemove.Value && removed.Paid;
+        List<PaidMaterial> outstanding = refund ? Refund(removed) : new List<PaidMaterial>();
+        if (outstanding.Count > 0)
+        {
+            PutBackWithOutstanding(index, removed, removedWork, outstanding, shownName, selectionBefore);
+        }
+        else
+        {
+            // an older attachment whose cost was never recorded, and its item is gone from the game: no refund
+            string toast = refund && removed.Cost == null && entry == null
+                ? "chestdecor_toast_removed_no_refund"
+                : "chestdecor_toast_removed";
+            ChestDecorUI.Toast(ChestDecorUI.T(toast).Replace("{0}", shownName));
+            PositionPage.Refresh();
+        }
+
+        ModLog.Verbose($"AttachmentRemoval.Settle: '{removed.Prefab}' refund {refund}, {outstanding.Count} owed");
+    }
+
+    /// <summary>Hands the removed attachment's cost back. Returns what could not be handed out.</summary>
+    private static List<PaidMaterial> Refund(ChestAttachment removed)
+    {
+        Player player = Player.m_localPlayer;
+        List<PaidMaterial> outstanding = player != null
+            ? AttachPayment.Refund(player, player.transform.position, removed)
+            : AttachPayment.OwedMaterials(removed);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachmentRemoval.Refund", RuleLog.StatusSeconds,
+                $"AttachmentRemoval.Refund: returns {outstanding.Count} outstanding - player {player != null}");
+        }
+
+        return outstanding;
     }
 
     /// <summary>
