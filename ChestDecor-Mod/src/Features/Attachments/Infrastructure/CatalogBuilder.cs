@@ -58,8 +58,8 @@ internal static class CatalogBuilder
 
             // extra prefabs from the config count as decorative; the user's own items and pieces (other com.kydldev.*
             // mods, the KY-Items build category) get KY-Items on top of their normal category
-            AddExtras(entries, byName, prices, recipes, pieces);
-            AddKyItems(entries, byName, prices, recipes, pieces);
+            CatalogExtras.AddExtras(entries, byName, prices, recipes, pieces);
+            CatalogExtras.AddKyItems(entries, byName, prices, recipes, pieces);
         }
         catch (Exception e)
         {

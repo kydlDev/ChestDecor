@@ -150,7 +150,7 @@ internal sealed class AttachPage : IAttachActions
     private ChestAttachment PayFor(AttachEntry entry, Player player)
     {
         bool charged = !AttachCost.IsFree(player); // a free attachment is never refunded later
-        List<PaidMaterial> cost = charged ? AttachPayment.CostOf(entry) : new List<PaidMaterial>();
+        List<PaidMaterial> cost = charged ? AttachCostRecord.CostOf(entry) : new List<PaidMaterial>();
         ChestAttachment attachment = null;
         if (AttachPayment.Pay(player, entry))
         {
@@ -196,7 +196,7 @@ internal sealed class AttachPage : IAttachActions
             // couldn't write to the chest: undo, and give back exactly what was just paid
             ChestDecorUI.SavedAtt.RemoveAt(ChestDecorUI.SavedAtt.Count - 1);
             ChestDecorUI.WorkAtt.RemoveAt(ChestDecorUI.WorkAtt.Count - 1);
-            AttachPayment.Refund(player, player.transform.position, attachment);
+            AttachHandOut.Refund(player, player.transform.position, attachment);
             ModLog.Warn("AttachPage: saving '" + entry.Prefab + "' to the chest failed - payment returned");
             ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_attach_failed"));
         }
