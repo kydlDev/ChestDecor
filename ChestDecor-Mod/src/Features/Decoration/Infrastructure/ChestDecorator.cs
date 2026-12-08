@@ -618,7 +618,7 @@ public class ChestDecorator : MonoBehaviour
     ///     Shows exactly these attachments on the chest (local visual only, nothing is saved). Cheap: models are
     ///     reused.
     /// </summary>
-    public void ShowAttachments(IList<ChestAttachment> list)
+    internal void ShowAttachments(IList<ChestAttachment> list)
     {
         if (RuleLog.IsOn())
         {
@@ -632,7 +632,7 @@ public class ChestDecorator : MonoBehaviour
     /// <summary>
     ///     Bounds of an attachment's geometry around its own position, with its rotation and size applied.
     /// </summary>
-    public Bounds ExtentOf(ChestAttachment a)
+    internal Bounds ExtentOf(ChestAttachment a)
     {
         Bounds returnedAt602 = _view.ExtentOf(a);
         if (RuleLog.IsOn())
@@ -647,7 +647,7 @@ public class ChestDecorator : MonoBehaviour
     /// <summary>
     ///     A starting placement for a new attachment: resting on top of the chest, spread along its width by index.
     /// </summary>
-    public ChestAttachment CreateDefault(string prefab, int index)
+    internal ChestAttachment CreateDefault(string prefab, int index)
     {
         ChestAttachment returnedAt610 = _view.CreateDefault(prefab, index);
         if (RuleLog.IsOn())
@@ -721,7 +721,7 @@ public class ChestDecorator : MonoBehaviour
     }
 
     /// <summary>Reads the attachments currently saved on the chest.</summary>
-    public List<ChestAttachment> LoadSavedAttachments()
+    internal List<ChestAttachment> LoadSavedAttachments()
     {
         if (RuleLog.IsOn())
         {
@@ -905,7 +905,7 @@ public class ChestDecorator : MonoBehaviour
     /// <summary>
     ///     Writes the attachments into the chest's ZDO (synced to everyone). Does not change what is shown.
     /// </summary>
-    public bool SaveAttachments(IList<ChestAttachment> list)
+    internal bool SaveAttachments(IList<ChestAttachment> list)
     {
         if (RuleLog.IsOn())
         {

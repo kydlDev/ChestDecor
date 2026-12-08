@@ -14,13 +14,23 @@ namespace ChestDecor;
 ///     One item attached to a chest: which prefab to show and where it sits, in the chest's own local space. Stored in
 ///     the chest's ZDO so it persists with the world and syncs to other players that have the mod.
 /// </summary>
-public sealed class ChestAttachment
+internal sealed class ChestAttachment
 {
-    public const float MinScale = 0.05f;
-    public const float MaxScale = 2f;
+    internal const float MinScale = 0.05f;
+    internal const float MaxScale = 2f;
+    internal const int DefaultMaxEntries = 16;
+    private const int NumberFields = 7; // px py pz rx ry rz scale, fields 1..7
+    private const int MinFields = 1 + NumberFields; // prefab + the numbers
+    private const int PaidField = 8;
+    private const int PositionStart = 0; // indexes into the seven numbers
+    private const int EulerStart = 3;
+    private const int ScaleIndex = 6;
+    private const int YOffset = 1;
+    private const int ZOffset = 2;
+    private const int CostField = 9;
 
     /// <summary>Safety limit for one stored amount, so a damaged save can't spawn an absurd number of items.</summary>
-    public const int MaxPaidAmount = 100000;
+    internal const int MaxPaidAmount = 100000;
 
     /// <summary>
     ///     The exact materials that were paid when this attachment was created (empty when it was free). A refund
@@ -29,22 +39,22 @@ public sealed class ChestAttachment
     ///     until the chest's owner records it (see ChestDecorator.RecordUnrecordedCosts), after which it no longer
     ///     depends on the catalog.
     /// </summary>
-    public List<PaidMaterial> Cost;
+    internal List<PaidMaterial> Cost { get; set; }
 
-    public Vector3 Euler;
+    internal Vector3 Euler { get; set; }
 
     /// <summary>
     ///     True when the player really paid for this attachment, false when it was attached for free (Free Attachments
     ///     setting or the game's no-cost cheat). Only a paid attachment is refunded when it is removed, so attaching
     ///     for free and removing later can't produce materials. Attachments saved before this existed count as paid.
     /// </summary>
-    public bool Paid = true;
+    internal bool Paid { get; set; } = true;
 
-    public Vector3 Position;
-    public string Prefab;
-    public float Scale = 1f;
+    internal Vector3 Position { get; set; }
+    internal string Prefab { get; set; }
+    internal float Scale { get; set; } = 1f;
 
-    public ChestAttachment Clone()
+    internal ChestAttachment Clone()
     {
         if (RuleLog.IsOn())
         {
@@ -73,7 +83,7 @@ public sealed class ChestAttachment
     /// <summary>
     ///     Takes over what was paid (and whether anything was) from another attachment, e.g. when a position is reset.
     /// </summary>
-    public void CopyPaymentFrom(ChestAttachment other)
+    internal void CopyPaymentFrom(ChestAttachment other)
     {
         if (RuleLog.IsOn())
         {
@@ -94,7 +104,7 @@ public sealed class ChestAttachment
         Cost = other.Cost != null ? new List<PaidMaterial>(other.Cost) : null;
     }
 
-    public static List<ChestAttachment> CloneList(IList<ChestAttachment> source)
+    internal static List<ChestAttachment> CloneList(IList<ChestAttachment> source)
     {
         if (RuleLog.IsOn())
         {
@@ -139,7 +149,7 @@ public sealed class ChestAttachment
     //          no cost field at all means "not recorded"
     // ------------------------------------------------------------------------------------------------
 
-    public static string Serialize(IList<ChestAttachment> list)
+    internal static string Serialize(IList<ChestAttachment> list)
     {
         if (RuleLog.IsOn())
         {
@@ -160,29 +170,7 @@ public sealed class ChestAttachment
         var sb = new StringBuilder();
         foreach (ChestAttachment a in list)
         {
-            if (a == null || string.IsNullOrEmpty(a.Prefab))
-            {
-                continue;
-            }
-
-            if (sb.Length > 0)
-            {
-                sb.Append(';');
-            }
-
-            sb.Append(a.Prefab.Replace(';', '_').Replace('|', '_'));
-            Append(sb, a.Position.x);
-            Append(sb, a.Position.y);
-            Append(sb, a.Position.z);
-            Append(sb, a.Euler.x);
-            Append(sb, a.Euler.y);
-            Append(sb, a.Euler.z);
-            Append(sb, a.Scale);
-            sb.Append('|').Append(a.Paid ? '1' : '0');
-            if (a.Cost != null)
-            {
-                sb.Append('|').Append(SerializeCost(a.Cost)); // null = not recorded: no field at all
-            }
+            AppendEntry(sb, a);
         }
 
         {
@@ -195,6 +183,45 @@ public sealed class ChestAttachment
 
             return returnedAt94;
         }
+    }
+
+    /// <summary>
+    ///     One attachment in the save format. Expected outcome: returns whether it was written (it has a prefab).
+    /// </summary>
+    private static bool AppendEntry(StringBuilder sb, ChestAttachment a)
+    {
+        if (a == null || string.IsNullOrEmpty(a.Prefab))
+        {
+            ModLog.Verbose($"ChestAttachment.AppendEntry: returns false - no attachment or no prefab ({a})");
+            return false;
+        }
+
+        if (sb.Length > 0)
+        {
+            sb.Append(';');
+        }
+
+        sb.Append(a.Prefab.Replace(';', '_').Replace('|', '_'));
+        Append(sb, a.Position.x);
+        Append(sb, a.Position.y);
+        Append(sb, a.Position.z);
+        Append(sb, a.Euler.x);
+        Append(sb, a.Euler.y);
+        Append(sb, a.Euler.z);
+        Append(sb, a.Scale);
+        sb.Append('|').Append(a.Paid ? '1' : '0');
+        if (a.Cost != null)
+        {
+            sb.Append('|').Append(SerializeCost(a.Cost)); // null = not recorded: no field at all
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachment.AppendEntry", RuleLog.StatusSeconds,
+                $"ChestAttachment.AppendEntry: returns true - {a.Prefab}, cost recorded {a.Cost != null}");
+        }
+
+        return true;
     }
 
     private static string SerializeCost(IList<PaidMaterial> cost)
@@ -303,7 +330,15 @@ public sealed class ChestAttachment
         sb.Append('|').Append(value.ToString("0.####", CultureInfo.InvariantCulture));
     }
 
-    public static List<ChestAttachment> Parse(string data, int max = 16)
+    internal static List<ChestAttachment> Parse(string data)
+    {
+        List<ChestAttachment> list = Parse(data, DefaultMaxEntries);
+        ModLog.Verbose(
+            $"ChestAttachment.Parse: returns {list.Count} attachment(s) (default limit {DefaultMaxEntries})");
+        return list;
+    }
+
+    internal static List<ChestAttachment> Parse(string data, int max)
     {
         var result = new List<ChestAttachment>();
         if (string.IsNullOrEmpty(data))
@@ -327,46 +362,11 @@ public sealed class ChestAttachment
                 break;
             }
 
-            string[] f = entry.Split('|');
-            // Stryker disable once all : 'entry.Length > 0' only keeps an empty entry (trailing ';') out of the debug
-            // log
-            if (f.Length < 8 || f[0].Length == 0)
+            ChestAttachment parsed = ParseEntry(entry);
+            if (parsed != null)
             {
-                if (entry.Length > 0)
-                {
-                    ModLog.Verbose("ChestAttachment.Parse: entry '" + entry +
-                                   "' skipped (too few fields or no prefab)");
-                }
-
-                continue;
+                result.Add(parsed);
             }
-
-            // px py pz rx ry rz scale. A loop instead of seven 'out var' in one condition: same result, and Stryker can
-            // mutate it (with the chained 'out var' every mutation failed to compile, so this save format was not
-            // mutation-tested; 2026-10-26)
-            float[] v = new float[7];
-            bool readable = true;
-            for (int i = 0; i < v.Length && readable; i++)
-            {
-                readable = Read(f[i + 1], out v[i]);
-            }
-
-            if (!readable)
-            {
-                ModLog.Verbose("ChestAttachment.Parse: entry '" + entry +
-                               "' skipped (a position, angle or scale is not a finite number)");
-                continue;
-            }
-
-            result.Add(new ChestAttachment
-            {
-                Prefab = f[0],
-                Position = new Vector3(v[0], v[1], v[2]),
-                Euler = new Vector3(v[3], v[4], v[5]),
-                Scale = Mathf.Clamp(v[6], MinScale, MaxScale),
-                Paid = f.Length < 9 || f[8] != "0", // saves from before the paid flag count as paid
-                Cost = f.Length >= 10 ? ParseCost(f[9]) : null // saves from before the cost was stored have none
-            });
         }
 
         {
@@ -379,6 +379,72 @@ public sealed class ChestAttachment
 
             return returnedAt172;
         }
+    }
+
+    /// <summary>
+    ///     One saved entry. Expected outcome: the attachment, or null when the entry is damaged (too few fields, no
+    ///     prefab, a number that is not finite).
+    /// </summary>
+    private static ChestAttachment ParseEntry(string entry)
+    {
+        string[] f = entry.Split('|');
+        // Stryker disable once all : 'entry.Length > 0' only keeps an empty entry (trailing ';') out of the debug log
+        if (f.Length < MinFields || f[0].Length == 0)
+        {
+            if (entry.Length > 0)
+            {
+                ModLog.Verbose(
+                    "ChestAttachment.ParseEntry: entry '" + entry + "' skipped (too few fields or no prefab)");
+            }
+
+            return null;
+        }
+
+        // px py pz rx ry rz scale. A loop instead of seven 'out var' in one condition: same result, and Stryker can
+        // mutate it (with the chained 'out var' every mutation failed to compile, so this save format was not
+        // mutation-tested; 2026-10-26)
+        float[] v = new float[NumberFields];
+        bool readable = true;
+        for (int i = 0; i < v.Length && readable; i++)
+        {
+            readable = Read(f[i + 1], out v[i]);
+        }
+
+        if (!readable)
+        {
+            ModLog.Verbose("ChestAttachment.ParseEntry: entry '" + entry +
+                           "' skipped (a position, angle or scale is not a finite number)");
+            return null;
+        }
+
+        var a = new ChestAttachment
+        {
+            Prefab = f[0],
+            Position = Vec(v, PositionStart),
+            Euler = Vec(v, EulerStart),
+            Scale = Mathf.Clamp(v[ScaleIndex], MinScale, MaxScale),
+            Paid = f.Length <= PaidField || f[PaidField] != "0", // saves from before the paid flag count as paid
+            Cost = f.Length > CostField ? ParseCost(f[CostField]) : null // saves from before the cost have none
+        };
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachment.ParseEntry", RuleLog.StatusSeconds,
+                $"ChestAttachment.ParseEntry: returns {a.Prefab} - {f.Length} field(s), paid {a.Paid}");
+        }
+
+        return a;
+    }
+
+    private static Vector3 Vec(float[] v, int start)
+    {
+        var vec = new Vector3(v[start], v[start + YOffset], v[start + ZOffset]);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestAttachment.Vec", RuleLog.StatusSeconds,
+                $"ChestAttachment.Vec: returns {vec} - start {start}");
+        }
+
+        return vec;
     }
 
     private static bool Read(string text, out float value)
@@ -395,7 +461,7 @@ public sealed class ChestAttachment
                && !float.IsNaN(value) && !float.IsInfinity(value);
     }
 
-    public static bool Same(IList<ChestAttachment> a, IList<ChestAttachment> b)
+    internal static bool Same(IList<ChestAttachment> a, IList<ChestAttachment> b)
     {
         if (RuleLog.IsOn())
         {

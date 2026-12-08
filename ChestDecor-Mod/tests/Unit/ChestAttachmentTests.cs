@@ -39,17 +39,19 @@ public class ChestAttachmentTests
         }
     }
 
+    private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
     private static Type AType => ModAssembly.Type(T);
     private static Type PmType => ModAssembly.Type("ChestDecor.PaidMaterial");
 
     private static object ToMod(Att a)
     {
         object o = Activator.CreateInstance(AType);
-        AType.GetField("Prefab").SetValue(o, a.Prefab);
-        AType.GetField("Position").SetValue(o, a.Pos);
-        AType.GetField("Euler").SetValue(o, a.Euler);
-        AType.GetField("Scale").SetValue(o, a.Scale);
-        AType.GetField("Paid").SetValue(o, a.Paid);
+        AType.GetProperty("Prefab", Flags).SetValue(o, a.Prefab);
+        AType.GetProperty("Position", Flags).SetValue(o, a.Pos);
+        AType.GetProperty("Euler", Flags).SetValue(o, a.Euler);
+        AType.GetProperty("Scale", Flags).SetValue(o, a.Scale);
+        AType.GetProperty("Paid", Flags).SetValue(o, a.Paid);
         if (a.Cost != null)
         {
             var list = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(PmType));
@@ -58,7 +60,7 @@ public class ChestAttachmentTests
                 list.Add(Activator.CreateInstance(PmType, c.Key, c.Value));
             }
 
-            AType.GetField("Cost").SetValue(o, list);
+            AType.GetProperty("Cost", Flags).SetValue(o, list);
         }
 
         return o;
@@ -66,14 +68,14 @@ public class ChestAttachmentTests
 
     private static Att FromMod(object o)
     {
-        var cost = (IEnumerable)AType.GetField("Cost").GetValue(o);
+        var cost = (IEnumerable)AType.GetProperty("Cost", Flags).GetValue(o);
         return new Att
         {
-            Prefab = (string)AType.GetField("Prefab").GetValue(o),
-            Pos = (Vector3)AType.GetField("Position").GetValue(o),
-            Euler = (Vector3)AType.GetField("Euler").GetValue(o),
-            Scale = (float)AType.GetField("Scale").GetValue(o),
-            Paid = (bool)AType.GetField("Paid").GetValue(o),
+            Prefab = (string)AType.GetProperty("Prefab", Flags).GetValue(o),
+            Pos = (Vector3)AType.GetProperty("Position", Flags).GetValue(o),
+            Euler = (Vector3)AType.GetProperty("Euler", Flags).GetValue(o),
+            Scale = (float)AType.GetProperty("Scale", Flags).GetValue(o),
+            Paid = (bool)AType.GetProperty("Paid", Flags).GetValue(o),
             Cost = cost == null
                 ? null
                 : cost.Cast<object>().Select(m => new KeyValuePair<string, int>(
@@ -105,7 +107,8 @@ public class ChestAttachmentTests
         return ((IEnumerable)ModAssembly.Call(T, "Parse", data, max)).Cast<object>().Select(FromMod).ToList();
     }
 
-    private static int MaxPaid => (int)AType.GetField("MaxPaidAmount").GetValue(null);
+    private static int MaxPaid => (int)AType
+        .GetField("MaxPaidAmount", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).GetValue(null);
 
     private static bool Near(float a, float b, float tol)
     {
@@ -265,9 +268,9 @@ public class ChestAttachmentTests
             Prefab = "X",
             Cost = new List<KeyValuePair<string, int>> { new("Wood", 2) }
         });
-        object copy = AType.GetMethod("Clone").Invoke(original, null);
+        object copy = AType.GetMethod("Clone", Flags).Invoke(original, null);
 
-        ((IList)AType.GetField("Cost").GetValue(copy)).Clear();
+        ((IList)AType.GetProperty("Cost", Flags).GetValue(copy)).Clear();
 
         Assert.That(FromMod(original).Cost, Has.Count.EqualTo(1),
             "clearing the copy's cost must not change the original's refund");
@@ -283,13 +286,13 @@ public class ChestAttachmentTests
             Paid = false,
             Cost = new List<KeyValuePair<string, int>> { new("Wood", 4) }
         });
-        MethodInfo copy = AType.GetMethod("CopyPaymentFrom");
+        MethodInfo copy = AType.GetMethod("CopyPaymentFrom", Flags);
 
         copy.Invoke(target, new object[] { null });
         Assert.That(FromMod(target).Paid, Is.True, "null source: nothing taken over");
 
         copy.Invoke(target, new[] { source });
-        ((IList)AType.GetField("Cost").GetValue(source)).Clear();
+        ((IList)AType.GetProperty("Cost", Flags).GetValue(source)).Clear();
         Att t = FromMod(target);
         using (Assert.EnterMultipleScope())
         {
@@ -303,7 +306,7 @@ public class ChestAttachmentTests
     public void CopyPaymentFrom_SourceWithoutRecordedCost_LeavesCostNotRecorded()
     {
         object target = ToMod(new Att { Prefab = "T", Cost = new List<KeyValuePair<string, int>>() });
-        AType.GetMethod("CopyPaymentFrom").Invoke(target, new[] { ToMod(new Att { Prefab = "S" }) });
+        AType.GetMethod("CopyPaymentFrom", Flags).Invoke(target, new[] { ToMod(new Att { Prefab = "S" }) });
 
         Assert.That(FromMod(target).Cost, Is.Null);
     }
@@ -315,7 +318,7 @@ public class ChestAttachmentTests
 
         IList source = ModList(new[] { new Att { Prefab = "A" } });
         var clone = (IList)ModAssembly.Call(T, "CloneList", source);
-        AType.GetField("Prefab").SetValue(clone[0], "B");
+        AType.GetProperty("Prefab", Flags).SetValue(clone[0], "B");
 
         Assert.That(FromMod(source[0]).Prefab, Is.EqualTo("A"));
     }
