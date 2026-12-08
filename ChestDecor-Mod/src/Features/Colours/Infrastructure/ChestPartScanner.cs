@@ -112,9 +112,8 @@ internal static class ChestPartScanner
                             {
                                 Key = ZoneKey(key, z),
                                 DisplayName = PrettyName(m.name) + (z == 0 ? " (base)" : " (trim)"),
-                                OriginalColor = zones.Average[z]
+                                OriginalColor = Opaque(zones.Average[z])
                             };
-                            zoneSlot.OriginalColor.a = 1f;
                             _slots.Add(zoneSlot);
                             if (z == 0)
                             {
@@ -128,9 +127,8 @@ internal static class ChestPartScanner
                         {
                             Key = key,
                             DisplayName = decorName ?? PrettyName(m.name),
-                            OriginalColor = m.GetColor(ChestDecorator.ColorProperty)
+                            OriginalColor = Opaque(m.GetColor(ChestDecorator.ColorProperty))
                         };
-                        slot.OriginalColor.a = 1f;
                         slotByKey[key] = slot;
                         _slots.Add(slot);
                     }
@@ -263,6 +261,18 @@ internal static class ChestPartScanner
 
             return returnedAt153;
         }
+    }
+
+    /// <summary>The colour with full alpha (a part's starting colour in the picker).</summary>
+    private static Color Opaque(Color c)
+    {
+        c.a = 1f;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestPartScanner.Opaque", RuleLog.StatusSeconds, $"ChestPartScanner.Opaque: returns {c}");
+        }
+
+        return c;
     }
 
     internal static string ZoneKey(string materialKey, int zone)
