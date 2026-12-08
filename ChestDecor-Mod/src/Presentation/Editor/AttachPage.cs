@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ChestDecor.Configuration;
 using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Domain;
@@ -80,129 +81,126 @@ internal sealed class AttachPage : IAttachActions
 
     public void Attach(int row)
     {
-        if (Decor == null || row < 0 || row >= _shown.Count)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachPage.Attach:154", RuleLog.StatusSeconds,
-                    $"AttachPage.Attach: returns (line 154) - inputs (row={row})");
-            }
-
-            return;
-        }
-
-        AttachEntry entry = _shown[row];
+        AttachEntry entry = Decor != null && row >= 0 && row < _shown.Count ? _shown[row] : null;
         Player player = Player.m_localPlayer;
-        if (entry == null || player == null)
+        ChestAttachment attachment = null;
+        if (entry != null && player != null && MayAttach(entry, player))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachPage.Attach:157", RuleLog.StatusSeconds,
-                    $"AttachPage.Attach: returns (line 157) - inputs (row={row})");
-            }
-
-            return;
+            attachment = PayFor(entry, player);
         }
 
+        if (attachment != null)
+        {
+            Store(entry, player, attachment);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPage.Attach", RuleLog.StatusSeconds,
+                $"AttachPage.Attach: row {row}, '{entry?.Prefab}', paid and stored {attachment != null}");
+        }
+    }
+
+    /// <summary>
+    ///     True when the item may be attached now: changes allowed, room on the chest, a model to show and the player
+    ///     can pay. Otherwise the player is told why (nothing is paid yet).
+    /// </summary>
+    private bool MayAttach(AttachEntry entry, Player player)
+    {
         ModLog.Verbose("AttachPage: attach '" + entry.Prefab + "' clicked (" + entry.Categories + ", cost " +
                        entry.Cost + ")");
+        bool may = false;
+        string reason = null;
         if (!ChestDecorUI.CanChangeAttachments())
         {
-            ModLog.Verbose($"AttachPage.Attach: returns early - '{entry.Prefab}' not attached, changes not allowed");
-            return; // before anything is paid
+            // changes not allowed: CanChangeAttachments already said why
         }
-
-        if (ChestDecorUI.SavedAtt.Count >= ChestDecorator.MaxAttachments)
+        else if (ChestDecorUI.SavedAtt.Count >= ChestDecorator.MaxAttachments)
         {
             ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_chest_full"));
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachPage.Attach:161", RuleLog.StatusSeconds,
-                        $"AttachPage.Attach: returns (line 161) - inputs (row={row})");
-                }
-
-                return;
-            }
         }
-
-        if (!AttachVisuals.GetModel(entry.Object).Valid)
+        else if (!AttachVisuals.GetModel(entry.Object).Valid)
         {
             ChestDecorUI.Toast(entry.DisplayName + " has no model that can be shown.");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachPage.Attach:162", RuleLog.StatusSeconds,
-                        $"AttachPage.Attach: returns (line 162) - inputs (row={row})");
-                }
-
-                return;
-            }
         }
-
-        string reason;
-        if (!AttachCost.Evaluate(player, entry, out reason))
+        else if (!AttachCost.Evaluate(player, entry, out reason))
         {
             ChestDecorUI.Toast(string.IsNullOrEmpty(reason) ? "You can't afford that." : reason);
             RefreshRows();
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachPage.Attach:168", RuleLog.StatusSeconds,
-                        $"AttachPage.Attach: returns (line 168) - inputs (row={row})");
-                }
-
-                return;
-            }
+        }
+        else
+        {
+            may = true;
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPage.MayAttach", RuleLog.StatusSeconds,
+                $"AttachPage.MayAttach: returns {may} - '{entry.Prefab}', reason {reason ?? "<none>"}");
+        }
+
+        return may;
+    }
+
+    /// <summary>
+    ///     Takes the cost and returns the new attachment at its default spot, carrying exactly what was taken (removing
+    ///     it later returns these materials even if the recipe, the build cost or the config has changed by then). Null
+    ///     when the payment failed.
+    /// </summary>
+    private ChestAttachment PayFor(AttachEntry entry, Player player)
+    {
         bool charged = !AttachCost.IsFree(player); // a free attachment is never refunded later
-        // Exactly what is taken now. It is stored on the attachment, so removing it later returns these materials even
-        // if the recipe, the build cost or the config has changed by then.
         List<PaidMaterial> cost = charged ? AttachPayment.CostOf(entry) : new List<PaidMaterial>();
-        if (!AttachPayment.Pay(player, entry))
+        ChestAttachment attachment = null;
+        if (AttachPayment.Pay(player, entry))
+        {
+            attachment = Decor.CreateDefault(entry.Prefab, ChestDecorUI.SavedAtt.Count);
+            attachment.Paid = charged;
+            attachment.Cost = cost;
+        }
+        else
         {
             ModLog.Warn("AttachPage: paying for '" + entry.Prefab + "' failed");
             ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_pay_failed").Replace("{0}", entry.DisplayName));
-            ModLog.Verbose($"AttachPage.Attach: returns - '{entry.Prefab}' not attached, payment failed");
-            return;
         }
 
-        ChestAttachment attachment = Decor.CreateDefault(entry.Prefab, ChestDecorUI.SavedAtt.Count);
-        attachment.Paid = charged;
-        attachment.Cost = cost;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPage.PayFor", RuleLog.StatusSeconds,
+                $"AttachPage.PayFor: returns {attachment} - '{entry.Prefab}', charged {charged}, {cost.Count} " +
+                $"material(s)");
+        }
+
+        return attachment;
+    }
+
+    /// <summary>Saves the paid attachment to the chest; when that fails, undoes it and gives the cost back.</summary>
+    private void Store(AttachEntry entry, Player player, ChestAttachment attachment)
+    {
         ChestDecorUI.SavedAtt.Add(attachment);
         ChestDecorUI.WorkAtt.Add(attachment.Clone());
-
-        if (!Decor.SaveAttachments(ChestDecorUI.SavedAtt))
+        bool saved = Decor.SaveAttachments(ChestDecorUI.SavedAtt);
+        if (saved)
         {
-            // couldn't write to the chest: undo, and give the cost back
+            Decor.ShowAttachments(ChestDecorUI.WorkAtt); // keeps any unsaved position edits of the other items
+            PositionPage.SelectedIndex = ChestDecorUI.WorkAtt.Count - 1;
+            ModLog.Check("AttachPage: attachments on the chest after attaching", ChestDecorUI.SavedAtt.Count,
+                ChestDecorUI.WorkAtt.Count, 0, "");
+            ModLog.Verbose("AttachPage: attached '" + entry.Prefab + "' (" +
+                           (attachment.Paid ? attachment.Cost.Count + " material(s) paid" : "free") + "), now " +
+                           ChestDecorUI.SavedAtt.Count + " / " + ChestDecorator.MaxAttachments);
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_attached").Replace("{0}", entry.DisplayName));
+        }
+        else
+        {
+            // couldn't write to the chest: undo, and give back exactly what was just paid
             ChestDecorUI.SavedAtt.RemoveAt(ChestDecorUI.SavedAtt.Count - 1);
             ChestDecorUI.WorkAtt.RemoveAt(ChestDecorUI.WorkAtt.Count - 1);
-            AttachPayment.Refund(player, player.transform.position,
-                attachment); // gives back exactly what was just paid
+            AttachPayment.Refund(player, player.transform.position, attachment);
             ModLog.Warn("AttachPage: saving '" + entry.Prefab + "' to the chest failed - payment returned");
             ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_attach_failed"));
-            RefreshRows();
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachPage.Attach:192", RuleLog.StatusSeconds,
-                        $"AttachPage.Attach: returns (line 192) - inputs (row={row})");
-                }
-
-                return;
-            }
         }
 
-        Decor.ShowAttachments(ChestDecorUI.WorkAtt); // keeps any unsaved position edits of the other items
-        PositionPage.SelectedIndex = ChestDecorUI.WorkAtt.Count - 1;
-        ModLog.Check("AttachPage: attachments on the chest after attaching", ChestDecorUI.SavedAtt.Count,
-            ChestDecorUI.WorkAtt.Count, 0, "");
-        ModLog.Verbose("AttachPage: attached '" + entry.Prefab + "' (" +
-                       (charged ? cost.Count + " material(s) paid" : "free") + "), now " + ChestDecorUI.SavedAtt.Count +
-                       " / " + ChestDecorator.MaxAttachments);
-        ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_attached").Replace("{0}", entry.DisplayName));
         RefreshRows();
     }
 
@@ -320,42 +318,12 @@ internal sealed class AttachPage : IAttachActions
             p._filter = "all";
         }
 
-        var filters = new List<AttachFilter>();
-        foreach (string id in FilterIds)
-        {
-            filters.Add(new AttachFilter(id, ChestDecorUI.T("chestdecor_filter_" + id)));
-        }
-
-        if (ky)
-        {
-            filters.Add(new AttachFilter(KyFilterId, ChestDecorUI.T("chestdecor_filter_kyitems")));
-        }
-
-        p._view.ShowFilters(filters, p._filter);
-
-        p._filtered.Clear();
+        p._view.ShowFilters(FiltersShown(ky), p._filter);
         AttachCategory cat = CategoryOf(p._filter);
         string search = p._search != null ? p._search.Trim() : "";
-        foreach (AttachEntry entry in AttachCatalog.Entries)
-        {
-            if (!entry.Listed)
-            {
-                continue; // the catalog already left out the hidden items, and the test items unless they are wanted
-            }
-
-            if (cat != AttachCategory.None && (entry.Categories & cat) == 0)
-            {
-                continue;
-            }
-
-            if (search.Length > 0 && entry.DisplayName.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0 &&
-                entry.Prefab.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0)
-            {
-                continue;
-            }
-
-            p._filtered.Add(entry);
-        }
+        p._filtered.Clear();
+        // the catalog already left out the hidden items, and the test items unless they are wanted
+        p._filtered.AddRange(AttachCatalog.Entries.Where(e => e.Listed && Passes(e, cat, search)));
 
         int pages = Mathf.Max(1, Mathf.CeilToInt(p._filtered.Count / (float)PerPage));
         p._pageIndex = Mathf.Clamp(p._pageIndex, 0, pages - 1);
@@ -374,6 +342,70 @@ internal sealed class AttachPage : IAttachActions
 
             return returnedAt96;
         }
+    }
+
+    /// <summary>The filter buttons: the fixed ones, plus KY-Items when any is listed.</summary>
+    private static List<AttachFilter> FiltersShown(bool ky)
+    {
+        var filters =
+            FilterIds.Select(id => new AttachFilter(id, ChestDecorUI.T("chestdecor_filter_" + id))).ToList();
+        if (ky)
+        {
+            filters.Add(new AttachFilter(KyFilterId, ChestDecorUI.T("chestdecor_filter_kyitems")));
+        }
+
+        ModLog.Verbose($"AttachPage.FiltersShown: returns {filters.Count} filter(s), KY-Items {ky}");
+        return filters;
+    }
+
+    /// <summary>True when the entry is in the category (None = all) and its name or prefab holds the search.</summary>
+    private static bool Passes(AttachEntry entry, AttachCategory cat, string search)
+    {
+        bool inCategory = cat == AttachCategory.None || (entry.Categories & cat) != 0;
+        bool found = search.Length == 0 || Mentions(entry.DisplayName, search) || Mentions(entry.Prefab, search);
+        bool passes = inCategory && found;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPage.Passes", RuleLog.StatusSeconds,
+                $"AttachPage.Passes: returns {passes} - '{entry.Prefab}', category {inCategory}, search {found}");
+        }
+
+        return passes;
+    }
+
+    /// <summary>True when <paramref name="text" /> holds <paramref name="search" />, case ignored.</summary>
+    private static bool Mentions(string text, string search)
+    {
+        bool mentions = text.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPage.Mentions", RuleLog.StatusSeconds,
+                $"AttachPage.Mentions: returns {mentions} - '{search}' in '{text}'");
+        }
+
+        return mentions;
+    }
+
+    /// <summary>One list row: the entry, its cost and whether the player can pay and attach it now.</summary>
+    private static AttachRowData RowOf(Player player, AttachEntry entry, bool full)
+    {
+        bool ok = AttachCost.Evaluate(player, entry, out string reason);
+        string cost = AttachCost.Describe(entry);
+        var row = new AttachRowData
+        {
+            Icon = entry.Icon,
+            Name = entry.RowLabel ?? entry.DisplayName,
+            Cost = ok || string.IsNullOrEmpty(reason) ? cost : cost + "\n" + reason,
+            Affordable = ok,
+            CanAttach = ok && !full
+        };
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachPage.RowOf", RuleLog.StatusSeconds,
+                $"AttachPage.RowOf: returns '{row.Name}', affordable {ok}, can attach {row.CanAttach}");
+        }
+
+        return row;
     }
 
     /// The rows of the current page with their cost state. Expected outcome: returns the number of rows shown.
@@ -407,19 +439,8 @@ internal sealed class AttachPage : IAttachActions
         var rows = new List<AttachRowData>();
         for (int i = p._pageIndex * PerPage; i < p._filtered.Count && rows.Count < PerPage; i++)
         {
-            AttachEntry entry = p._filtered[i];
-            string reason;
-            bool ok = AttachCost.Evaluate(player, entry, out reason);
-            string cost = AttachCost.Describe(entry);
-            rows.Add(new AttachRowData
-            {
-                Icon = entry.Icon,
-                Name = entry.RowLabel ?? entry.DisplayName,
-                Cost = ok || string.IsNullOrEmpty(reason) ? cost : cost + "\n" + reason,
-                Affordable = ok,
-                CanAttach = ok && !full
-            });
-            p._shown.Add(entry);
+            rows.Add(RowOf(player, p._filtered[i], full));
+            p._shown.Add(p._filtered[i]);
         }
 
         int shown = p._view.ShowRows(rows, PerPage);
