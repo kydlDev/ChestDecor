@@ -184,9 +184,9 @@ internal static class LightSources
 
     private static bool NameIsLight(string prefabName, string shownName)
     {
-        _wikiTokens ??= new HashSet<string>(WikiNames.Select(AttachCatalog.Normalize));
-        string prefab = AttachCatalog.Normalize(prefabName);
-        string shown = AttachCatalog.Normalize(shownName);
+        _wikiTokens ??= new HashSet<string>(WikiNames.Select(AttachText.Normalize));
+        string prefab = AttachText.Normalize(prefabName);
+        string shown = AttachText.Normalize(shownName);
         bool wiki = IsWikiName(shown) || IsWikiName(prefab);
         bool light = wiki || NameWords.Any(word => prefab.Contains(word) || shown.Contains(word));
         if (RuleLog.IsOn())

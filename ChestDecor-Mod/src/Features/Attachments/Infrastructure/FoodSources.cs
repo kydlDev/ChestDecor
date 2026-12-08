@@ -289,8 +289,8 @@ internal static class FoodSources
     internal static bool IsPreparationTable(CraftingStation station)
     {
         bool prep = station != null &&
-                    (Normalize(station.gameObject.name).Contains(PrepWord) ||
-                     Normalize(station.m_name).Contains(PrepWord));
+                    (AttachText.Normalize(station.gameObject.name).Contains(PrepWord) ||
+                     AttachText.Normalize(station.m_name).Contains(PrepWord));
         if (RuleLog.IsOn())
         {
             ModLog.Every("FoodSources.IsPreparationTable", RuleLog.StatusSeconds,

@@ -111,7 +111,7 @@ internal sealed class AttachPage : IAttachActions
                        entry.Cost + ")");
         bool may = false;
         string reason = null;
-        if (!ChestDecorUI.CanChangeAttachments())
+        if (!EditorGuards.CanChangeAttachments())
         {
             // changes not allowed: CanChangeAttachments already said why
         }

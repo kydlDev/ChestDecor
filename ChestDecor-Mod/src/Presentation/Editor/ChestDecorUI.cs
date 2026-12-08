@@ -28,12 +28,12 @@ internal static class ChestDecorUI
     private const string
         WindowId = "editor"; // KyUi window id (Core builds guid + ":" + id); the input lock and Escape belong to Core
 
-    private const float DistanceLogSeconds = 5f;
+    internal const float DistanceLogSeconds = 5f;
 
-    private static DecorWindowView _view;
+    internal static DecorWindowView _view;
     private static KyWindow _win; // the window as Core knows it (null while closed)
     private static int _closedFrame = -100;
-    private static float _nextBeat, _nextDistanceLog;
+    internal static float _nextBeat, _nextDistanceLog;
 
     // attachments of the open chest: what is saved, and what is shown (saved + unsaved position edits)
     internal static List<ChestAttachment> SavedAtt { get; set; } = new();
@@ -60,7 +60,7 @@ internal static class ChestDecorUI
                 return false;
             }
 
-            for (VisualElement e = Focused(); e != null; e = e.parent)
+            for (VisualElement e = EditorPointer.Focused(); e != null; e = e.parent)
             {
                 if (e is TextField)
                 {
@@ -85,111 +85,7 @@ internal static class ChestDecorUI
     }
 
     // --- pointer / keyboard (the free camera asks)
-    // -------------------------------------------------------------------------------
-    private static Vector2 PanelPoint(IPanel panel)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ChestDecorUI.PanelPoint", RuleLog.StatusSeconds, $"ChestDecorUI.PanelPoint(panel={panel})");
-        }
-
-        Vector3 m = Input.mousePosition;
-        {
-            Vector2 returnedAt50 = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(m.x, Screen.height - m.y));
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestDecorUI.PanelPoint:50", RuleLog.StatusSeconds,
-                    $"ChestDecorUI.PanelPoint: returns {returnedAt50} (line 50)");
-            }
-
-            return returnedAt50;
-        } // screen y is up, panel y is down
-    }
-
-    /// True while the mouse is over the decorate window (or one of its open drop-down lists): clicks and the wheel
-    /// belong to the window.
-    internal static bool PointerOverWindow()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ChestDecorUI.PointerOverWindow", RuleLog.StatusSeconds,
-                $"ChestDecorUI.PointerOverWindow: window open={_view != null}");
-        }
-
-        if (!IsOpen || _view == null || _view.Window.panel == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestDecorUI.PointerOverWindow:57", RuleLog.StatusSeconds,
-                    $"ChestDecorUI.PointerOverWindow: returns false (line 57) - when !IsOpen || _view == null || " +
-                    $"_view.Window.panel == null: IsOpen={IsOpen}, _view={_view}");
-            }
-
-            return false;
-        }
-
-        Vector2 p = PanelPoint(_view.Window.panel);
-        {
-            bool returnedAt59 = _view.Window.worldBound.Contains(p);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestDecorUI.PointerOverWindow:59", RuleLog.StatusSeconds,
-                    $"ChestDecorUI.PointerOverWindow: returns {returnedAt59} (line 59)");
-            }
-
-            return returnedAt59;
-        }
-    }
-
-    private static VisualElement Focused()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ChestDecorUI.Focused", RuleLog.StatusSeconds,
-                $"ChestDecorUI.Focused: window open={_view != null}");
-        }
-
-        IPanel panel = _view != null ? _view.Window.panel : null;
-        {
-            VisualElement returnedAt66 = panel != null && panel.focusController != null
-                ? panel.focusController.focusedElement as VisualElement
-                : null;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestDecorUI.Focused:66", RuleLog.StatusSeconds,
-                    $"ChestDecorUI.Focused: returns {returnedAt66} (line 66)");
-            }
-
-            return returnedAt66;
-        }
-    }
-
-    /// Takes the keyboard away from a text box, e.g. when the player clicks out in the world. Expected outcome: nothing
-    /// typed into any more.
-    internal static bool ReleaseTextFocus()
-    {
-        VisualElement f = Focused();
-        if (f != null)
-        {
-            f.Blur();
-            ModLog.Verbose(
-                $"ChestDecorUI: text box lost the keyboard (click outside the window), typing now={IsTyping}");
-        }
-
-        {
-            bool released = !IsTyping;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"ChestDecorUI.ReleaseTextFocus: returns {released} (line 85) - a text box had the " +
-                    $"keyboard={f != null}");
-            }
-
-            return released;
-        }
-    }
-
-    // --- open / close
+    // ------------------------------------------------------------------------------- --- open / close
     // ------------------------------------------------------------------------------------------------------------
     internal static void Open(ChestDecorator decor)
     {
@@ -275,7 +171,7 @@ internal static class ChestDecorUI
     /// <summary>Builds the window's content when Core asks for it (the three pages that are on).</summary>
     private static VisualElement BuildWindow(ChestDecorator decor, bool[] pages)
     {
-        _view = new DecorWindowView(T, ChestName(), Close, OnTab, pages, ModSettings.CameraOn);
+        _view = new DecorWindowView(T, EditorGuards.ChestName(), Close, OnTab, pages, ModSettings.CameraOn);
         if (pages[(int)ChestDecorTab.Colors])
         {
             ColorsPage.Open(decor, _view.Pages[(int)ChestDecorTab.Colors]);
@@ -440,7 +336,7 @@ internal static class ChestDecorUI
             return;
         }
 
-        string closeReason = CloseReason();
+        string closeReason = EditorGuards.CloseReason();
         if (closeReason != null)
         {
             ModLog.Verbose($"ChestDecorUI: {closeReason} - closing");
@@ -450,92 +346,6 @@ internal static class ChestDecorUI
         }
 
         AttachPage.Tick();
-    }
-
-    /// <summary>
-    ///     Why the open window must close now (chest or player gone, player walked away, lock taken over), or null.
-    ///     Keeps the editor lock alive on the way.
-    /// </summary>
-    private static string CloseReason()
-    {
-        string reason = null;
-        if (_view == null || Decor == null || Player.m_localPlayer == null)
-        {
-            reason = $"chest or player gone (view={_view != null}, chest={Decor != null}, " +
-                     $"player={Player.m_localPlayer != null})";
-        }
-        else if (WalkedAway(out string distance))
-        {
-            reason = "player walked away (" + distance + ")";
-        }
-        else if (!KeepLock())
-        {
-            reason = "editor lock taken over by another player";
-        }
-        else
-        {
-            // still near the chest and still its editor: stays open
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ChestDecorUI.CloseReason", RuleLog.StatusSeconds,
-                $"ChestDecorUI.CloseReason: returns {reason ?? "null (stays open)"}");
-        }
-
-        return reason;
-    }
-
-    /// <summary>The player is farther from the chest than the window allows (logs the distance now and then).</summary>
-    private static bool WalkedAway(out string distance)
-    {
-        float dist = Vector3.Distance(Player.m_localPlayer.transform.position, Decor.transform.position);
-        float max = ModSettings.MaxWindowDistance.Value;
-        if (Time.unscaledTime >= _nextDistanceLog)
-        {
-            _nextDistanceLog = Time.unscaledTime + DistanceLogSeconds;
-            string camera = FreeCamera.IsArmed ? "armed" : "off";
-            ModLog.Verbose("ChestDecorUI: open, player " + dist.ToString("0.0") + " m from the chest (closes beyond " +
-                           max + " m), free camera " + (ModSettings.CameraOn ? camera : "disabled in the config"));
-        }
-
-        bool away = dist > max;
-        distance = dist.ToString("0.0") + " m > " + max + " m";
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ChestDecorUI.WalkedAway", RuleLog.StatusSeconds,
-                $"ChestDecorUI.WalkedAway: returns {away} - {dist:0.0} m, max {max} m");
-        }
-
-        return away;
-    }
-
-    /// <summary>
-    ///     Sends the editor-lock heartbeat when due. Expected outcome: returns false when another player took the chest
-    ///     over (the player is told; unsaved changes are dropped when the window closes).
-    /// </summary>
-    private static bool KeepLock()
-    {
-        bool held = true;
-        if (Time.unscaledTime >= _nextBeat)
-        {
-            _nextBeat = Time.unscaledTime + ChestDecorator.LockHeartbeatSeconds;
-            held = Decor.Heartbeat();
-            if (!held)
-            {
-                Toast(T("chestdecor_toast_taken_over"));
-                ModLog.Info($"ChestDecorUI: editor lock taken over by another player - window closed, unsaved " +
-                            $"changes dropped (chest={Decor.name})");
-            }
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ChestDecorUI.KeepLock", RuleLog.StatusSeconds,
-                $"ChestDecorUI.KeepLock: returns {held} - next beat in {_nextBeat - Time.unscaledTime:0.0} s");
-        }
-
-        return held;
     }
 
     private static void OnTab(int tab)
@@ -552,129 +362,6 @@ internal static class ChestDecorUI
         else
         {
             ColorsPage.Refresh();
-        }
-    }
-
-    /// <summary>
-    ///     Call before anything that writes to the chest (attach, remove, save). Confirms this player is still the
-    ///     chest's one editor; if not, the window closes and nothing is written. Expected outcome: true only while this
-    ///     player holds the lock.
-    /// </summary>
-    internal static bool CanWriteToChest()
-    {
-        if (Decor != null && (Decor.HoldsLock() || (Decor.Heartbeat() && Decor.HoldsLock())))
-        {
-            bool returnedAt224 = Decor.HoldsLock();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ChestDecorUI.CanWriteToChest: returns {returnedAt224} (line 224)");
-            }
-
-            return returnedAt224;
-        }
-
-        string holder = Decor != null ? Decor.LockHolderName() : null;
-        Toast(holder != null ? holder + " has taken over this chest." : "You are no longer editing this chest.");
-        ModLog.Info("ChestDecorUI: write refused - lock held by " + (holder ?? "nobody"));
-        Close();
-        {
-            bool returnedAt229 = IsOpen;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ChestDecorUI.CanWriteToChest: returns {returnedAt229} (line 229)");
-            }
-
-            return returnedAt229;
-        }
-    }
-
-    /// <summary>
-    ///     The attachments saved on the chest must still be exactly what this window loaded. If not (the chest was
-    ///     changed behind this window's back) the window reloads them and the action is cancelled, so an item that is
-    ///     already gone can never be removed, refunded or saved back twice. Expected outcome: true when nothing
-    ///     changed.
-    /// </summary>
-    private static bool AttachmentsUnchanged()
-    {
-        // Both sides go through the same save-format round trip, so rounding or an older save format can never make an
-        // unchanged chest look changed.
-        List<ChestAttachment> fresh = Decor.LoadSavedAttachments();
-        List<ChestAttachment> mine =
-            ChestAttachment.Parse(ChestAttachment.Serialize(SavedAtt), ChestDecorator.HardMaxAttachments);
-        bool same = ChestAttachment.Same(fresh, mine);
-        if (same)
-        {
-            bool returnedAt243 = same;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ChestDecorUI.AttachmentsUnchanged: returns {returnedAt243} (line 243)");
-            }
-
-            return returnedAt243;
-        }
-
-        ModLog.Warn("ChestDecorUI: attachments on the chest changed behind the window (" + mine.Count + " -> " +
-                    fresh.Count + ") - reloaded, action cancelled");
-        SavedAtt = fresh;
-        WorkAtt = ChestAttachment.CloneList(fresh);
-        Decor.ShowAttachments(WorkAtt);
-        AttachPage.RefreshRows();
-        PositionPage.Refresh();
-        Toast(T("chestdecor_toast_changed_elsewhere"));
-        {
-            bool returnedAt251 = same;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ChestDecorUI.AttachmentsUnchanged: returns {returnedAt251} (line 251)");
-            }
-
-            return returnedAt251;
-        }
-    }
-
-    /// Both checks, for an action that changes the attachments.
-    internal static bool CanChangeAttachments()
-    {
-        bool returnedAt559 = CanWriteToChest() && AttachmentsUnchanged();
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ChestDecorUI.CanChangeAttachments:559", RuleLog.StatusSeconds,
-                $"ChestDecorUI.CanChangeAttachments: returns {returnedAt559}");
-        }
-
-        return returnedAt559;
-    }
-
-    private static string ChestName()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ChestDecorUI.ChestName", RuleLog.StatusSeconds,
-                $"ChestDecorUI.ChestName: chest={Decor != null}");
-        }
-
-        string raw = Decor != null && Decor.Container != null ? Decor.Container.m_name : "";
-        if (string.IsNullOrEmpty(raw))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestDecorUI.ChestName:261", RuleLog.StatusSeconds,
-                    $"ChestDecorUI.ChestName: returns \"Chest\" (line 261) - no container name " +
-                    $"(decor={Decor != null})");
-            }
-
-            return "Chest";
-        }
-
-        {
-            string returnedAt262 = Localization.instance != null ? Localization.instance.Localize(raw) : raw;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestDecorUI.ChestName:262", RuleLog.StatusSeconds,
-                    $"ChestDecorUI.ChestName: returns {returnedAt262} (line 262)");
-            }
-
-            return returnedAt262;
         }
     }
 

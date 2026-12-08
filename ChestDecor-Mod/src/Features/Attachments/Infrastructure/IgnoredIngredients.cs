@@ -56,7 +56,7 @@ internal static class IgnoredIngredients
     private static List<string> NamesOf(ItemDrop item)
     {
         var names = new List<string>();
-        string prefab = AttachCatalog.Normalize(item.gameObject != null ? item.gameObject.name : null);
+        string prefab = AttachText.Normalize(item.gameObject != null ? item.gameObject.name : null);
         if (prefab != null)
         {
             names.Add(prefab);
@@ -66,11 +66,11 @@ internal static class IgnoredIngredients
         {
             ItemDrop.ItemData data = item.m_itemData;
             string key = data != null && data.m_shared != null ? data.m_shared.m_name : null;
-            string shared = AttachCatalog.Normalize(key);
+            string shared = AttachText.Normalize(key);
             if (shared != null)
             {
                 names.Add(shared);
-                names.Add(AttachCatalog.Normalize(StripKey(key)));
+                names.Add(AttachText.Normalize(StripKey(key)));
             }
         }
         catch (Exception ex)
@@ -166,7 +166,7 @@ internal static class IgnoredIngredients
         }
 
         string raw = ModSettings.IgnoredIngredientsSetting != null ? ModSettings.IgnoredIngredientsSetting.Value : "";
-        foreach (string token in (raw ?? "").Split(',').Select(AttachCatalog.Normalize))
+        foreach (string token in (raw ?? "").Split(',').Select(AttachText.Normalize))
         {
             if (token.Length > 0 && !list.Contains(token))
             {

@@ -199,7 +199,7 @@ internal static class CatalogBuilder
     {
         foreach (AttachEntry entry in entries)
         {
-            entry.DisplayName = Localize(entry.SharedName, entry.Prefab);
+            entry.DisplayName = AttachText.Localize(entry.SharedName, entry.Prefab);
             if (entry.IsPlant)
             {
                 entry.DisplayName += " (plant)";
@@ -233,11 +233,11 @@ internal static class CatalogBuilder
     private static string NotListedReason(AttachEntry entry, bool showTest, HashSet<string> seenRows)
     {
         string reason;
-        if ((entry.Categories & AttachCategory.KyItems) == 0 && IsHiddenEntry(entry))
+        if ((entry.Categories & AttachCategory.KyItems) == 0 && AttachFilters.IsHiddenEntry(entry))
         {
             reason = "hidden item, never listed";
         }
-        else if (!showTest && IsTestEntry(entry))
+        else if (!showTest && AttachFilters.IsTestEntry(entry))
         {
             reason = "test item (listed only when the 'Show Test Items' setting is on)";
         }
@@ -247,7 +247,7 @@ internal static class CatalogBuilder
         }
         else
         {
-            bool lookAlike = !entry.Qualified && !seenRows.Add(RowSignature(entry));
+            bool lookAlike = !entry.Qualified && !seenRows.Add(AttachText.RowSignature(entry));
             reason = lookAlike ? "" : null;
         }
 

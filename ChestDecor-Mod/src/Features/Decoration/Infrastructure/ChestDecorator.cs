@@ -33,12 +33,6 @@ public class ChestDecorator : MonoBehaviour
     internal const string MainTexProperty = "_MainTex";
 
     /// <summary>
-    ///     A chest further from the local player than this (metres) is not polled: nobody can be looking at it, and the
-    ///     next poll after the player comes back within range shows whatever changed in the meantime.
-    /// </summary>
-    private const float PollRange = 64f;
-
-    /// <summary>
     ///     The first remote poll comes between these many seconds after Start, so chests don't tick together.
     /// </summary>
     private const float FirstPollMin = 0.5f;
@@ -56,10 +50,9 @@ public class ChestDecorator : MonoBehaviour
     private readonly Dictionary<string, ZoneMap> _zones = new();
 
     private ChestAttachmentAccounts _accounts; // unrecorded costs and refunds (ChestAttachmentAccounts.cs)
-    private bool _editing;
 
-    private string _lastSeenAttach;
-    private string _lastSeenZdo;
+    private ChestSavedData _data; // what is saved on the ZDO and what the poll saw last (ChestSavedData.cs)
+    private bool _editing;
     private ChestEditLock _lock; // one editor at a time (ChestEditLock.cs)
     private ChestPainter _painter; // the colours on the materials (ChestPainter.cs)
 
@@ -118,9 +111,6 @@ public class ChestDecorator : MonoBehaviour
         }
     }
 
-    // ------------------------------------------------------------------------------------------------ Attachments
-    // ------------------------------------------------------------------------------------------------
-
     /// <summary>How many items this chest can hold (config, 1 - 8).</summary>
     public static int MaxAttachments => Mathf.Clamp(ModSettings.MaxAttachments.Value, 1, HardMaxAttachments);
 
@@ -143,6 +133,7 @@ public class ChestDecorator : MonoBehaviour
         _view = new ChestAttachmentView(this);
         _lock = new ChestEditLock(this);
         _accounts = new ChestAttachmentAccounts(this);
+        _data = new ChestSavedData(this);
     }
 
     private void Start()
@@ -168,16 +159,10 @@ public class ChestDecorator : MonoBehaviour
     /// <summary>Remembers the attachment data as already shown (so the poll does not redo it).</summary>
     internal void NoteAttachSeen(string data)
     {
-        _lastSeenAttach = data;
+        _data.SeenAttach = data;
         ModLog.Verbose($"ChestDecorator.NoteAttachSeen: {(data != null ? data.Length : -1)} character(s)");
     }
 
-    // ------------------------------------------------------------------------------------------------ Attach /
-    // lifecycle ------------------------------------------------------------------------------------------------
-
-
-    // ------------------------------------------------------------------------------------------------ Scanning
-    // ------------------------------------------------------------------------------------------------
 
     private void EnsureScanned()
     {
@@ -210,9 +195,6 @@ public class ChestDecorator : MonoBehaviour
         return returnedAt314;
     }
 
-    // ------------------------------------------------------------------------------------------------ Applying colours
-    // (local visual only)
-    // ------------------------------------------------------------------------------------------------
 
     /// <summary>
     ///     Shows the given colours on the chest. Slots missing from the dictionary use their original look. Nothing is
@@ -241,93 +223,51 @@ public class ChestDecorator : MonoBehaviour
         _painter.Paint(colors);
     }
 
-    // ------------------------------------------------------------------------------------------------ Persistence
-    // ------------------------------------------------------------------------------------------------
-
     /// <summary>Reads the colours currently saved on the chest.</summary>
     public Dictionary<string, PartColor> LoadSaved()
     {
+        Dictionary<string, PartColor> saved = _data.LoadColours();
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.LoadSaved", RuleLog.StatusSeconds, $"Slot.LoadSaved: valid={Valid}");
+            ModLog.Every("ChestDecorator.LoadSaved", RuleLog.StatusSeconds,
+                $"ChestDecorator.LoadSaved: returns {saved.Count} colour(s)");
         }
 
-        if (!Valid)
-        {
-            var returnedAt188 = new Dictionary<string, PartColor>();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Slot.LoadSaved:188", RuleLog.StatusSeconds,
-                    $"Slot.LoadSaved: returns {returnedAt188} (line 188)");
-            }
-
-            return returnedAt188;
-        }
-
-        Dictionary<string, PartColor> returnedAt189 = ChestColorData.Parse(NView.GetZDO().GetString(ZdoKey));
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Slot.LoadSaved:189", RuleLog.StatusSeconds,
-                $"Slot.LoadSaved: returns {returnedAt189} (line 189)");
-        }
-
-        return returnedAt189;
+        return saved;
     }
 
     /// <summary>Shows whatever is currently saved on the chest.</summary>
     public void ApplySaved()
     {
+        string raw = _data.RawColours();
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.ApplySaved", RuleLog.StatusSeconds,
-                $"Slot.ApplySaved: valid={Valid}, editing={_editing}");
+            ModLog.Every("ChestDecorator.ApplySaved", RuleLog.StatusSeconds,
+                $"ChestDecorator.ApplySaved: readable={raw != null}, editing={_editing}");
         }
 
-        if (!Valid)
+        if (raw == null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Slot.ApplySaved:196", RuleLog.StatusSeconds,
-                    $"Slot.ApplySaved: returns (line 196) - when !Valid: Valid={Valid}");
-            }
-
+            ModLog.Verbose($"ChestDecorator.ApplySaved: returns nothing to show (raw={raw})");
             return;
         }
 
-        _lastSeenZdo = NView.GetZDO().GetString(ZdoKey);
-        Apply(ChestColorData.Parse(_lastSeenZdo));
+        _data.SeenColours = raw;
+        Apply(ChestColorData.Parse(raw));
         ApplySavedAttachments();
     }
 
     /// <summary>Writes the colours into the chest's ZDO (synced to everyone) and shows them.</summary>
     public bool Save(IDictionary<string, PartColor> colors)
     {
-        if (RuleLog.IsOn())
+        bool saved = _data.SaveColours(colors);
+        if (saved)
         {
-            ModLog.Verbose($"Slot.Save(colors={colors})");
+            Apply(colors);
         }
 
-        if (!Valid)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"Slot.Save: returns false (line 206) - inputs (colors={colors})");
-            }
-
-            return false;
-        }
-
-        NView.ClaimOwnership();
-        string data = ChestColorData.Serialize(colors);
-        NView.GetZDO().Set(ZdoKey, data);
-        _lastSeenZdo = data;
-        Apply(colors);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Slot.Save: returns true (line 213) - inputs (colors={colors})");
-        }
-
-        return true;
+        ModLog.Verbose($"ChestDecorator.Save: returns {saved} (colors={colors})");
+        return saved;
     }
 
     /// <summary>While the editor is open, changes from other players must not overwrite the local preview.</summary>
@@ -356,55 +296,27 @@ public class ChestDecorator : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"Slot.PollRemote: editing={_editing}, valid={Valid}");
+            ModLog.Verbose($"ChestDecorator.PollRemote: editing={_editing}, valid={Valid}");
         }
 
-        if (_editing || !Valid)
+        // nothing to refresh for a chest being edited, unreadable, or nowhere near the player
+        if (_editing || !Valid || !_data.InPollRange())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"Slot.PollRemote: returns (line 235) - when _editing || !Valid: _editing={_editing}, " +
-                    $"Valid={Valid}");
-            }
-
+            ModLog.Verbose($"ChestDecorator.PollRemote: returns nothing to do (editing={_editing}, valid={Valid})");
             return;
         }
 
-        // nothing to refresh for a chest the player is nowhere near (no data is read at all)
-        Player local = Player.m_localPlayer;
-        if (local != null && (transform.position - local.transform.position).sqrMagnitude > PollRange * PollRange)
+        if (_data.ColoursChanged(out string colors))
         {
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"Slot.PollRemote: returns (line 242) - when (transform.position - " +
-                        $"local.transform.position).sqrMagnitude > PollRange * PollRange: " +
-                        $"transform.position={transform.position}, " +
-                        $"local.transform.position={local.transform.position}, range={PollRange}");
-                }
-
-                return;
-            }
-        }
-
-        ZDO zdo = NView.GetZDO();
-
-        string colors = zdo.GetString(ZdoKey);
-        if (colors != _lastSeenZdo)
-        {
-            _lastSeenZdo = colors;
             Apply(ChestColorData.Parse(colors));
         }
 
-        string attach = zdo.GetString(AttachZdoKey);
-        if (attach != _lastSeenAttach)
+        if (_data.AttachChanged(out string attach))
         {
             ApplySavedAttachments();
         }
 
-        _accounts.RecordUnrecordedCosts(zdo, attach);
+        _accounts.RecordUnrecordedCosts(NView.GetZDO(), attach);
     }
 
 
@@ -530,57 +442,34 @@ public class ChestDecorator : MonoBehaviour
     /// <summary>Reads the attachments currently saved on the chest.</summary>
     internal List<ChestAttachment> LoadSavedAttachments()
     {
+        List<ChestAttachment> saved = _data.LoadAttachments();
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.LoadSavedAttachments", RuleLog.StatusSeconds,
-                $"Slot.LoadSavedAttachments: valid={Valid}");
+            ModLog.Every("ChestDecorator.LoadSavedAttachments", RuleLog.StatusSeconds,
+                $"ChestDecorator.LoadSavedAttachments: returns {saved.Count} attachment(s)");
         }
 
-        if (!Valid)
-        {
-            var returnedAt336 = new List<ChestAttachment>();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Slot.LoadSavedAttachments:336", RuleLog.StatusSeconds,
-                    $"Slot.LoadSavedAttachments: returns {returnedAt336} (line 336)");
-            }
-
-            return returnedAt336;
-        }
-
-        List<ChestAttachment> returnedAt337 =
-            ChestAttachment.Parse(NView.GetZDO().GetString(AttachZdoKey), HardMaxAttachments);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Slot.LoadSavedAttachments:337", RuleLog.StatusSeconds,
-                $"Slot.LoadSavedAttachments: returns {returnedAt337} (line 337)");
-        }
-
-        return returnedAt337;
+        return saved;
     }
 
     /// <summary>Shows whatever is currently saved on the chest.</summary>
     private void ApplySavedAttachments()
     {
+        string raw = _data.RawAttach();
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.ApplySavedAttachments", RuleLog.StatusSeconds,
-                $"Slot.ApplySavedAttachments: valid={Valid}");
+            ModLog.Every("ChestDecorator.ApplySavedAttachments", RuleLog.StatusSeconds,
+                $"ChestDecorator.ApplySavedAttachments: readable={raw != null}");
         }
 
-        if (!Valid)
+        if (raw == null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Slot.ApplySavedAttachments:344", RuleLog.StatusSeconds,
-                    $"Slot.ApplySavedAttachments: returns (line 344) - when !Valid: Valid={Valid}");
-            }
-
+            ModLog.Verbose($"ChestDecorator.ApplySavedAttachments: returns nothing to show (raw={raw})");
             return;
         }
 
-        _lastSeenAttach = NView.GetZDO().GetString(AttachZdoKey);
-        ShowAttachments(ChestAttachment.Parse(_lastSeenAttach, HardMaxAttachments));
+        _data.SeenAttach = raw;
+        ShowAttachments(ChestAttachment.Parse(raw, HardMaxAttachments));
     }
 
 
@@ -596,33 +485,14 @@ public class ChestDecorator : MonoBehaviour
     /// </summary>
     internal bool SaveAttachments(IList<ChestAttachment> list)
     {
+        bool saved = _data.SaveAttachments(list);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.SaveAttachments", RuleLog.StatusSeconds, $"Slot.SaveAttachments(list={list})");
+            ModLog.Every("ChestDecorator.SaveAttachments", RuleLog.StatusSeconds,
+                $"ChestDecorator.SaveAttachments: returns {saved} (list={list})");
         }
 
-        if (!Valid)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Slot.SaveAttachments:428", RuleLog.StatusSeconds,
-                    $"Slot.SaveAttachments: returns false (line 428) - inputs (list={list})");
-            }
-
-            return false;
-        }
-
-        NView.ClaimOwnership();
-        string data = ChestAttachment.Serialize(list);
-        NView.GetZDO().Set(AttachZdoKey, data);
-        _lastSeenAttach = data;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Slot.SaveAttachments:434", RuleLog.StatusSeconds,
-                $"Slot.SaveAttachments: returns true (line 434) - inputs (list={list})");
-        }
-
-        return true;
+        return saved;
     }
 
     /// <summary>One colourable part of the chest (all renderers sharing a material name).</summary>

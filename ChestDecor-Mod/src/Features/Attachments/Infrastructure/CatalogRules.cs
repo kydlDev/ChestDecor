@@ -28,8 +28,8 @@ internal static class CatalogRules
                 $"CatalogEntries.ItemLookups.IsTraderValuable(go={go}, shared={shared})");
         }
 
-        bool valuable = ValuableNames.Contains(Normalize(go.name)) ||
-                        ValuableNames.Contains(Normalize(Localize(shared.m_name, "")));
+        bool valuable = ValuableNames.Contains(AttachText.Normalize(go.name)) ||
+                        ValuableNames.Contains(AttachText.Normalize(AttachText.Localize(shared.m_name, "")));
         if (RuleLog.IsOn())
         {
             ModLog.Every("CatalogEntries.ItemLookups.IsTraderValuable:returns", RuleLog.StatusSeconds,
@@ -222,7 +222,7 @@ internal static class CatalogRules
     {
         // every light source is decor (torches, lanterns, the Dverger Circlet, ...); the ones in HiddenNames are never
         // listed
-        if (LightSources.IsLightItem(go, shared, Localize(shared.m_name, "")))
+        if (LightSources.IsLightItem(go, shared, AttachText.Localize(shared.m_name, "")))
         {
             found.Rules |= AttachCategory.Decor;
             found.Sources.Add("light source");
@@ -236,7 +236,7 @@ internal static class CatalogRules
         if (lookups.MobDrops.TryGetValue(go.name, out List<string> mobs))
         {
             found.Rules |= AttachCategory.Drop;
-            found.Sources.Add("dropped by " + Shorten(mobs, CatalogEntries.MaxDropNames));
+            found.Sources.Add("dropped by " + AttachText.Shorten(mobs, CatalogEntries.MaxDropNames));
         }
 
         if (RuleLog.IsOn())

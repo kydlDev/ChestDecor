@@ -116,8 +116,8 @@ internal static class CatalogSources
 
     internal static bool IsNonPhysicalTradeItem(Trader.TradeItem item, string prefabName)
     {
-        bool byName = Normalize(item.m_name).Contains(NonPhysicalWord) ||
-                      Normalize(prefabName).Contains(NonPhysicalWord);
+        bool byName = AttachText.Normalize(item.m_name).Contains(NonPhysicalWord) ||
+                      AttachText.Normalize(prefabName).Contains(NonPhysicalWord);
         bool nonPhysical = byName || SharedNameIsNonPhysical(item, prefabName);
         if (RuleLog.IsOn())
         {
@@ -137,7 +137,7 @@ internal static class CatalogSources
         {
             ItemDrop.ItemData.SharedData shared =
                 item.m_prefab.m_itemData != null ? item.m_prefab.m_itemData.m_shared : null;
-            nonPhysical = shared != null && Normalize(shared.m_name).Contains(NonPhysicalWord);
+            nonPhysical = shared != null && AttachText.Normalize(shared.m_name).Contains(NonPhysicalWord);
         }
         catch (Exception ex)
         {
@@ -408,7 +408,7 @@ internal static class CatalogSources
 
         // Light sources (torches, braziers, lanterns, sconces, fire pits, ...) are decor too, even when the hammer
         // keeps them under another tab. Furniture is decor already, so it isn't checked again.
-        bool light = !furniture && LightSources.IsLightPiece(pieceGo, Localize(piece.m_name, pieceGo.name));
+        bool light = !furniture && LightSources.IsLightPiece(pieceGo, AttachText.Localize(piece.m_name, pieceGo.name));
         if (result.TryGetValue(pieceGo.name, out AttachPieceInfo known))
         {
             known.Listed |= listed;
