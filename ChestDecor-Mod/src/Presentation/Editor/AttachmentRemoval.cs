@@ -111,8 +111,8 @@ internal static class AttachmentRemoval
     {
         Player player = Player.m_localPlayer;
         List<PaidMaterial> outstanding = player != null
-            ? AttachPayment.Refund(player, player.transform.position, removed)
-            : AttachPayment.OwedMaterials(removed);
+            ? AttachHandOut.Refund(player, player.transform.position, removed)
+            : AttachCostRecord.OwedMaterials(removed);
         if (RuleLog.IsOn())
         {
             ModLog.Every("AttachmentRemoval.Refund", RuleLog.StatusSeconds,

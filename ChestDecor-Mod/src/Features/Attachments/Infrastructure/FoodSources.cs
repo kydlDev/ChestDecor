@@ -7,7 +7,6 @@ using ChestDecor.Features.Attachments.Domain;
 using KydlCore.Common;
 using UnityEngine;
 using static ChestDecor.Features.Attachments.Infrastructure.AttachCatalog;
-using static ChestDecor.Features.Attachments.Infrastructure.CatalogEntries;
 using static ChestDecor.Features.Attachments.Infrastructure.CatalogSources;
 
 namespace ChestDecor.Features.Attachments.Infrastructure;
@@ -180,7 +179,7 @@ internal static class FoodSources
         HashSet<string> cooked)
     {
         // IsCraftable has already made sure the result and its item data exist
-        if (!IsCraftable(recipe) || !HasFoodStats(recipe.m_item.m_itemData.m_shared))
+        if (!IsCraftable(recipe) || !CatalogRules.HasFoodStats(recipe.m_item.m_itemData.m_shared))
         {
             if (RuleLog.IsOn())
             {
@@ -238,7 +237,7 @@ internal static class FoodSources
             ? result.m_itemData.m_shared
             : null;
         AttachCategory category = AttachCategory.None;
-        if (shared != null && !IsFood(result.gameObject.name, shared))
+        if (shared != null && !CatalogRules.IsFood(result.gameObject.name, shared))
         {
             category = ArmorTypes.Contains(shared.m_itemType.ToString()) ? AttachCategory.Armor : AttachCategory.Weapon;
         }

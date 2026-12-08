@@ -27,7 +27,7 @@ internal static class AttachmentLedger
             AttachEntry entry = missing ? AttachCatalog.FindIfBuilt(attachment.Prefab) : null;
             if (entry != null)
             {
-                attachment.Cost = AttachPayment.CostOf(entry);
+                attachment.Cost = AttachCostRecord.CostOf(entry);
                 recorded++;
             }
         }
@@ -55,12 +55,12 @@ internal static class AttachmentLedger
         List<PaidMaterial> outstanding = null;
         if (attachment != null && attachment.Paid && !string.IsNullOrEmpty(attachment.Prefab))
         {
-            List<PaidMaterial> owed = AttachPayment.OwedMaterials(attachment);
-            outstanding = AttachPayment.Give(attachment.Prefab, owed, recipient, position);
+            List<PaidMaterial> owed = AttachCostRecord.OwedMaterials(attachment);
+            outstanding = AttachHandOut.Give(attachment.Prefab, owed, recipient, position);
             if (outstanding.Count > 0 && recipient != null)
             {
                 // the recipient couldn't be given everything: the ground at the chest is the second route
-                outstanding = AttachPayment.Give(attachment.Prefab, outstanding, null, position);
+                outstanding = AttachHandOut.Give(attachment.Prefab, outstanding, null, position);
             }
         }
 
