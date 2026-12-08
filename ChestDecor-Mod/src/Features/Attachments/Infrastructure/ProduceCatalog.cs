@@ -56,7 +56,7 @@ internal static class ProduceCatalog
         "BeechSeeds", "BirchSeeds", "FirCone", "FirConeFrost", "PineCone", "Acorn"
     };
 
-    public static ProduceInfo Collect(ObjectDB db, List<string> excluded)
+    internal static ProduceInfo Collect(ObjectDB db, List<string> excluded)
     {
         if (RuleLog.IsOn())
         {

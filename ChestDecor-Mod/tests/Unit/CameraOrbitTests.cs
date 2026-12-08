@@ -1,6 +1,7 @@
 // CameraOrbitTests.cs - the orbit camera's maths (CameraOrbit; user, 2026-10-26): it circles the chest's middle; ...
 
 using System;
+using System.Reflection;
 using ChestDecor.Tests.Common;
 using FsCheck;
 using UnityEngine;
@@ -49,7 +50,9 @@ public class CameraOrbitTests
 
     private static float C(string name)
     {
-        return (float)ModAssembly.Type(T).GetField(name).GetValue(null);
+        return (float)ModAssembly.Type(T)
+            .GetField(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+            .GetValue(null);
     }
 
     private static float AngleDiff(float a, float b)

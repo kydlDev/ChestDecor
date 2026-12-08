@@ -1,7 +1,7 @@
 // Plugin.cs - chestDecor: decorate chests (colours, attached items, positions)
 
+using System;
 using System.IO;
-using System.Reflection;
 using BepInEx;
 using ChestDecor.Configuration;
 using ChestDecor.Core;
@@ -24,25 +24,23 @@ namespace ChestDecor.Bootstrap;
 [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]
 // Purely cosmetic: players without the mod can still join (they see the normal chest); when both sides have it the
 // version must match. Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, ClientOnly - MIGRATION_PLAN part 0).
-public class Plugin : BaseUnityPlugin
+public sealed class Plugin : BaseUnityPlugin, IDisposable
 {
     // ModGuid never changes (it is the config file name of 1.0.0: BepInEx/config/com.kydldev.chestdecor.cfg).
     // ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).
-    public const string ModGuid = "com.kydldev.chestdecor";
-    public const string ModName = "ChestDecor";
-    public const string ModVersion = "2.0.3";
+    internal const string ModGuid = "com.kydldev.chestdecor";
+    internal const string ModName = "ChestDecor";
+    internal const string ModVersion = "2.0.3";
 
-    internal static Plugin Instance;
     private ConfigReloader _cfgWatcher;
     private Harmony _harmony;
     private ModInstaller _installer;
 
     private void Awake()
     {
-        Instance = this;
         ModLog.Init(Logger, ModName, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         ModLog.Info(ModName + " " + ModVersion + " loaded (dll built " +
-                    File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd HH:mm:ss") +
+                    File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd HH:mm:ss") +
                     ")");
         RuleLog.Sink = ModLog.Verbose; // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
         RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
@@ -100,7 +98,15 @@ public class Plugin : BaseUnityPlugin
         DecorOpener.Tick();
     }
 
+    /// <summary>Unity calls it when the plugin goes away: everything <see cref="Dispose" /> releases.</summary>
     private void OnDestroy()
+    {
+        Dispose();
+        ModLog.Verbose($"Plugin.OnDestroy: done - cfgWatcher={_cfgWatcher != null}");
+    }
+
+    /// <summary>Stops the config watcher, removes the patches and clears every cache (safe to call twice).</summary>
+    public void Dispose()
     {
         if (_cfgWatcher != null)
         {
@@ -116,6 +122,7 @@ public class Plugin : BaseUnityPlugin
 
         DecorOpener.Shutdown();
         _harmony?.UnpatchSelf();
+        _harmony = null;
         NeutralTextures.Clear();
         ZoneMap.Clear();
         AttachCatalog.Invalidate();

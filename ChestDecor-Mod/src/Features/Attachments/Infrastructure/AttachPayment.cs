@@ -37,7 +37,7 @@ internal static class AttachPayment
     // ------------------------------------------------------------------------------------------------ Paying
     // ------------------------------------------------------------------------------------------------
 
-    public static bool Pay(Player player, AttachEntry entry)
+    internal static bool Pay(Player player, AttachEntry entry)
     {
         if (player == null || entry == null)
         {
@@ -360,7 +360,7 @@ internal static class AttachPayment
     ///     list on the new attachment, so the refund later returns exactly these materials and never a recalculation
     ///     from the then-current recipe, build cost or config.
     /// </summary>
-    public static List<PaidMaterial> CostOf(AttachEntry entry)
+    internal static List<PaidMaterial> CostOf(AttachEntry entry)
     {
         if (RuleLog.IsOn())
         {
@@ -521,7 +521,7 @@ internal static class AttachPayment
     ///     current catalog entry, so it is rebuilt from that. Mirrors <see cref="Pay" />, so an attach / remove cycle
     ///     can never gain anything.
     /// </summary>
-    public static List<PaidMaterial> OwedMaterials(ChestAttachment attachment)
+    internal static List<PaidMaterial> OwedMaterials(ChestAttachment attachment)
     {
         if (attachment == null || !attachment.Paid)
         {
@@ -583,7 +583,7 @@ internal static class AttachPayment
     ///     player. Returns the materials that could NOT be returned because something went wrong while handing them out
     ///     (empty = all done), so the caller can keep them for another attempt instead of losing them.
     /// </summary>
-    public static List<PaidMaterial> Refund(Player player, Vector3 position, ChestAttachment attachment)
+    internal static List<PaidMaterial> Refund(Player player, Vector3 position, ChestAttachment attachment)
     {
         if (RuleLog.IsOn())
         {
@@ -621,7 +621,7 @@ internal static class AttachPayment
     ///     what is still outstanding after that. A material whose item no longer exists in the game is logged and not
     ///     reported as outstanding, because trying again can never succeed. Never throws.
     /// </summary>
-    public static List<PaidMaterial> Give(string label, IList<PaidMaterial> owed, Player player, Vector3 position)
+    internal static List<PaidMaterial> Give(string label, IList<PaidMaterial> owed, Player player, Vector3 position)
     {
         if (RuleLog.IsOn())
         {

@@ -23,7 +23,7 @@ internal static class IgnoredIngredients
 {
     private static string[] _tokens;
 
-    public static void Invalidate()
+    internal static void Invalidate()
     {
         if (RuleLog.IsOn())
         {
@@ -34,7 +34,7 @@ internal static class IgnoredIngredients
     }
 
     /// <summary>True when this ingredient should not count towards the cost.</summary>
-    public static bool IsIgnored(Piece.Requirement req)
+    internal static bool IsIgnored(Piece.Requirement req)
     {
         if (RuleLog.IsOn())
         {
@@ -154,7 +154,7 @@ internal static class IgnoredIngredients
     }
 
     /// <summary>The requirements without the ignored ones. Returns the same array when nothing is ignored.</summary>
-    public static Piece.Requirement[] Filter(Piece.Requirement[] requirements)
+    internal static Piece.Requirement[] Filter(Piece.Requirement[] requirements)
     {
         if (RuleLog.IsOn())
         {

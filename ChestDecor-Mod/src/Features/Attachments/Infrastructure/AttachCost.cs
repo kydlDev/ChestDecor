@@ -42,7 +42,7 @@ internal static class AttachCost
 
     internal static readonly HashSet<string> Warned = new();
 
-    public static void ClearCache()
+    internal static void ClearCache()
     {
         if (RuleLog.IsOn())
         {
@@ -64,7 +64,7 @@ internal static class AttachCost
     // ------------------------------------------------------------------------------------------------ Can the player
     // pay? ------------------------------------------------------------------------------------------------
 
-    public static bool Evaluate(Player player, AttachEntry entry, out string reason)
+    internal static bool Evaluate(Player player, AttachEntry entry, out string reason)
     {
         reason = null;
         bool ok;
@@ -179,7 +179,7 @@ internal static class AttachCost
         {
             case CostKind.Coins:
             {
-                string returnedAt102 = CoinsName;
+                const string returnedAt102 = CoinsName;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AttachCost.LooseName:102", RuleLog.StatusSeconds,
@@ -676,7 +676,7 @@ internal static class AttachCost
     // ------------------------------------------------------------------------------------------------ Text
     // ------------------------------------------------------------------------------------------------
 
-    public static string Describe(AttachEntry entry)
+    internal static string Describe(AttachEntry entry)
     {
         string text;
         if (entry == null)
@@ -809,7 +809,7 @@ internal static class AttachCost
     /// <summary>
     ///     True when attaching costs nothing for this player (Free Attachments setting or the no-cost cheat).
     /// </summary>
-    public static bool IsFree(Player player)
+    internal static bool IsFree(Player player)
     {
         if (RuleLog.IsOn())
         {

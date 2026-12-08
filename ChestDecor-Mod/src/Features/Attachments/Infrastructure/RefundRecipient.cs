@@ -23,7 +23,7 @@ internal static class RefundRecipient
     /// <summary>
     ///     The player behind a hit, or null (with the reason in <paramref name="cause" />) when no player did it.
     /// </summary>
-    public static Player FromHit(HitData hit, out string cause)
+    internal static Player FromHit(HitData hit, out string cause)
     {
         if (RuleLog.IsOn())
         {
@@ -76,7 +76,7 @@ internal static class RefundRecipient
     ///     are matched by character owner. That works the same for the local player, for players on other machines, and
     ///     on a dedicated server.
     /// </summary>
-    public static Player FromRpcSender(long sender, out string cause)
+    internal static Player FromRpcSender(long sender, out string cause)
     {
         if (RuleLog.IsOn())
         {

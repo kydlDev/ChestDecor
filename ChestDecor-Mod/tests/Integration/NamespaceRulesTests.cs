@@ -49,7 +49,7 @@ public class NamespaceRulesTests
     public void EveryNamespace_IsItsFolder()
     {
         string mod = Path.GetFileName(TestPaths.ProjectRoot);
-        List<string> wrong = Mismatches(TestPaths.Src, mod)
+        var wrong = Mismatches(TestPaths.Src, mod)
             .Concat(Mismatches(TestPaths.TestsRoot, mod + ".Tests")).ToList();
         Assert.That(wrong, Is.Empty,
             "namespace does not match the folder: run python Claude\\tools\\fix-namespaces.py <Mod>-Mod <Mod>");
