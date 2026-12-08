@@ -26,7 +26,7 @@ public class Plugin : BaseUnityPlugin
     // ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).
     public const string ModGuid = "com.kydldev.chestdecor";
     public const string ModName = "ChestDecor";
-    public const string ModVersion = "2.0.2";
+    public const string ModVersion = "2.0.3";
 
     internal static Plugin Instance;
     private ConfigReloader _cfgWatcher;

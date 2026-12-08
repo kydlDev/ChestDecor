@@ -51,6 +51,13 @@ internal static class ChestPartScanner
                 continue;
             }
 
+            // decorations that share the body's texture (Grausten skulls) become their own part through the mesh
+            if (ModSettings.SplitParts.Value && GeometryParts.Apply(r))
+            {
+                log?.AppendLine(
+                    $"  '{PathOf(r.transform, rootTransform)}': decoration pieces split into their own part");
+            }
+
             Material[] mats = r.sharedMaterials;
             string[] keys = new string[mats.Length];
             bool any = false;
@@ -87,7 +94,8 @@ internal static class ChestPartScanner
                 {
                     // One material + one texture often holds both wood and metal: try to split it in two parts.
                     ZoneMap zones = null;
-                    if (ModSettings.SplitParts.Value)
+                    string decorName = GeometryParts.PartName(m);
+                    if (ModSettings.SplitParts.Value && decorName == null)
                     {
                         zones = ZoneMap.TryGetSplit(m.HasProperty(ChestDecorator.MainTexProperty)
                             ? m.GetTexture(ChestDecorator.MainTexProperty)
@@ -119,7 +127,7 @@ internal static class ChestPartScanner
                         var slot = new ChestDecorator.Slot
                         {
                             Key = key,
-                            DisplayName = PrettyName(m.name),
+                            DisplayName = decorName ?? PrettyName(m.name),
                             OriginalColor = m.GetColor(ChestDecorator.ColorProperty)
                         };
                         slot.OriginalColor.a = 1f;

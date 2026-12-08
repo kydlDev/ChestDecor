@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.3
+
+### New
+- Grausten chest: its five skulls (one on the lid, four on the corners) are now their own colour part, **Skulls**, so they can get a colour of their own. They share the stone texture with the chest, so the mod finds them by their shape instead (setting *Split Texture Into Parts*). Not yet checked in game.
+
+### Changed
+- Code quality pass (no change in what the mod does): the code follows the stricter style and analysis rules of all KydlDev mods. The texture part split (base / trim), the attachment save format and the catalog reading were split into smaller pieces; the split maths now has its own unit tests.
+- The short messages at the top of the screen (saved, attached, removed, ...) now come from the mod's English text table like the rest of the window.
+
+### Testing
+- Not tested in game yet: this version still needs its TestLab runs.
+
 ## 2.0.2
 
 ### New

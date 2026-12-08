@@ -259,8 +259,9 @@ internal static class ModSettings
         SplitParts = c.Bind("Colours", "Split Texture Into Parts", true,
             "Most chests use one material and one texture for both wood and metal. When enabled, the texture is " +
             "analysed and split into two " +
-            "colour regions (base / trim) that can be coloured separately. Disable to colour each material as a " +
-            "single part.");
+            "colour regions (base / trim) that can be coloured separately. Decorations that share the body's " +
+            "texture (the skulls of the Grausten chest) become their own part too. Disable to colour each material " +
+            "as a single part.");
         ModLog.Verbose($"ModSettings.BindColours: enable={ColoursEnable.Value}, live={LivePreview.Value}, " +
                        $"mode={DefaultMode.Value}, split={SplitParts.Value}");
     }
