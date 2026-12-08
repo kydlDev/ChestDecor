@@ -3,14 +3,15 @@
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Domain;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
-using static ChestDecor.AttachCost;
+using static ChestDecor.Features.Attachments.Infrastructure.AttachCost;
 using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Paying for an attachment and giving it back (split from AttachCost, class-size rule): Pay takes the cost through

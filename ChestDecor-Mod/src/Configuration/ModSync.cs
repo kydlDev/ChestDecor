@@ -1,10 +1,11 @@
 // ModSync.cs - network compatibility and the server's say over its settings, through KydlCore 1.2.0's KyNetwork ...
 
 using BepInEx.Configuration;
+using ChestDecor.Bootstrap;
 using KydlCore.Common;
 using KydlCore.ServerSync;
 
-namespace ChestDecor;
+namespace ChestDecor.Configuration;
 
 /// <summary>
 ///     Network compatibility and the server's say over its settings, through KydlCore 1.2.0's KyNetwork (ServerSync

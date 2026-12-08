@@ -3,11 +3,12 @@
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
+using ChestDecor.Features.Colours.Domain;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Colours.Infrastructure;
 
 /// <summary>
 ///     Some chests carry decorations that use the same texture pixels as the body (the Grausten chest's five skulls:

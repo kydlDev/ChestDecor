@@ -2,10 +2,11 @@
 
 using System.Collections.Generic;
 using ChestDecor.Core;
+using ChestDecor.Features.Decoration.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     The attached items as they are SHOWN on one chest (split from ChestDecorator, class-size rule): the holder

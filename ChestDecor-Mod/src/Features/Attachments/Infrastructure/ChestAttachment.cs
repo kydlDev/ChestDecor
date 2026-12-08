@@ -5,10 +5,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Domain;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     One item attached to a chest: which prefab to show and where it sits, in the chest's own local space. Stored in

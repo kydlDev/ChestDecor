@@ -2,12 +2,13 @@
 
 using System;
 using System.Collections.Generic;
+using ChestDecor.Bootstrap;
 using ChestDecor.Core;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     The user's own items (user, 2026-10-26: "if the player has any of my mods installed, have the items from them

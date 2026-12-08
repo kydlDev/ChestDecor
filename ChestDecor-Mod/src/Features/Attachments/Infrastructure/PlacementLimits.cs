@@ -4,7 +4,7 @@ using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Where an attached item may be, in the chest's local space. Everything is measured from the item's MIDDLE (its

@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using ChestDecor.Features.Colours.Domain;
 
 namespace ChestDecor.Tests.Unit;
 

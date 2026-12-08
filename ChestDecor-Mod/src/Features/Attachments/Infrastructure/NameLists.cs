@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Item prefab name (case ignored) -> a list of names, such as the traders that sell the item or the mobs that drop

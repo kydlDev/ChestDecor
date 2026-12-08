@@ -3,13 +3,17 @@
 using System.IO;
 using System.Reflection;
 using BepInEx;
-using ChestDecor.Bootstrap;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Infrastructure;
+using ChestDecor.Features.Colours.Infrastructure;
+using ChestDecor.Integrations.Harmony;
+using ChestDecor.Presentation.Editor;
 using ChestDecor.Ui;
 using HarmonyLib;
 using KydlCore.Common;
 
-namespace ChestDecor;
+namespace ChestDecor.Bootstrap;
 
 /// <summary>
 ///     ChestDecor: decorate chests (colours, attached items, positions). Cosmetic only. Entry point. Order in Awake

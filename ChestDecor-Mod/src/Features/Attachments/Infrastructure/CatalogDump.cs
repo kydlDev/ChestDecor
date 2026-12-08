@@ -5,11 +5,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using BepInEx;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Domain;
 using KydlCore.Common;
-using static ChestDecor.AttachCatalog;
+using static ChestDecor.Features.Attachments.Infrastructure.AttachCatalog;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Part of the attachment catalog (split from AttachCatalog, class-size rule): the DumpCatalog file for checking

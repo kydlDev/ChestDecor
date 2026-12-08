@@ -7,7 +7,7 @@ using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Colours.Infrastructure;
 
 /// <summary>
 ///     Builds "neutral" copies of a material's main texture for <see cref="ColorMode.Full" />. A normal tint multiplies

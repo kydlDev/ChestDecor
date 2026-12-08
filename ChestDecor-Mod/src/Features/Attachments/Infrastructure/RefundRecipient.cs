@@ -7,7 +7,7 @@ using KydlCore.Common;
 
 // kydl:read-only-observer - reads who dealt a hit to pick the refund recipient; nothing is driven.
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Decides who receives the refund when a decorated chest is destroyed. One policy for every destruction path:

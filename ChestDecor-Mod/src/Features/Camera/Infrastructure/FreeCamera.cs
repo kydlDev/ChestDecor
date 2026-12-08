@@ -1,11 +1,14 @@
 // FreeCamera.cs - an orbit camera that works while the decorate window is open, so the chest and its attachments ...
 
 using System;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Decoration.Infrastructure;
+using ChestDecor.Presentation.Editor;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Camera.Infrastructure;
 
 /// <summary>
 ///     An orbit camera that works while the decorate window is open, so the chest and its attachments can be looked at

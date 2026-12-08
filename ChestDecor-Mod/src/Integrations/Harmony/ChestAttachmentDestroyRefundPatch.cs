@@ -2,10 +2,12 @@
 
 using System;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Infrastructure;
+using ChestDecor.Features.Decoration.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
 
-namespace ChestDecor;
+namespace ChestDecor.Integrations.Harmony;
 
 /// <summary>
 ///     Returns the materials paid for Chest Decor attachments when the chest itself is destroyed. Vanilla dismantling

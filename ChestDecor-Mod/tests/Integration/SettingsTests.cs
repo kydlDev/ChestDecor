@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using ChestDecor.Tests.Common;
 
 namespace ChestDecor.Tests.Integration;
 
@@ -21,7 +22,7 @@ public class SettingsTests
     private static List<object> Tunables()
     {
         var list = new List<object>();
-        foreach (FieldInfo f in ModAssembly.Type("ChestDecor.ModSettings").GetFields(Static))
+        foreach (FieldInfo f in ModAssembly.Type("ChestDecor.Configuration.ModSettings").GetFields(Static))
         {
             if (f.FieldType.IsGenericType && f.FieldType.GetGenericTypeDefinition().Name == "Tunable`1")
             {

@@ -2,7 +2,7 @@
 
 using ChestDecor.Core;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Domain;
 
 /// <summary>
 ///     One material that was really paid for an attachment: the item prefab and how many of it. A list of these is

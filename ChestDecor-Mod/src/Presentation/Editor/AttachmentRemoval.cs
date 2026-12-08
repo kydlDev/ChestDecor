@@ -1,11 +1,15 @@
 // AttachmentRemoval.cs - removing an attachment from the chest right away, and refunding what it cost
 
 using System.Collections.Generic;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Domain;
+using ChestDecor.Features.Attachments.Infrastructure;
+using ChestDecor.Features.Decoration.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Presentation.Editor;
 
 /// <summary>
 ///     Removing an attachment from the chest right away, and refunding what it cost.

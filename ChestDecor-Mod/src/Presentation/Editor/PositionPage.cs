@@ -2,12 +2,14 @@
 
 using System.Collections.Generic;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Infrastructure;
+using ChestDecor.Features.Decoration.Infrastructure;
 using ChestDecor.Ui;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace ChestDecor;
+namespace ChestDecor.Presentation.Editor;
 
 /// <summary>
 ///     The "Position items" tab, game side: the attached items, the seven sliders (their ranges follow the placement

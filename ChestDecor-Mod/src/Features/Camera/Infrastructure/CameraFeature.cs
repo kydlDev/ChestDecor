@@ -1,5 +1,6 @@
 // CameraFeature.cs - free camera while the editor is open
 
+using ChestDecor.Configuration;
 using ChestDecor.Core;
 using KydlCore.Common;
 using KydlCore.Core;

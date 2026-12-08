@@ -2,7 +2,7 @@
 
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>One plant or bush that can be attached to a chest: what is shown, and what "planting" it costs.</summary>
 internal sealed class PlantInfo

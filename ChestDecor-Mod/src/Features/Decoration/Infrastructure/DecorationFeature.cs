@@ -1,5 +1,6 @@
 // DecorationFeature.cs - chests get the decorator, the Decorate hotkey / hover hint and the editor window
 
+using ChestDecor.Configuration;
 using ChestDecor.Core;
 using KydlCore.Common;
 using KydlCore.Core;

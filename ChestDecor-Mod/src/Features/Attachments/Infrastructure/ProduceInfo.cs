@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using ChestDecor.Core;
 using KydlCore.Common;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>What <see cref="ProduceCatalog" /> found: the produce items, the seeds, and the plants / bushes.</summary>
 internal sealed class ProduceInfo

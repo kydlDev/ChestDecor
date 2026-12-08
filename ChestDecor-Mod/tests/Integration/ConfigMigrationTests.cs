@@ -4,6 +4,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using ChestDecor.Tests.Common;
 
 namespace ChestDecor.Tests.Integration;
 
@@ -54,7 +55,7 @@ public class ConfigMigrationTests
 
     private static bool Move(object cfg, string oldSection, string oldKey, object entry)
     {
-        MethodInfo move = ModAssembly.Type("ChestDecor.ConfigMigration").GetMethod("Move",
+        MethodInfo move = ModAssembly.Type("ChestDecor.Configuration.ConfigMigration").GetMethod("Move",
             BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
         Type entryType = entry.GetType().GetGenericArguments()[0];
         return (bool)move.MakeGenericMethod(entryType).Invoke(null, new[] { cfg, oldSection, oldKey, entry });

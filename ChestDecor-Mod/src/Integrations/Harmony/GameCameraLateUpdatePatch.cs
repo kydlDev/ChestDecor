@@ -2,10 +2,11 @@
 
 using System;
 using ChestDecor.Core;
+using ChestDecor.Features.Camera.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
 
-namespace ChestDecor;
+namespace ChestDecor.Integrations.Harmony;
 
 /// <summary>
 ///     Runs after the game has placed its camera for the frame (it rebuilds the pose from the player every frame), and

@@ -2,10 +2,11 @@
 
 using System.Collections.Generic;
 using ChestDecor.Core;
+using ChestDecor.Features.Decoration.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Colours.Infrastructure;
 
 /// <summary>
 ///     The colours on a chest's materials (split from ChestDecorator, class-size rule): material clones, Tint / Full

@@ -1,5 +1,6 @@
 // AttachmentsFeature.cs - attach items to a chest (catalog, cost and refund, placement)
 
+using ChestDecor.Configuration;
 using ChestDecor.Core;
 using KydlCore.Common;
 using KydlCore.Core;

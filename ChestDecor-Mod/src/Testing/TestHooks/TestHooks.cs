@@ -4,12 +4,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ChestDecor.Bootstrap;
+using ChestDecor.Features.Attachments.Infrastructure;
+using ChestDecor.Features.Colours.Infrastructure;
+using ChestDecor.Features.Decoration.Infrastructure;
+using ChestDecor.Presentation.Editor;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ChestDecor.Testing;
+namespace ChestDecor.Testing.TestHooks;
 
 /// <summary>
 ///     KydlCore D-084: hooks for DrakesTestLab (ChestDecor-Tests/TestLab/suites/ChestDecor). They call the REAL

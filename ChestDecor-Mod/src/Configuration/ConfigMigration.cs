@@ -6,7 +6,7 @@ using System.Reflection;
 using BepInEx.Configuration;
 using KydlCore.Common;
 
-namespace ChestDecor;
+namespace ChestDecor.Configuration;
 
 /// <summary>
 ///     Keeps a player's value when a setting moves to another section or key (settings are grouped by functionality,

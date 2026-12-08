@@ -2,10 +2,11 @@
 
 using System;
 using System.Collections.Generic;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
 using KydlCore.Common;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Ingredients that are left out of every recipe / piece cost in this mod (shown cost, can-I-afford check, payment,

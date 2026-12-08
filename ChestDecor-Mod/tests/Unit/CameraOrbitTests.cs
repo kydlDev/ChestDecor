@@ -1,6 +1,7 @@
 // CameraOrbitTests.cs - the orbit camera's maths (CameraOrbit; user, 2026-10-26): it circles the chest's middle; ...
 
 using System;
+using ChestDecor.Tests.Common;
 using FsCheck;
 using UnityEngine;
 
@@ -14,7 +15,7 @@ namespace ChestDecor.Tests.Unit;
 [TestFixture]
 public class CameraOrbitTests
 {
-    private const string T = "ChestDecor.CameraOrbit";
+    private const string T = "ChestDecor.Features.Camera.Infrastructure.CameraOrbit";
 
     private static Vector3 Offset(float yaw, float pitch)
     {

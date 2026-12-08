@@ -7,7 +7,7 @@ using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Colours.Infrastructure;
 
 /// <summary>
 ///     The saved colour format of a chest (split from ChestDecorator, class-size rule): key=RRGGBB;key2=RRGGBB,f (no

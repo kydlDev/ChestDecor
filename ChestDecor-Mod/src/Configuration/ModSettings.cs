@@ -4,11 +4,15 @@ using System.Collections;
 using System.Globalization;
 using System.Reflection;
 using BepInEx.Configuration;
+using ChestDecor.Bootstrap;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Infrastructure;
+using ChestDecor.Features.Colours.Infrastructure;
+using ChestDecor.Presentation.Editor;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Configuration;
 
 /// <summary>
 ///     All settings in one place (user rule, every mod):

@@ -5,7 +5,7 @@ using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Decides what counts as a light source, for the Decor filter. A light source is found three ways, so vanilla and

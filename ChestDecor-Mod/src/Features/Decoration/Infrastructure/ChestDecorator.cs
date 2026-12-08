@@ -2,12 +2,16 @@
 
 using System;
 using System.Collections.Generic;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Domain;
+using ChestDecor.Features.Attachments.Infrastructure;
+using ChestDecor.Features.Colours.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Decoration.Infrastructure;
 
 /// <summary>
 ///     Lives on every player-built container. Discovers the colourable "parts" (distinct materials) of the chest,

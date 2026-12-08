@@ -2,6 +2,7 @@
 
 using System;
 using System.Linq;
+using ChestDecor.Tests.Common;
 using FsCheck;
 
 namespace ChestDecor.Tests.Unit;
@@ -17,7 +18,7 @@ public class ModItemsTests
 
     private static bool IsUser(string guid)
     {
-        return (bool)ModAssembly.Call("ChestDecor.ModItems", "IsUserGuid", guid);
+        return (bool)ModAssembly.Call("ChestDecor.Features.Attachments.Infrastructure.ModItems", "IsUserGuid", guid);
     }
 
     [TestCase("com.kydldev.DrainTarPit")]
@@ -42,7 +43,7 @@ public class ModItemsTests
 
     private static bool IsOwn(string guid)
     {
-        return (bool)ModAssembly.Call("ChestDecor.ModItems", "IsOwnGuid", guid);
+        return (bool)ModAssembly.Call("ChestDecor.Features.Attachments.Infrastructure.ModItems", "IsOwnGuid", guid);
     }
 
     [TestCase("com.kydldev.chestdecor")]
@@ -66,7 +67,7 @@ public class ModItemsTests
     [Test]
     public void KyItemsCategoryFlag_IsItsOwnBit()
     {
-        Type t = ModAssembly.Type("ChestDecor.AttachCategory");
+        Type t = ModAssembly.Type("ChestDecor.Features.Attachments.Domain.AttachCategory");
         int ky = (int)Enum.Parse(t, "KyItems");
         Assert.That(ky, Is.EqualTo(1024));
         foreach (string name in Enum.GetNames(t))

@@ -1,13 +1,16 @@
 // ColorsPage.cs - the "Colours" tab, game side: the saved and working colours of every part, the selected part, ...
 
 using System.Collections.Generic;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Colours.Infrastructure;
+using ChestDecor.Features.Decoration.Infrastructure;
 using ChestDecor.Ui;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace ChestDecor;
+namespace ChestDecor.Presentation.Editor;
 
 /// <summary>
 ///     The "Colours" tab, game side: the saved and working colours of every part, the selected part, Tint / Full colour

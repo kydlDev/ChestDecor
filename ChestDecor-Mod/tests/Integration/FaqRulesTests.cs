@@ -2,6 +2,7 @@
 
 using System.IO;
 using System.Linq;
+using ChestDecor.Tests.Common;
 
 namespace ChestDecor.Tests.Integration;
 

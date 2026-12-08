@@ -1,6 +1,7 @@
 // PlacementLimitsTests.cs - where an attached item may be (PlacementLimits; user, 2026-10-26 after the spear ...
 
 using System;
+using ChestDecor.Tests.Common;
 using FsCheck;
 using UnityEngine;
 
@@ -14,7 +15,7 @@ namespace ChestDecor.Tests.Unit;
 [TestFixture]
 public class PlacementLimitsTests
 {
-    private const string T = "ChestDecor.PlacementLimits";
+    private const string T = "ChestDecor.Features.Attachments.Infrastructure.PlacementLimits";
     private const float Tol = 1e-4f;
     private static float Margin => (float)ModAssembly.Type(T).GetField("Margin").GetValue(null);
 

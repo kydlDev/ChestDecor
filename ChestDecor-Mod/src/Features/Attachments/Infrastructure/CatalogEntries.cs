@@ -4,13 +4,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Domain;
 using KydlCore.Common;
 using UnityEngine;
-using static ChestDecor.AttachCatalog;
-using static ChestDecor.CatalogSources;
+using static ChestDecor.Features.Attachments.Infrastructure.AttachCatalog;
+using static ChestDecor.Features.Attachments.Infrastructure.CatalogSources;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Part of the attachment catalog (split from AttachCatalog, class-size rule): turns a prefab into an AttachEntry -

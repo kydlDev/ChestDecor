@@ -3,6 +3,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
+using ChestDecor.Tests.Common;
 
 namespace ChestDecor.Tests.Integration;
 
