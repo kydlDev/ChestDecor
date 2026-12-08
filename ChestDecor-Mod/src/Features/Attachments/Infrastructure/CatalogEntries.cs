@@ -1,7 +1,8 @@
-// CatalogEntries.cs - part of the attachment catalog (split from AttachCatalog, class-size rule): turns a prefab ...
+// CatalogEntries.cs - part of the attachment catalog: turns a prefab into an AttachEntry (inclusion rules, entries).
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using ChestDecor.Core;
 using KydlCore.Common;
@@ -18,6 +19,11 @@ namespace ChestDecor;
 /// </summary>
 internal static class CatalogEntries
 {
+    /// <summary>How many mob names the "dropped by" source text shows before it shortens the list.</summary>
+    private const int MaxDropNames = 8;
+
+    private static readonly char[] ExtraSeparators = { ',', ';' };
+
     internal static AttachEntry MakeItemEntry(GameObject go, ItemLookups lookups)
     {
         if (RuleLog.IsOn())
@@ -26,173 +32,51 @@ internal static class CatalogEntries
                 $"ItemLookups.MakeItemEntry(go={go}, lookups={lookups})");
         }
 
-        if (go == null)
+        ItemDrop drop = go == null ? null : go.GetComponent<ItemDrop>();
+        if (!HasShared(drop))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.MakeItemEntry:36", RuleLog.StatusSeconds,
-                    $"ItemLookups.MakeItemEntry: returns null (line 36) - inputs (go={go}, lookups={lookups})");
-            }
-
-            return null;
-        }
-
-        Dictionary<string, int> prices = lookups.Prices;
-        Dictionary<string, Recipe> recipes = lookups.Recipes;
-        Dictionary<string, List<string>> mobDrops = lookups.MobDrops;
-        Dictionary<string, List<string>> sellers = lookups.Sellers;
-        ProduceInfo produce = lookups.Produce;
-        Dictionary<string, string> rawFood = lookups.RawFood;
-        Dictionary<string, CastInfo> castItems = lookups.CastItems;
-
-        ItemDrop drop = go.GetComponent<ItemDrop>();
-        if (drop == null || drop.m_itemData == null || drop.m_itemData.m_shared == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ItemLookups.MakeItemEntry:46", RuleLog.StatusSeconds,
-                    $"ItemLookups.MakeItemEntry: returns null (line 46) - inputs (go={go}, lookups={lookups})");
+                ModLog.Every("ItemLookups.MakeItemEntry:noItem", RuleLog.StatusSeconds,
+                    $"ItemLookups.MakeItemEntry: returns null, not an item (go={go})");
             }
 
             return null;
         }
 
         ItemDrop.ItemData.SharedData shared = drop.m_itemData.m_shared;
-        AttachCategory cats = AttachCategory.None;
-
-        // Weapons and armor are listed only when the player can craft them (see BuildItemEntry).
-        string type = shared.m_itemType.ToString();
-        if (WeaponTypes.Contains(type))
+        var found = new RuleHits();
+        NameRules(go, shared, found);
+        TraderRules(go.name, lookups, found);
+        if (IsCraftableArrowOrBolt(go.name, shared, lookups.Recipes))
         {
-            cats |= AttachCategory.Weapon;
-        }
-        else if (ArmorTypes.Contains(type))
-        {
-            cats |= AttachCategory.Armor;
+            found.Rules |= AttachCategory.Ammo;
         }
 
-        // The inclusion rules: items that are listed whether or not they have a recipe.
-        AttachCategory rules = AttachCategory.None;
-        var sources = new List<string>();
-
-        if (Contains(go.name, "carrion"))
-        {
-            rules |= AttachCategory.Trophy;
-        }
-
-        if (Contains(go.name, "trophy"))
-        {
-            rules |= AttachCategory.Trophy;
-        }
-
-        // gems and the items traders buy are valuables, which are listed under Trader together with what traders sell
-        if (Contains(go.name, "gem") || IsTraderValuable(go, shared))
-        {
-            rules |= AttachCategory.Trader;
-            sources.Add("valuable");
-        }
-
-        int price = 0;
-        if (prices.TryGetValue(go.name, out price))
-        {
-            rules |= AttachCategory.Trader;
-            if (sellers.TryGetValue(go.name, out List<string> who))
-            {
-                sources.Add("sold by " + string.Join("/", who));
-            }
-        }
-
-        if (IsCraftableArrowOrBolt(go.name, shared, recipes))
-        {
-            rules |= AttachCategory.Ammo;
-        }
-
-        // food: it feeds you, has a food word in its name (meat, mead, flour), or is an uncooked base food item A
-        // trophy is never food, even when a recipe (fishing bait) uses it as an ingredient.
-        string rawFoodWhy = null;
-        bool isTrophy = (rules & AttachCategory.Trophy) != 0;
-
-        // A cast (a mold or blank that a cooking station "cooks" into a weapon, armor or other non-food item) is listed
-        // under Armor or Weapons, never under Food.
-        CastInfo castInfo = null;
-        bool isCast = castItems != null && castItems.TryGetValue(go.name, out castInfo);
-        if (isCast)
-        {
-            rules |= castInfo.Category;
-            sources.Add("cast item (" + castInfo.Why + ")");
-        }
-
-        bool notFood = isTrophy || isCast;
-        bool uncookedBase = !notFood && rawFood != null && rawFood.TryGetValue(go.name, out rawFoodWhy);
-        if (!notFood && (uncookedBase || IsFood(go.name, shared)))
-        {
-            rules |= AttachCategory.Food;
-        }
-
-        if (uncookedBase)
-        {
-            sources.Add("uncooked base food (" + rawFoodWhy + ")");
-        }
-
-        // every light source is decor (torches, lanterns, the Dverger Circlet, ...); the ones in HiddenNames are never
-        // listed
-        if (LightSources.IsLightItem(go, shared, Localize(shared.m_name, "")))
-        {
-            rules |= AttachCategory.Decor;
-            sources.Add("light source");
-        }
-
-        if (produce != null && produce.IsProduce(go.name, shared))
-        {
-            rules |= AttachCategory.Produce;
-        }
-
-        if (mobDrops.TryGetValue(go.name, out List<string> mobs))
-        {
-            rules |= AttachCategory.Drop;
-            sources.Add("dropped by " + Shorten(mobs, 8));
-        }
-
-        // Something that can't be shown (no mesh) can't be attached: left out of every rule.
-        bool qualified = false;
-        if (rules != AttachCategory.None)
-        {
-            if (AttachVisuals.GetModel(go).Valid)
-            {
-                qualified = true;
-            }
-            else
-            {
-                Excluded.Add($"{go.name}: no physical model to show ({rules})");
-                rules = AttachCategory.None;
-                sources.Clear();
-            }
-        }
-
-        cats |= rules;
+        FoodRules(go.name, shared, lookups, found);
+        DecorRules(go, shared, lookups, found);
+        bool qualified = Qualify(go, found);
+        AttachCategory cats = GearCategory(shared) | found.Rules;
         if (cats == AttachCategory.None)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.MakeItemEntry:128", RuleLog.StatusSeconds,
-                    $"ItemLookups.MakeItemEntry: returns null (line 128) - inputs (go={go}, lookups={lookups})");
+                ModLog.Every("ItemLookups.MakeItemEntry:noRule", RuleLog.StatusSeconds,
+                    $"ItemLookups.MakeItemEntry: returns null, no rule matched (go={go})");
             }
 
             return null;
         }
 
-        AttachEntry entry = BuildItemEntry(go, drop, cats, price, recipes, qualified);
-        entry.Sources = string.Join("; ", sources);
+        AttachEntry entry = BuildItemEntry(go, drop, cats, found.Price, lookups.Recipes, qualified);
+        entry.Sources = string.Join("; ", found.Sources);
+        if (RuleLog.IsOn())
         {
-            AttachEntry returnedAt132 = entry;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ItemLookups.MakeItemEntry:132", RuleLog.StatusSeconds,
-                    $"ItemLookups.MakeItemEntry: returns {returnedAt132} (line 132)");
-            }
-
-            return returnedAt132;
+            ModLog.Every("ItemLookups.MakeItemEntry:returns", RuleLog.StatusSeconds,
+                $"ItemLookups.MakeItemEntry: returns {entry}");
         }
+
+        return entry;
     }
 
     internal static AttachEntry BuildItemEntry(GameObject go, ItemDrop drop, AttachCategory cats, int price,
@@ -216,32 +100,21 @@ internal static class CatalogEntries
         // A recipe that makes several items at once (20 arrows) would make one attachment cost the whole batch, so for
         // rule-based entries the cost is then the item itself (or coins) instead.
         bool batch = qualified && recipe != null && recipe.m_amount > 1;
-
-        if (recipe != null && !batch)
+        bool crafted = recipe != null && !batch;
+        entry.Cost = CostOf(crafted, price);
+        entry.Recipe = crafted ? recipe : null;
+        entry.Listed = crafted || qualified; // the player can craft it, or a rule lists it
+        if (RuleLog.IsOn())
         {
-            entry.Recipe = recipe;
-            entry.Cost = CostKind.Recipe;
-            entry.Listed = true; // the player can craft it
-        }
-        else if (price > 0)
-        {
-            entry.Cost = CostKind.Coins;
-        }
-        else
-        {
-            entry.Cost = CostKind.Item;
-        }
-
-        if (qualified)
-        {
-            entry.Listed = true;
+            ModLog.Every("CatalogEntries.BuildItemEntry", RuleLog.StatusSeconds,
+                $"CatalogEntries.BuildItemEntry: returns {entry.Prefab} (cost {entry.Cost}, listed {entry.Listed}, " +
+                $"batch {batch}, qualified {qualified})");
         }
 
         return entry;
     }
 
     // ------------------------------------------------------------------------------------------------ Inclusion rules
-    // ------------------------------------------------------------------------------------------------
 
     /// <summary>
     ///     One of the wiki's "List of valuables": matched on the prefab name or the shown name, completely.
@@ -254,27 +127,15 @@ internal static class CatalogEntries
                 $"ItemLookups.IsTraderValuable(go={go}, shared={shared})");
         }
 
-        if (ValuableNames.Contains(Normalize(go.name)))
+        bool valuable = ValuableNames.Contains(Normalize(go.name)) ||
+                        ValuableNames.Contains(Normalize(Localize(shared.m_name, "")));
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ItemLookups.IsTraderValuable:184", RuleLog.StatusSeconds,
-                    $"ItemLookups.IsTraderValuable: returns true (line 184) - inputs (go={go}, shared={shared})");
-            }
-
-            return true;
+            ModLog.Every("ItemLookups.IsTraderValuable:returns", RuleLog.StatusSeconds,
+                $"ItemLookups.IsTraderValuable: returns {valuable}");
         }
 
-        {
-            bool returnedAt185 = ValuableNames.Contains(Normalize(Localize(shared.m_name, "")));
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ItemLookups.IsTraderValuable:185", RuleLog.StatusSeconds,
-                    $"ItemLookups.IsTraderValuable: returns {returnedAt185} (line 185)");
-            }
-
-            return returnedAt185;
-        }
+        return valuable;
     }
 
     /// <summary>An arrow or bolt the player can craft (an enabled recipe at a station that can be built).</summary>
@@ -288,54 +149,16 @@ internal static class CatalogEntries
         }
 
         // "Ammo" is what bows and crossbows load. Turret bolts and catapult payloads are AmmoNonEquipable.
-        if (shared.m_itemType.ToString() != "Ammo")
+        bool craftableAmmo = shared.m_itemType.ToString() == "Ammo" && recipes.ContainsKey(name);
+        bool arrowOrBolt = IsArrowOrBoltType(shared.m_ammoType) || IsArrowOrBoltName(name);
+        bool result = craftableAmmo && arrowOrBolt;
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:193", RuleLog.StatusSeconds,
-                    $"ItemLookups.IsCraftableArrowOrBolt: returns false (line 193) - inputs (name={name}, " +
-                    $"shared={shared}, recipes={recipes})");
-            }
-
-            return false;
+            ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:returns", RuleLog.StatusSeconds,
+                $"ItemLookups.IsCraftableArrowOrBolt: returns {result}");
         }
 
-        if (!recipes.ContainsKey(name))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:194", RuleLog.StatusSeconds,
-                    $"ItemLookups.IsCraftableArrowOrBolt: returns false (line 194) - inputs (name={name}, " +
-                    $"shared={shared}, recipes={recipes})");
-            }
-
-            return false;
-        }
-
-        string ammoType = shared.m_ammoType ?? "";
-        if (Contains(ammoType, "arrow") || Contains(ammoType, "bolt"))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:197", RuleLog.StatusSeconds,
-                    $"ItemLookups.IsCraftableArrowOrBolt: returns true (line 197) - inputs (name={name}, " +
-                    $"shared={shared}, recipes={recipes})");
-            }
-
-            return true;
-        }
-
-        {
-            bool returnedAt198 = name.StartsWith("Arrow", StringComparison.OrdinalIgnoreCase) ||
-                                 name.StartsWith("Bolt", StringComparison.OrdinalIgnoreCase);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ItemLookups.IsCraftableArrowOrBolt:198", RuleLog.StatusSeconds,
-                    $"ItemLookups.IsCraftableArrowOrBolt: returns {returnedAt198} (line 198)");
-            }
-
-            return returnedAt198;
-        }
+        return result;
     }
 
     /// <summary>
@@ -351,30 +174,15 @@ internal static class CatalogEntries
 
         // "Meadows" in a name (Skeleton_Bow_Meadows) is the biome, not the "mead" drink
         string text = Regex.Replace(name, "meadows", "", RegexOptions.IgnoreCase);
-        foreach (string word in FoodWords)
+        bool named = FoodWords.Any(word => Contains(text, word));
+        bool result = named || HasFoodStats(shared);
+        if (RuleLog.IsOn())
         {
-            if (Contains(text, word))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ItemLookups.IsFood:208", RuleLog.StatusSeconds,
-                        $"ItemLookups.IsFood: returns true (line 208) - inputs (name={name}, shared={shared})");
-                }
-
-                return true;
-            }
+            ModLog.Every("ItemLookups.IsFood:returns", RuleLog.StatusSeconds,
+                $"ItemLookups.IsFood: returns {result}");
         }
 
-        {
-            bool returnedAt210 = HasFoodStats(shared);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ItemLookups.IsFood:210", RuleLog.StatusSeconds,
-                    $"ItemLookups.IsFood: returns {returnedAt210} (line 210)");
-            }
-
-            return returnedAt210;
-        }
+        return result;
     }
 
     /// <summary>A consumable that feeds the player (food, stamina or eitr value above 0).</summary>
@@ -386,8 +194,15 @@ internal static class CatalogEntries
                 $"ItemLookups.HasFoodStats(shared={shared})");
         }
 
-        return shared != null && shared.m_itemType.ToString() == "Consumable" &&
-               (shared.m_food > 0f || shared.m_foodStamina > 0f || shared.m_foodEitr > 0f);
+        bool consumable = shared != null && shared.m_itemType.ToString() == "Consumable";
+        bool feeds = consumable && Feeds(shared);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ItemLookups.HasFoodStats:returns", RuleLog.StatusSeconds,
+                $"ItemLookups.HasFoodStats: returns {feeds} (consumable {consumable})");
+        }
+
+        return feeds;
     }
 
     /// <summary>
@@ -432,8 +247,8 @@ internal static class CatalogEntries
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ItemLookups.MakePieceEntry:247", RuleLog.StatusSeconds,
-                    $"ItemLookups.MakePieceEntry: returns null (line 247) - inputs (go={go}, listed={listed})");
+                ModLog.Every("ItemLookups.MakePieceEntry:noPiece", RuleLog.StatusSeconds,
+                    $"ItemLookups.MakePieceEntry: returns null, no Piece (go={go})");
             }
 
             return null;
@@ -459,63 +274,26 @@ internal static class CatalogEntries
         string text = ModSettings.ExtraDecorPrefabs.Value;
         if (string.IsNullOrWhiteSpace(text))
         {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CatalogEntries.AddExtras:none", RuleLog.StatusSeconds,
+                    $"CatalogEntries.AddExtras: nothing to add (Extra Decorative Prefabs = '{text}')");
+            }
+
             return;
         }
 
-        foreach (string raw in text.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+        var set = new EntrySet(entries, byName, prices, recipes, pieces);
+        foreach (string raw in text.Split(ExtraSeparators, StringSplitOptions.RemoveEmptyEntries))
         {
             string name = raw.Trim();
-            if (name.Length == 0)
+            if (name.Length > 0)
             {
-                continue;
+                AddExtra(name, set);
             }
-
-            if (byName.TryGetValue(name, out AttachEntry existing))
-            {
-                existing.Categories |= AttachCategory.Decor;
-                continue;
-            }
-
-            // a piece that is not furniture (so not collected above) but is in a build table
-            if (pieces.TryGetValue(name, out AttachPieceInfo info))
-            {
-                AttachEntry pieceEntry = MakePieceEntry(info.Object, info.Listed);
-                if (pieceEntry != null)
-                {
-                    entries.Add(pieceEntry);
-                    byName[pieceEntry.Prefab] = pieceEntry;
-                    continue;
-                }
-            }
-
-            GameObject go = ResolvePrefab(name);
-            if (go == null)
-            {
-                ModLog.Warn($"Extra decor prefab '{name}' was not found.");
-                continue;
-            }
-
-            AttachEntry entry = null;
-            ItemDrop drop = go.GetComponent<ItemDrop>();
-            if (drop != null && drop.m_itemData != null && drop.m_itemData.m_shared != null)
-            {
-                prices.TryGetValue(go.name, out int price);
-                entry = BuildItemEntry(go, drop, AttachCategory.Decor, price, recipes, false);
-            }
-            else if (go.GetComponent<Piece>() != null)
-            {
-                entry = MakePieceEntry(go, false); // not in any build table: the player can't build it
-            }
-
-            if (entry == null)
-            {
-                ModLog.Warn($"Extra decor prefab '{name}' is neither an item nor a piece, ignored.");
-                continue;
-            }
-
-            entries.Add(entry);
-            byName[entry.Prefab] = entry;
         }
+
+        ModLog.Verbose($"CatalogEntries: Extra Decorative Prefabs '{text}' - {entries.Count} entr(ies) now");
     }
 
     /// <summary>
@@ -527,65 +305,14 @@ internal static class CatalogEntries
     internal static int AddKyItems(List<AttachEntry> entries, Dictionary<string, AttachEntry> byName,
         Dictionary<string, int> prices, Dictionary<string, Recipe> recipes, Dictionary<string, AttachPieceInfo> pieces)
     {
+        var set = new EntrySet(entries, byName, prices, recipes, pieces);
         Dictionary<string, ModItems.Found> found = ModItems.Collect();
         int tagged = 0, added = 0;
         foreach (KeyValuePair<string, ModItems.Found> pair in found)
         {
-            GameObject go = pair.Value.Prefab;
-            if (byName.TryGetValue(go.name, out AttachEntry existing))
-            {
-                existing.Categories |= AttachCategory.KyItems;
-                existing.Qualified = true; // asked for by mod: always listed, never merged with a look-alike row
-                if (existing.IsPiece && pieces.TryGetValue(go.name, out AttachPieceInfo known))
-                {
-                    existing.Listed |= known.Listed;
-                }
-                else if (!existing.IsPiece)
-                {
-                    existing.Listed = true;
-                }
-
-                existing.Sources = Join(existing.Sources, "KY-Items (" + pair.Value.Mod + ")");
-                tagged++;
-                continue;
-            }
-
-            if (!AttachVisuals.GetModel(go).Valid)
-            {
-                Excluded.Add($"{go.name}: KY-Items from {pair.Value.Mod}, but no physical model to show");
-                continue;
-            }
-
-            AttachEntry entry = null;
-            ItemDrop drop = go.GetComponent<ItemDrop>();
-            if (drop != null && drop.m_itemData != null && drop.m_itemData.m_shared != null)
-            {
-                prices.TryGetValue(go.name, out int price);
-                entry = BuildItemEntry(go, drop, AttachCategory.KyItems, price, recipes, true);
-            }
-            else if (go.GetComponent<Piece>() != null)
-            {
-                bool listed = pieces.TryGetValue(go.name, out AttachPieceInfo info)
-                    ? info.Listed
-                    : HasIngredients(go.GetComponent<Piece>().m_resources);
-                entry = MakePieceEntry(go, listed);
-                if (entry != null)
-                {
-                    entry.Categories = AttachCategory.KyItems;
-                    entry.Qualified = true;
-                }
-            }
-
-            if (entry == null)
-            {
-                Excluded.Add($"{go.name}: KY-Items from {pair.Value.Mod}, but neither an item nor a piece");
-                continue;
-            }
-
-            entry.Sources = "KY-Items (" + pair.Value.Mod + ")";
-            entries.Add(entry);
-            byName[entry.Prefab] = entry;
-            added++;
+            KyOutcome outcome = AddKyItem(pair.Value, set);
+            tagged += outcome == KyOutcome.Tagged ? 1 : 0;
+            added += outcome == KyOutcome.Added ? 1 : 0;
         }
 
         ModLog.Verbose(
@@ -594,16 +321,501 @@ internal static class CatalogEntries
         return tagged + added;
     }
 
-    private static string Join(string a, string b)
+    // ------------------------------------------------------------------------------------------- Item rule helpers
+
+    /// <summary>Trophies (by name, carrion included) and valuables (gems, what traders buy).</summary>
+    private static void NameRules(GameObject go, ItemDrop.ItemData.SharedData shared, RuleHits found)
     {
-        string returnedAt590 = string.IsNullOrEmpty(a) ? b : a + "; " + b;
-        if (RuleLog.IsOn())
+        if (Contains(go.name, "carrion") || Contains(go.name, "trophy"))
         {
-            ModLog.Every("CatalogEntries.Join:590", RuleLog.StatusSeconds,
-                $"CatalogEntries.Join: returns {returnedAt590}");
+            found.Rules |= AttachCategory.Trophy;
         }
 
-        return returnedAt590;
+        // gems and the items traders buy are valuables, which are listed under Trader together with what traders sell
+        if (Contains(go.name, "gem") || IsTraderValuable(go, shared))
+        {
+            found.Rules |= AttachCategory.Trader;
+            found.Sources.Add("valuable");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.NameRules", RuleLog.StatusSeconds,
+                $"CatalogEntries.NameRules: {go.name} -> {found.Rules}");
+        }
+    }
+
+    /// <summary>What a trader sells: listed under Trader with its coin price and who sells it.</summary>
+    private static void TraderRules(string name, ItemLookups lookups, RuleHits found)
+    {
+        bool priced = lookups.Prices.TryGetValue(name, out int price);
+        found.Price = price;
+        if (!priced)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CatalogEntries.TraderRules:unpriced", RuleLog.StatusSeconds,
+                    $"CatalogEntries.TraderRules: {name} has no trader price");
+            }
+
+            return;
+        }
+
+        found.Rules |= AttachCategory.Trader;
+        if (lookups.Sellers.TryGetValue(name, out List<string> who))
+        {
+            found.Sources.Add("sold by " + string.Join("/", who));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.TraderRules", RuleLog.StatusSeconds,
+                $"CatalogEntries.TraderRules: {name} costs {price} coins, sellers {who?.Count ?? 0}");
+        }
+    }
+
+    /// <summary>
+    ///     Casts and food. A cast (a mold or blank that a cooking station "cooks" into a weapon, armor or other
+    ///     non-food item) is listed under Armor or Weapons, never under Food. Food feeds you, has a food word in its
+    ///     name (meat, mead, flour), or is an uncooked base food item; a trophy is never food, even when a recipe
+    ///     (fishing bait) uses it as an ingredient.
+    /// </summary>
+    private static void FoodRules(string name, ItemDrop.ItemData.SharedData shared, ItemLookups lookups,
+        RuleHits found)
+    {
+        CastInfo castInfo = null;
+        bool isCast = lookups.CastItems != null && lookups.CastItems.TryGetValue(name, out castInfo);
+        if (isCast)
+        {
+            found.Rules |= castInfo.Category;
+            found.Sources.Add("cast item (" + castInfo.Why + ")");
+        }
+
+        bool notFood = (found.Rules & AttachCategory.Trophy) != 0 || isCast;
+        if (notFood)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CatalogEntries.FoodRules:notFood", RuleLog.StatusSeconds,
+                    $"CatalogEntries.FoodRules: {name} is never food (cast {isCast}, rules {found.Rules})");
+            }
+
+            return;
+        }
+
+        string rawFoodWhy = null;
+        bool uncookedBase = lookups.RawFood != null && lookups.RawFood.TryGetValue(name, out rawFoodWhy);
+        if (uncookedBase || IsFood(name, shared))
+        {
+            found.Rules |= AttachCategory.Food;
+        }
+
+        if (uncookedBase)
+        {
+            found.Sources.Add("uncooked base food (" + rawFoodWhy + ")");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.FoodRules", RuleLog.StatusSeconds,
+                $"CatalogEntries.FoodRules: {name} -> {found.Rules} (uncooked base {uncookedBase})");
+        }
+    }
+
+    /// <summary>Light sources (decor), produce and mob drops.</summary>
+    private static void DecorRules(GameObject go, ItemDrop.ItemData.SharedData shared, ItemLookups lookups,
+        RuleHits found)
+    {
+        // every light source is decor (torches, lanterns, the Dverger Circlet, ...); the ones in HiddenNames are never
+        // listed
+        if (LightSources.IsLightItem(go, shared, Localize(shared.m_name, "")))
+        {
+            found.Rules |= AttachCategory.Decor;
+            found.Sources.Add("light source");
+        }
+
+        if (lookups.Produce != null && lookups.Produce.IsProduce(go.name, shared))
+        {
+            found.Rules |= AttachCategory.Produce;
+        }
+
+        if (lookups.MobDrops.TryGetValue(go.name, out List<string> mobs))
+        {
+            found.Rules |= AttachCategory.Drop;
+            found.Sources.Add("dropped by " + Shorten(mobs, MaxDropNames));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.DecorRules", RuleLog.StatusSeconds,
+                $"CatalogEntries.DecorRules: {go.name} -> {found.Rules}");
+        }
+    }
+
+    /// <summary>
+    ///     Something that can't be shown (no mesh) can't be attached: left out of every rule. Expected outcome: true
+    ///     when a rule matched and the prefab has a model.
+    /// </summary>
+    private static bool Qualify(GameObject go, RuleHits found)
+    {
+        if (found.Rules == AttachCategory.None)
+        {
+            bool matched = found.Rules != AttachCategory.None;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ItemLookups.Qualify:noRule", RuleLog.StatusSeconds,
+                    $"ItemLookups.Qualify: returns {matched}, no rule matched (go={go})");
+            }
+
+            return matched;
+        }
+
+        bool shown = AttachVisuals.GetModel(go).Valid;
+        if (!shown)
+        {
+            Excluded.Add($"{go.name}: no physical model to show ({found.Rules})");
+            found.Rules = AttachCategory.None;
+            found.Sources.Clear();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ItemLookups.Qualify:returns", RuleLog.StatusSeconds,
+                $"ItemLookups.Qualify: returns {shown} (go={go})");
+        }
+
+        return shown;
+    }
+
+    /// <summary>Weapons and armor are listed only when the player can craft them (see BuildItemEntry).</summary>
+    private static AttachCategory GearCategory(ItemDrop.ItemData.SharedData shared)
+    {
+        string type = shared.m_itemType.ToString();
+        AttachCategory armor = ArmorTypes.Contains(type) ? AttachCategory.Armor : AttachCategory.None;
+        AttachCategory gear = WeaponTypes.Contains(type) ? AttachCategory.Weapon : armor;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.GearCategory", RuleLog.StatusSeconds,
+                $"CatalogEntries.GearCategory: returns {gear} (item type {type})");
+        }
+
+        return gear;
+    }
+
+    private static CostKind CostOf(bool crafted, int price)
+    {
+        CostKind bought = price > 0 ? CostKind.Coins : CostKind.Item;
+        CostKind cost = crafted ? CostKind.Recipe : bought;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.CostOf", RuleLog.StatusSeconds,
+                $"CatalogEntries.CostOf: returns {cost} (crafted {crafted}, price {price})");
+        }
+
+        return cost;
+    }
+
+    private static bool HasShared(ItemDrop drop)
+    {
+        bool item = drop != null && drop.m_itemData != null && drop.m_itemData.m_shared != null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.HasShared", RuleLog.StatusSeconds,
+                $"CatalogEntries.HasShared: returns {item} (drop={drop})");
+        }
+
+        return item;
+    }
+
+    private static bool IsArrowOrBoltType(string ammoType)
+    {
+        string type = ammoType ?? "";
+        bool match = Contains(type, "arrow") || Contains(type, "bolt");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.IsArrowOrBoltType", RuleLog.StatusSeconds,
+                $"CatalogEntries.IsArrowOrBoltType: returns {match} (ammo type '{type}')");
+        }
+
+        return match;
+    }
+
+    private static bool IsArrowOrBoltName(string name)
+    {
+        bool match = name.StartsWith("Arrow", StringComparison.OrdinalIgnoreCase) ||
+                     name.StartsWith("Bolt", StringComparison.OrdinalIgnoreCase);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.IsArrowOrBoltName", RuleLog.StatusSeconds,
+                $"CatalogEntries.IsArrowOrBoltName: returns {match} (name {name})");
+        }
+
+        return match;
+    }
+
+    private static bool Feeds(ItemDrop.ItemData.SharedData shared)
+    {
+        bool feeds = shared.m_food > 0f || shared.m_foodStamina > 0f || shared.m_foodEitr > 0f;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.Feeds", RuleLog.StatusSeconds,
+                $"CatalogEntries.Feeds: returns {feeds} (food {shared.m_food}, stamina {shared.m_foodStamina}, " +
+                $"eitr {shared.m_foodEitr})");
+        }
+
+        return feeds;
+    }
+
+    // ------------------------------------------------------------------------------- Extras and KY-Items helpers
+
+    private static void AddExtra(string name, EntrySet set)
+    {
+        if (set.ByName.TryGetValue(name, out AttachEntry existing))
+        {
+            existing.Categories |= AttachCategory.Decor;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CatalogEntries.AddExtra:listed", RuleLog.StatusSeconds,
+                    $"CatalogEntries.AddExtra: {name} already listed, Decor added ({existing.Categories})");
+            }
+
+            return;
+        }
+
+        // a piece that is not furniture (so not collected above) but is in a build table
+        AttachEntry entry = ExtraPiece(name, set.Pieces) ?? ExtraPrefab(name, set);
+        if (entry != null)
+        {
+            set.Add(entry);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.AddExtra", RuleLog.StatusSeconds,
+                $"CatalogEntries.AddExtra: {name} -> {entry?.Prefab ?? "not added"}");
+        }
+    }
+
+    private static AttachEntry ExtraPiece(string name, Dictionary<string, AttachPieceInfo> pieces)
+    {
+        bool known = pieces.TryGetValue(name, out AttachPieceInfo info);
+        AttachEntry entry = known ? MakePieceEntry(info.Object, info.Listed) : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.ExtraPiece", RuleLog.StatusSeconds,
+                $"CatalogEntries.ExtraPiece: returns {entry?.Prefab ?? "null"} (in a build table {known})");
+        }
+
+        return entry;
+    }
+
+    private static AttachEntry ExtraPrefab(string name, EntrySet set)
+    {
+        GameObject go = ResolvePrefab(name);
+        if (go == null)
+        {
+            ModLog.Warn($"Extra decor prefab '{name}' was not found.");
+            return null;
+        }
+
+        // a piece that is not in any build table: the player can't build it
+        AttachEntry entry = ItemEntry(go, set, AttachCategory.Decor, false) ?? MakePieceEntry(go, false);
+        if (entry == null)
+        {
+            ModLog.Warn($"Extra decor prefab '{name}' is neither an item nor a piece, ignored.");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.ExtraPrefab", RuleLog.StatusSeconds,
+                $"CatalogEntries.ExtraPrefab: returns {entry?.Prefab ?? "null"} for '{name}'");
+        }
+
+        return entry;
+    }
+
+    /// <summary>An item entry for a prefab with item data, or null when the prefab is not an item.</summary>
+    private static AttachEntry ItemEntry(GameObject go, EntrySet set, AttachCategory cats, bool qualified)
+    {
+        ItemDrop drop = go.GetComponent<ItemDrop>();
+        if (!HasShared(drop))
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CatalogEntries.ItemEntry:noItem", RuleLog.StatusSeconds,
+                    $"CatalogEntries.ItemEntry: returns null, {go.name} is not an item");
+            }
+
+            return null;
+        }
+
+        set.Prices.TryGetValue(go.name, out int price);
+        AttachEntry entry = BuildItemEntry(go, drop, cats, price, set.Recipes, qualified);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.ItemEntry", RuleLog.StatusSeconds,
+                $"CatalogEntries.ItemEntry: returns {entry.Prefab} ({cats}, price {price})");
+        }
+
+        return entry;
+    }
+
+    private static KyOutcome AddKyItem(ModItems.Found item, EntrySet set)
+    {
+        GameObject go = item.Prefab;
+        string source = "KY-Items (" + item.Mod + ")";
+        if (set.ByName.TryGetValue(go.name, out AttachEntry existing))
+        {
+            TagKyItem(existing, go.name, set.Pieces, source);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CatalogEntries.AddKyItem:tagged", RuleLog.StatusSeconds,
+                    $"CatalogEntries.AddKyItem: {go.name} already listed, tagged ({existing.Categories})");
+            }
+
+            return KyOutcome.Tagged;
+        }
+
+        if (!AttachVisuals.GetModel(go).Valid)
+        {
+            Excluded.Add($"{go.name}: KY-Items from {item.Mod}, but no physical model to show");
+            ModLog.Verbose($"CatalogEntries.AddKyItem: {go.name} from {item.Mod} left out, no physical model");
+            return KyOutcome.LeftOut;
+        }
+
+        AttachEntry entry = ItemEntry(go, set, AttachCategory.KyItems, true) ?? KyPieceEntry(go, set.Pieces);
+        if (entry == null)
+        {
+            Excluded.Add($"{go.name}: KY-Items from {item.Mod}, but neither an item nor a piece");
+            ModLog.Verbose($"CatalogEntries.AddKyItem: {go.name} from {item.Mod} left out, neither item nor piece");
+            return KyOutcome.LeftOut;
+        }
+
+        entry.Sources = source;
+        set.Add(entry);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.AddKyItem:added", RuleLog.StatusSeconds,
+                $"CatalogEntries.AddKyItem: {go.name} added (cost {entry.Cost}, listed {entry.Listed})");
+        }
+
+        return KyOutcome.Added;
+    }
+
+    /// <summary>
+    ///     An entry a normal rule already listed gets the KyItems flag on top: asked for by mod, so always listed (a
+    ///     piece only when its build table lists it) and never merged with a look-alike row.
+    /// </summary>
+    private static void TagKyItem(AttachEntry existing, string name, Dictionary<string, AttachPieceInfo> pieces,
+        string source)
+    {
+        existing.Categories |= AttachCategory.KyItems;
+        existing.Qualified = true;
+        pieces.TryGetValue(name, out AttachPieceInfo known);
+        bool buildable = known != null && known.Listed;
+        existing.Listed |= !existing.IsPiece || buildable;
+        existing.Sources = Join(existing.Sources, source);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.TagKyItem", RuleLog.StatusSeconds,
+                $"CatalogEntries.TagKyItem: {name} listed {existing.Listed} (piece {existing.IsPiece}, " +
+                $"buildable {buildable})");
+        }
+    }
+
+    /// <summary>A KY-Items piece: listed when its build table lists it, or when it has a build cost.</summary>
+    private static AttachEntry KyPieceEntry(GameObject go, Dictionary<string, AttachPieceInfo> pieces)
+    {
+        Piece piece = go.GetComponent<Piece>();
+        if (piece == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CatalogEntries.KyPieceEntry:noPiece", RuleLog.StatusSeconds,
+                    $"CatalogEntries.KyPieceEntry: returns null, {go.name} has no Piece");
+            }
+
+            return null;
+        }
+
+        bool known = pieces.TryGetValue(go.name, out AttachPieceInfo info);
+        bool listed = known ? info.Listed : HasIngredients(piece.m_resources);
+        AttachEntry entry = MakePieceEntry(go, listed);
+        entry.Categories = AttachCategory.KyItems;
+        entry.Qualified = true;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.KyPieceEntry", RuleLog.StatusSeconds,
+                $"CatalogEntries.KyPieceEntry: returns {go.name} (listed {listed}, in a build table {known})");
+        }
+
+        return entry;
+    }
+
+    private static string Join(string a, string b)
+    {
+        string result = string.IsNullOrEmpty(a) ? b : a + "; " + b;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("CatalogEntries.Join:returns", RuleLog.StatusSeconds,
+                $"CatalogEntries.Join: returns {result}");
+        }
+
+        return result;
+    }
+
+    private enum KyOutcome
+    {
+        Tagged,
+        Added,
+        LeftOut
+    }
+
+    /// <summary>
+    ///     What the item rules found for one prefab: the categories, the source texts and the coin price.
+    /// </summary>
+    private sealed class RuleHits
+    {
+        internal readonly List<string> Sources = new();
+        internal int Price;
+        internal AttachCategory Rules;
+    }
+
+    /// <summary>The list being built and the tables the extras and KY-Items read.</summary>
+    private sealed class EntrySet
+    {
+        internal readonly Dictionary<string, AttachEntry> ByName;
+        internal readonly List<AttachEntry> Entries;
+        internal readonly Dictionary<string, AttachPieceInfo> Pieces;
+        internal readonly Dictionary<string, int> Prices;
+        internal readonly Dictionary<string, Recipe> Recipes;
+
+        internal EntrySet(List<AttachEntry> entries, Dictionary<string, AttachEntry> byName,
+            Dictionary<string, int> prices, Dictionary<string, Recipe> recipes,
+            Dictionary<string, AttachPieceInfo> pieces)
+        {
+            Entries = entries;
+            ByName = byName;
+            Prices = prices;
+            Recipes = recipes;
+            Pieces = pieces;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CatalogEntries.EntrySet", RuleLog.StatusSeconds,
+                    $"CatalogEntries.EntrySet: {entries.Count} entries, {pieces.Count} build-table pieces");
+            }
+        }
+
+        internal void Add(AttachEntry entry)
+        {
+            Entries.Add(entry);
+            ByName[entry.Prefab] = entry;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("CatalogEntries.EntrySet.Add", RuleLog.StatusSeconds,
+                    $"CatalogEntries.EntrySet.Add: {entry.Prefab} ({entry.Categories}), {Entries.Count} entries");
+            }
+        }
     }
 
     /// <summary>The lookup tables the item rules read (built once per catalog build).</summary>
