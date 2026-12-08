@@ -111,152 +111,46 @@ internal static class AttachCost
                 $"AttachCost.CheckLoose(player={player}, entry={entry})");
         }
 
-        reason = null;
-        bool coins = entry.Cost == CostKind.Coins;
-        bool material = entry.Cost == CostKind.Material;
-
         // the game's own check: inventory, plus nearby chests when a crafting-from-storage mod is installed. When it
         // says no, that is the answer: payment goes through the game too, so a plain inventory count must never
-        // overrule it.
+        // overrule it. The one ingredient IS the cost (the item or the coins), so the ignored-ingredients list does not
+        // apply: Pay takes it and the refund returns it, and the check must ask for exactly the same. No recipe could
+        // be made for this item: the inventory count is all there is.
         Recipe recipe = LooseRecipe(entry);
-        if (recipe != null)
+        bool have = recipe != null
+            ? HaveRecipeItems(player, recipe, false)
+            : Count(player, LooseName(entry)) >= LooseAmount(entry);
+        reason = have ? null : LooseReason(entry);
+        if (RuleLog.IsOn())
         {
-            // the one ingredient IS the cost (the item or the coins), so the ignored-ingredients list does not apply:
-            // Pay takes it and the refund returns it, and the check must ask for exactly the same
-            if (HaveRecipeItems(player, recipe, false))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.CheckLoose:85", RuleLog.StatusSeconds,
-                        $"AttachCost.CheckLoose: returns true (line 85) - inputs (player={player}, entry={entry})");
-                }
-
-                return true;
-            }
-        }
-        else if (Count(player, LooseName(entry)) >= LooseAmount(entry))
-        {
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.CheckLoose:89", RuleLog.StatusSeconds,
-                        $"AttachCost.CheckLoose: returns true (line 89) - inputs (player={player}, entry={entry})");
-                }
-
-                return true;
-            } // no recipe could be made for this item: the inventory count is all there is
-        }
-        else
-        {
-            // no recipe and too few in the inventory: the answer below decides
+            ModLog.Every("AttachCost.CheckLoose:result", RuleLog.StatusSeconds,
+                $"AttachCost.CheckLoose: returns {have} - reason {reason ?? "none"} - inputs " +
+                $"(player={player}, entry={entry})");
         }
 
-        if (coins)
+        return have;
+    }
+
+    /// <summary>Why a coins / item / material cost cannot be paid (the text the player sees).</summary>
+    private static string LooseReason(AttachEntry entry)
+    {
+        string reason = "You need this item";
+        if (entry.Cost == CostKind.Coins)
         {
             reason = "Not enough coins";
         }
+        else if (entry.Cost == CostKind.Material)
+        {
+            reason = "Missing materials";
+        }
         else
         {
-            reason = material ? "Missing materials" : "You need this item";
+            // an item cost keeps the default text
         }
 
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCost.CheckLoose:93", RuleLog.StatusSeconds,
-                    $"AttachCost.CheckLoose: returns false (line 93) - inputs (player={player}, entry={entry})");
-            }
-
-            return false;
-        }
+        ModLog.Verbose($"AttachCost.LooseReason: returns '{reason}' for cost {entry.Cost}");
+        return reason;
     }
-
-    /// <summary>The shared name of the one item a coins / item / material cost takes.</summary>
-#pragma warning disable S4055 // D-030: log texts inside this method, not UI strings
-    internal static string LooseName(AttachEntry entry)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCost.LooseName", RuleLog.StatusSeconds, $"AttachCost.LooseName(entry={entry})");
-        }
-
-        switch (entry.Cost)
-        {
-            case CostKind.Coins:
-            {
-                const string returnedAt102 = CoinsName;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.LooseName:102", RuleLog.StatusSeconds,
-                        $"AttachCost.LooseName: returns {returnedAt102} (line 102)");
-                }
-
-                return returnedAt102;
-            }
-            case CostKind.Material:
-                ItemDrop drop = entry.CostItem != null ? entry.CostItem.GetComponent<ItemDrop>() : null;
-                return drop != null && drop.m_itemData != null && drop.m_itemData.m_shared != null
-                    ? drop.m_itemData.m_shared.m_name
-                    : null;
-            default:
-            {
-                string returnedAt108 = entry.SharedName;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.LooseName:108", RuleLog.StatusSeconds,
-                        $"AttachCost.LooseName: returns {returnedAt108} (line 108)");
-                }
-
-                return returnedAt108;
-            }
-        }
-    }
-
-    /// <summary>How many of that item a coins / item / material cost takes.</summary>
-    internal static int LooseAmount(AttachEntry entry)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AttachCost.LooseAmount", RuleLog.StatusSeconds, $"AttachCost.LooseAmount(entry={entry})");
-        }
-
-        switch (entry.Cost)
-        {
-            case CostKind.Coins:
-            {
-                int returnedAt118 = entry.CoinPrice;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.LooseAmount:118", RuleLog.StatusSeconds,
-                        $"AttachCost.LooseAmount: returns {returnedAt118} (line 118)");
-                }
-
-                return returnedAt118;
-            }
-            case CostKind.Material:
-            {
-                int returnedAt119 = entry.CostAmount;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.LooseAmount:119", RuleLog.StatusSeconds,
-                        $"AttachCost.LooseAmount: returns {returnedAt119} (line 119)");
-                }
-
-                return returnedAt119;
-            }
-            default:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.LooseAmount:120", RuleLog.StatusSeconds,
-                        $"AttachCost.LooseAmount: returns 1 (line 120) - inputs (entry={entry})");
-                }
-
-                return 1;
-            }
-        }
-    }
-#pragma warning restore S4055
 
     internal static Recipe LooseRecipe(AttachEntry entry)
     {
@@ -1003,4 +897,91 @@ internal static class AttachCost
         ModLog.Verbose($"AttachCost.IntArg: returns {value} for {p.Name}");
         return value;
     }
+
+#pragma warning disable S4055 // D-030: log texts inside this method, not UI strings
+    /// <summary>The shared name of the one item a coins / item / material cost takes.</summary>
+    internal static string LooseName(AttachEntry entry)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachCost.LooseName", RuleLog.StatusSeconds, $"AttachCost.LooseName(entry={entry})");
+        }
+
+        switch (entry.Cost)
+        {
+            case CostKind.Coins:
+            {
+                const string returnedAt102 = CoinsName;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("AttachCost.LooseName:102", RuleLog.StatusSeconds,
+                        $"AttachCost.LooseName: returns {returnedAt102} (line 102)");
+                }
+
+                return returnedAt102;
+            }
+            case CostKind.Material:
+                ItemDrop drop = entry.CostItem != null ? entry.CostItem.GetComponent<ItemDrop>() : null;
+                return drop != null && drop.m_itemData != null && drop.m_itemData.m_shared != null
+                    ? drop.m_itemData.m_shared.m_name
+                    : null;
+            default:
+            {
+                string returnedAt108 = entry.SharedName;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("AttachCost.LooseName:108", RuleLog.StatusSeconds,
+                        $"AttachCost.LooseName: returns {returnedAt108} (line 108)");
+                }
+
+                return returnedAt108;
+            }
+        }
+    }
+
+    /// <summary>How many of that item a coins / item / material cost takes.</summary>
+    internal static int LooseAmount(AttachEntry entry)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachCost.LooseAmount", RuleLog.StatusSeconds, $"AttachCost.LooseAmount(entry={entry})");
+        }
+
+        switch (entry.Cost)
+        {
+            case CostKind.Coins:
+            {
+                int returnedAt118 = entry.CoinPrice;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("AttachCost.LooseAmount:118", RuleLog.StatusSeconds,
+                        $"AttachCost.LooseAmount: returns {returnedAt118} (line 118)");
+                }
+
+                return returnedAt118;
+            }
+            case CostKind.Material:
+            {
+                int returnedAt119 = entry.CostAmount;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("AttachCost.LooseAmount:119", RuleLog.StatusSeconds,
+                        $"AttachCost.LooseAmount: returns {returnedAt119} (line 119)");
+                }
+
+                return returnedAt119;
+            }
+            default:
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("AttachCost.LooseAmount:120", RuleLog.StatusSeconds,
+                        $"AttachCost.LooseAmount: returns 1 (line 120) - inputs (entry={entry})");
+                }
+
+                return 1;
+            }
+        }
+    }
+#pragma warning restore S4055
 }

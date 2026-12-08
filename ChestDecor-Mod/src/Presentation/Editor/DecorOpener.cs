@@ -1,6 +1,8 @@
 // DecorOpener.cs - the way into the decorate window: the hotkey, the checks (looked-at chest, built by a player, ...
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using ChestDecor.Configuration;
 using ChestDecor.Core;
@@ -186,7 +188,9 @@ internal static class DecorOpener
     /// </summary>
     private static void Claim(ChestDecorator decorator, Player player)
     {
-        ChestDecorator.LockResult result = decorator.TryLock(player, out string holder);
+        LockAttempt attempt = decorator.TryLock(player);
+        ChestDecorator.LockResult result = attempt.Result;
+        string holder = attempt.Holder;
         ModLog.Verbose("DecorOpener: lock on '" + decorator.name + "' -> " + result +
                        (holder != null ? " (holder " + holder + ")" : ""));
         if (result == ChestDecorator.LockResult.Busy)
@@ -230,25 +234,16 @@ internal static class DecorOpener
     /// True in a world nobody else is connected to, where nobody can be racing for the lock.
     private static bool AloneInWorld()
     {
-        try
+        ZNet net = ZNet.instance;
+        List<ZNetPeer> peers = net != null && net.IsServer() ? net.GetPeers() : null;
+        bool alone = peers != null && !peers.Any(peer => peer != null && peer.IsReady());
+        if (RuleLog.IsOn())
         {
-            {
-                bool returnedAt79 = ZNet.instance != null && ZNet.instance.IsServer() &&
-                                    ZNet.instance.GetPeerConnections() == 0;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DecorOpener.AloneInWorld:79", RuleLog.StatusSeconds,
-                        $"DecorOpener.AloneInWorld: returns {returnedAt79} (line 79)");
-                }
+            ModLog.Every("DecorOpener.AloneInWorld:result", RuleLog.StatusSeconds,
+                $"DecorOpener.AloneInWorld: returns {alone} (peer list {(peers != null ? peers.Count : -1)})");
+        }
 
-                return returnedAt79;
-            }
-        }
-        catch (NullReferenceException e)
-        {
-            ModLog.Verbose("DecorOpener: peer count not readable (" + e.Message + ") - waiting for the lock");
-            return ZNet.instance == null;
-        }
+        return alone;
     }
 
     /// Opens the window once the lock is confirmed to still be ours after the data had time to sync.
@@ -444,21 +439,31 @@ internal static class DecorOpener
             return returnedAt149;
         }
 
+        bool? access = ContainerAccess(container, player);
+        bool allowed = access == false
+            ? container == null
+            : PrivateArea.CheckAccess(container.transform.position, 0f, false);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DecorOpener.CanCustomize:result", RuleLog.StatusSeconds,
+                $"DecorOpener.CanCustomize: returns {allowed} (container access {access?.ToString() ?? "unknown"})");
+        }
+
+        return allowed;
+    }
+
+    /// <summary>
+    ///     The container's own access check (private chests). Expected outcome: its answer, or null when the game has
+    ///     no such method or it failed. A refusal is final; anything else goes on to the ward check.
+    /// </summary>
+    private static bool? ContainerAccess(Container container, Player player)
+    {
+        bool? access = null;
         if (CheckAccessMethod != null)
         {
             try
             {
-                if (!(bool)CheckAccessMethod.Invoke(container, new object[] { player.GetPlayerID() }))
-                {
-                    bool returnedAt154 = container == null;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DecorOpener.CanCustomize:154", RuleLog.StatusSeconds,
-                            $"DecorOpener.CanCustomize: returns {returnedAt154} (line 154)");
-                    }
-
-                    return returnedAt154;
-                }
+                access = (bool)CheckAccessMethod.Invoke(container, new object[] { player.GetPlayerID() });
             }
             catch (TargetInvocationException e)
             {
@@ -466,15 +471,7 @@ internal static class DecorOpener
             }
         }
 
-        {
-            bool returnedAt158 = PrivateArea.CheckAccess(container.transform.position, 0f, false);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DecorOpener.CanCustomize:158", RuleLog.StatusSeconds,
-                    $"DecorOpener.CanCustomize: returns {returnedAt158} (line 158)");
-            }
-
-            return returnedAt158;
-        }
+        ModLog.Verbose($"DecorOpener.ContainerAccess: returns {access?.ToString() ?? "null"}");
+        return access;
     }
 }

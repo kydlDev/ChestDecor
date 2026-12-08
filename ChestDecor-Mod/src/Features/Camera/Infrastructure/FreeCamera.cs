@@ -219,26 +219,50 @@ internal static class FreeCamera
         Vector3 mouseDelta = mouse - _lastMouse; // in pixels
         _lastMouse = mouse;
         bool overWindow = ChestDecorUI.PointerOverWindow();
-        bool clicked = Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1);
-        if (!overWindow && clicked)
-        {
-            ChestDecorUI.ReleaseTextFocus();
-        }
-
+        ReleaseFocusOnClick(overWindow);
         bool typing = ChestDecorUI.IsTyping;
-        _looking = Input.GetMouseButton(1) &&
-                   (_looking || (Input.GetMouseButtonDown(1) && !overWindow));
+        _looking = UpdateLooking(overWindow);
         input.Reset = !typing && Input.GetKeyDown(KeyCode.F);
         input.Look = _looking ? new Vector2(mouseDelta.x, mouseDelta.y) : Vector2.zero;
         input.Keys = typing ? Vector3.zero : ReadKeys();
         input.Scroll = overWindow ? 0f : Input.mouseScrollDelta.y;
-        input.Fast = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        input.Fast = ShiftHeld();
         if (RuleLog.IsOn())
         {
             ModLog.Every("FreeCamera.ReadInput", RuleLog.StatusSeconds,
                 $"FreeCamera.ReadInput: look {input.Look}, keys {input.Keys}, scroll {input.Scroll}, " +
                 $"reset {input.Reset} (typing {typing}, over the window {overWindow})");
         }
+    }
+
+    /// <summary>Clicking out in the world takes the keyboard back from a text box that still has focus.</summary>
+    private static void ReleaseFocusOnClick(bool overWindow)
+    {
+        bool clicked = Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1);
+        bool release = !overWindow && clicked;
+        if (release)
+        {
+            ChestDecorUI.ReleaseTextFocus();
+        }
+
+        ModLog.Verbose($"FreeCamera.ReleaseFocusOnClick: released {release} (clicked {clicked}, over {overWindow})");
+    }
+
+    /// <summary>The right mouse button drag: goes on while held, starts only outside the window.</summary>
+    private static bool UpdateLooking(bool overWindow)
+    {
+        bool started = Input.GetMouseButtonDown(1) && !overWindow;
+        bool looking = Input.GetMouseButton(1) && (_looking || started);
+        ModLog.Verbose($"FreeCamera.UpdateLooking: returns {looking} (started {started}, over {overWindow})");
+        return looking;
+    }
+
+    /// <summary>True while either Shift key is held (the fast camera).</summary>
+    private static bool ShiftHeld()
+    {
+        bool held = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        ModLog.Verbose($"FreeCamera.ShiftHeld: returns {held}");
+        return held;
     }
 
     /// <summary>
@@ -624,11 +648,11 @@ internal static class FreeCamera
     private sealed class Spot
     {
         internal Bounds Box { get; private set; } // the chest, in Root's space
-        public Vector3 Centre { get; private set; } // the chest's middle, world
-        public Transform Player { get; private set; }
-        public Transform Root { get; private set; }
+        internal Vector3 Centre { get; private set; } // the chest's middle, world
+        internal Transform Player { get; private set; }
+        internal Transform Root { get; private set; }
 
-        public void Set(Transform root, Bounds box, Transform player)
+        internal void Set(Transform root, Bounds box, Transform player)
         {
             Root = root;
             Box = box;
@@ -644,7 +668,7 @@ internal static class FreeCamera
         ///     Where the camera would be for these angles and zoom, and whether it is free there (see the class
         ///     comment). Expected outcome: true exactly when every hard limit holds; `why` names the first one broken.
         /// </summary>
-        public bool TryPlace(float yaw, float pitch, float zoom, out Vector3 pos, out string why)
+        internal bool TryPlace(float yaw, float pitch, float zoom, out Vector3 pos, out string why)
         {
             if (RuleLog.IsOn())
             {

@@ -261,8 +261,7 @@ internal static class TestHooks
     private static string Lock(GameObject chest)
     {
         ChestDecorator d = Of(chest);
-        string holder;
-        ChestDecorator.LockResult r = d.TryLock(Player.m_localPlayer, out holder);
+        ChestDecorator.LockResult r = d.TryLock(Player.m_localPlayer).Result;
         return r + (d.HoldsLock() ? " (held)" : "");
     }
 
@@ -281,9 +280,7 @@ internal static class TestHooks
     private static bool OpenEditor(GameObject chest)
     {
         ChestDecorator d = Of(chest);
-        string holder;
-        d.TryLock(Player.m_localPlayer,
-            out holder); // the decorate key takes the editor lock first, then opens the window
+        d.TryLock(Player.m_localPlayer); // the decorate key takes the editor lock first, then opens the window
         ChestDecorUI.Open(d);
         return EditorOpen();
     }

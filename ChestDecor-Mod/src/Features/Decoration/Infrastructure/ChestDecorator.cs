@@ -497,7 +497,7 @@ public class ChestDecorator : MonoBehaviour
         }
 
         List<ChestAttachment> list = ChestAttachment.Parse(data, HardMaxAttachments);
-        int recorded = RecordCosts(list);
+        int recorded = AttachmentLedger.RecordCosts(list);
         if (recorded > 0)
         {
             data = ChestAttachment.Serialize(list);
@@ -523,28 +523,6 @@ public class ChestDecorator : MonoBehaviour
         }
 
         return due;
-    }
-
-    /// <summary>
-    ///     Records the catalog cost on every paid attachment saved without one. Expected outcome: how many were
-    ///     recorded (an item already gone from the catalog has nothing left to record).
-    /// </summary>
-    private static int RecordCosts(List<ChestAttachment> list)
-    {
-        int recorded = 0;
-        foreach (ChestAttachment attachment in list)
-        {
-            bool missing = attachment != null && attachment.Paid && attachment.Cost == null;
-            AttachEntry entry = missing ? AttachCatalog.FindIfBuilt(attachment.Prefab) : null;
-            if (entry != null)
-            {
-                attachment.Cost = AttachPayment.CostOf(entry);
-                recorded++;
-            }
-        }
-
-        ModLog.Verbose($"ChestDecorator.RecordCosts: returns {recorded} of {list.Count} attachment(s) recorded");
-        return recorded;
     }
 
     private bool IsAttachment(Transform t)
@@ -604,16 +582,17 @@ public class ChestDecorator : MonoBehaviour
         return returnedAt610;
     }
 
-    public LockResult TryLock(Player player, out string holder)
+    public LockAttempt TryLock(Player player)
     {
-        LockResult returnedAt615 = _lock.TryLock(player, out holder);
+        LockResult result = _lock.TryLock(player, out string holder);
+        var attempt = new LockAttempt(result, holder);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestDecorator.TryLock:615", RuleLog.StatusSeconds,
-                $"ChestDecorator.TryLock: returns {returnedAt615}");
+                $"ChestDecorator.TryLock: returns {result} (holder {holder ?? "<none>"})");
         }
 
-        return returnedAt615;
+        return attempt;
     }
 
     public bool HoldsLock()
@@ -753,7 +732,7 @@ public class ChestDecorator : MonoBehaviour
         var remaining = new List<ChestAttachment>(attachments);
         foreach (ChestAttachment attachment in attachments)
         {
-            List<PaidMaterial> outstanding = RefundOne(attachment, recipient, position);
+            List<PaidMaterial> outstanding = AttachmentLedger.RefundOne(attachment, recipient, position);
             if (outstanding != null && outstanding.Count > 0)
             {
                 // keep it on the chest, owing only what was not handed out
@@ -788,7 +767,7 @@ public class ChestDecorator : MonoBehaviour
         if (skipped == null)
         {
             zdo = NView.GetZDO();
-            attachments = SavedToRefund(zdo);
+            attachments = AttachmentLedger.SavedToRefund(zdo?.GetString(AttachZdoKey), HardMaxAttachments);
             if (attachments == null)
             {
                 skipped = zdo == null ? "no ZDO" : "nothing attached";
@@ -822,40 +801,6 @@ public class ChestDecorator : MonoBehaviour
 
         ModLog.Verbose($"ChestDecorator.RefundSkipReason: returns {reason ?? "<none>"}");
         return reason;
-    }
-
-    /// <summary>The attachments saved in <paramref name="zdo" />, or null when there are none.</summary>
-    private static List<ChestAttachment> SavedToRefund(ZDO zdo)
-    {
-        string data = zdo != null ? zdo.GetString(AttachZdoKey) : null;
-        List<ChestAttachment> attachments =
-            string.IsNullOrEmpty(data) ? null : ChestAttachment.Parse(data, HardMaxAttachments);
-        List<ChestAttachment> found = attachments != null && attachments.Count > 0 ? attachments : null;
-        ModLog.Verbose($"ChestDecorator.SavedToRefund: returns {found?.Count ?? 0} attachment(s)");
-        return found;
-    }
-
-    /// <summary>
-    ///     Hands one paid attachment's materials to the recipient, then the rest to the ground at the chest. Expected
-    ///     outcome: what could not be handed out (null for a free attachment).
-    /// </summary>
-    private static List<PaidMaterial> RefundOne(ChestAttachment attachment, Player recipient, Vector3 position)
-    {
-        List<PaidMaterial> outstanding = null;
-        if (attachment != null && attachment.Paid && !string.IsNullOrEmpty(attachment.Prefab))
-        {
-            List<PaidMaterial> owed = AttachPayment.OwedMaterials(attachment);
-            outstanding = AttachPayment.Give(attachment.Prefab, owed, recipient, position);
-            if (outstanding.Count > 0 && recipient != null)
-            {
-                // the recipient couldn't be given everything: the ground at the chest is the second route
-                outstanding = AttachPayment.Give(attachment.Prefab, outstanding, null, position);
-            }
-        }
-
-        ModLog.Verbose($"ChestDecorator.RefundOne: returns {outstanding?.Count ?? 0} outstanding material(s) - " +
-                       $"{attachment?.Prefab}, paid {attachment?.Paid}");
-        return outstanding;
     }
 
     /// <summary>

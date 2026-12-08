@@ -304,10 +304,10 @@ internal static class ProduceCatalog
     /// </summary>
     private static void AddWildPlant(GameObject prefab, Collection run)
     {
-        bool candidate = prefab != null && !run.Taken.Contains(prefab.name) && prefab.GetComponent<Plant>() == null;
+        bool candidate = IsWildCandidate(prefab, run);
         bool isBush = candidate && IsBushName(prefab.name);
         Pickable pick = candidate ? WildPick(prefab, isBush) : null;
-        bool plant = (pick != null || isBush) && prefab.GetComponentInChildren<TreeBase>(true) == null;
+        bool plant = IsWildPlant(prefab, pick, isBush);
         if (plant && pick == null)
         {
             AddDecorativeBush(prefab, run);
@@ -326,6 +326,22 @@ internal static class ProduceCatalog
             ModLog.Every("Sapling.AddWildPlant", RuleLog.StatusSeconds,
                 $"Sapling.AddWildPlant: {prefab} -> plant {plant} (bush {isBush}, pickable {pick != null})");
         }
+    }
+
+    /// <summary>True for a prefab that is not listed yet and is not a cultivated Plant.</summary>
+    private static bool IsWildCandidate(GameObject prefab, Collection run)
+    {
+        bool candidate = prefab != null && !run.Taken.Contains(prefab.name) && prefab.GetComponent<Plant>() == null;
+        ModLog.Verbose($"Sapling.IsWildCandidate: returns {candidate} for {prefab}");
+        return candidate;
+    }
+
+    /// <summary>True when a bush or pickable prefab is a plant (trees never are).</summary>
+    private static bool IsWildPlant(GameObject prefab, Pickable pick, bool isBush)
+    {
+        bool plant = (pick != null || isBush) && prefab.GetComponentInChildren<TreeBase>(true) == null;
+        ModLog.Verbose($"Sapling.IsWildPlant: returns {plant} for {prefab} (pickable {pick != null}, bush {isBush})");
+        return plant;
     }
 
     /// <summary>True for a prefab name that says bush or shrub.</summary>
@@ -405,24 +421,21 @@ internal static class ProduceCatalog
         GameObject harvest = pick.m_itemPrefab;
         string harvestName = harvest != null ? harvest.name : null;
         bool gives = GivesProduce(harvestName, run);
-        bool wanted = gives ? isBush || !Contains(harvestName, "mushroom") : isBush;
-        bool fruit = gives || (harvest != null && IsFood(harvest));
+        bool wanted = WantedWild(harvestName, gives, isBush);
+        bool fruit = gives || IsFruit(harvest);
         GameObject plantCost = fruit ? harvest : run.Wood;
-        if (!wanted)
+        string excluded = wanted ? WildExclusion(prefab, plantCost) : null;
+        if (excluded != null)
         {
-            // a wild mushroom, or a pickable that gives nothing known as produce
+            run.Excluded.Add(excluded);
         }
-        else if (plantCost == null)
+        else if (wanted)
         {
-            run.Excluded.Add($"{prefab.name}: no seed, fruit or Wood to use as the cost (plant)");
-        }
-        else if (!AttachVisuals.GetModel(prefab).Valid)
-        {
-            run.Excluded.Add($"{prefab.name}: no physical model to show (plant)");
+            AddPlant(run, WildInfo(prefab, harvest, plantCost, fruit));
         }
         else
         {
-            AddPlant(run, WildInfo(prefab, harvest, plantCost, fruit));
+            // a wild mushroom, or a pickable that gives nothing known as produce
         }
 
         if (RuleLog.IsOn())
@@ -430,6 +443,43 @@ internal static class ProduceCatalog
             ModLog.Every("Sapling.AddPickablePlant", RuleLog.StatusSeconds,
                 $"Sapling.AddPickablePlant: {prefab.name} gives {harvestName} (wanted {wanted}, fruit {fruit})");
         }
+    }
+
+    /// <summary>True for a wild pickable worth listing: produce (but no wild mushroom), or any bush.</summary>
+    private static bool WantedWild(string harvestName, bool gives, bool isBush)
+    {
+        bool wanted = isBush || (gives && !Contains(harvestName, "mushroom"));
+        ModLog.Verbose($"Sapling.WantedWild: returns {wanted} for {harvestName} (gives {gives}, bush {isBush})");
+        return wanted;
+    }
+
+    /// <summary>True when the harvest is a food item.</summary>
+    private static bool IsFruit(GameObject harvest)
+    {
+        bool fruit = harvest != null && IsFood(harvest);
+        ModLog.Verbose($"Sapling.IsFruit: returns {fruit} for {harvest}");
+        return fruit;
+    }
+
+    /// <summary>Why a wanted wild plant cannot be listed (no cost item, no model), or null when it can.</summary>
+    private static string WildExclusion(GameObject prefab, GameObject plantCost)
+    {
+        string reason = null;
+        if (plantCost == null)
+        {
+            reason = $"{prefab.name}: no seed, fruit or Wood to use as the cost (plant)";
+        }
+        else if (!AttachVisuals.GetModel(prefab).Valid)
+        {
+            reason = $"{prefab.name}: no physical model to show (plant)";
+        }
+        else
+        {
+            // listed: a cost item and a model exist
+        }
+
+        ModLog.Verbose($"Sapling.WildExclusion: returns {reason ?? "none"} for {prefab.name}");
+        return reason;
     }
 
     /// <summary>True when the harvest is a known produce item or seed.</summary>
