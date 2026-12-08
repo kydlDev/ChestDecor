@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ChestDecor.Tests.Common;
 using Mono.Cecil;
 
 namespace ChestDecor.Tests.Integration;

@@ -1,6 +1,8 @@
 // TwoMeansSplitTests.cs - the texture part split maths (TwoMeansSplit): clear splits, unclear ones, membership
 
 using System.Linq;
+using ChestDecor.Features.Colours.Domain;
+using ChestDecor.Tests.Common;
 using FsCheck;
 
 namespace ChestDecor.Tests.Unit;

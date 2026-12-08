@@ -3,15 +3,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Domain;
 using KydlCore.Common;
 using UnityEngine;
-using static ChestDecor.AttachCatalog;
-using static ChestDecor.CatalogEntries;
-using static ChestDecor.CatalogSources;
-using static ChestDecor.FoodSources;
+using static ChestDecor.Features.Attachments.Infrastructure.AttachCatalog;
+using static ChestDecor.Features.Attachments.Infrastructure.CatalogEntries;
+using static ChestDecor.Features.Attachments.Infrastructure.CatalogSources;
+using static ChestDecor.Features.Attachments.Infrastructure.FoodSources;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Part of the attachment catalog (split from AttachCatalog.EnsureBuilt, method-size rule): one catalog build -

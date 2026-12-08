@@ -2,14 +2,19 @@
 
 using System;
 using System.Collections.Generic;
+using ChestDecor.Bootstrap;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Infrastructure;
+using ChestDecor.Features.Camera.Infrastructure;
+using ChestDecor.Features.Decoration.Infrastructure;
 using ChestDecor.Ui;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace ChestDecor;
+namespace ChestDecor.Presentation.Editor;
 
 /// <summary>
 ///     The decorate window, GAME side: opens and closes it, owns the state the pages share (the chest, the saved and

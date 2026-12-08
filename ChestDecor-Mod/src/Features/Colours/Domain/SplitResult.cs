@@ -3,7 +3,7 @@
 using System.Globalization;
 using ChestDecor.Core;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Colours.Domain;
 
 /// <summary>
 ///     The two cluster centres of a texture part split (A = base, the larger one after <see cref="TwoMeansSplit" />;

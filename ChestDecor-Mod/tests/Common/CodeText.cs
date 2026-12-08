@@ -2,7 +2,7 @@
 
 using System.Text;
 
-namespace ChestDecor.Tests;
+namespace ChestDecor.Tests.Common;
 
 /// <summary>
 ///     C# source as code only, for the tests that read source: strings, chars and comments become spaces (same length,

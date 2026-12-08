@@ -4,7 +4,7 @@ using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Camera.Infrastructure;
 
 /// <summary>
 ///     The maths of the orbit camera (user, 2026-10-26: "make the directional keys always rotate around the chest ...

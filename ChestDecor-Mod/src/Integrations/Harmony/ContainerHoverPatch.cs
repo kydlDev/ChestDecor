@@ -1,12 +1,15 @@
 // ContainerHoverPatch.cs - adds "[K] Decorate chest" to the chest's hover text
 
 using BepInEx.Configuration;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Decoration.Infrastructure;
+using ChestDecor.Presentation.Editor;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Integrations.Harmony;
 
 /// <summary>Adds "[K] Decorate chest" to the chest's hover text.</summary>
 [HarmonyPatch(typeof(Container), nameof(Container.GetHoverText))]

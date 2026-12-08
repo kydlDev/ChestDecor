@@ -1,5 +1,7 @@
 // FunctionsTests.cs - PROJECT_RULES 11 (user, 2026-10-30): a functionality works only when EnableMod AND its own ...
 
+using ChestDecor.Tests.Common;
+
 namespace ChestDecor.Tests.Unit;
 
 /// <summary>
@@ -9,7 +11,7 @@ namespace ChestDecor.Tests.Unit;
 [TestFixture]
 public class FunctionsTests
 {
-    private const string Type = "ChestDecor.Functions";
+    private const string Type = "ChestDecor.Configuration.Functions";
 
     [TestCase(true, true, true)]
     [TestCase(true, false, false)]

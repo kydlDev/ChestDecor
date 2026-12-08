@@ -6,7 +6,7 @@ using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 internal sealed class AttachVisualModel
 {

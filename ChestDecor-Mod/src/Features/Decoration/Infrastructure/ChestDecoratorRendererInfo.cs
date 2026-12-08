@@ -2,7 +2,7 @@
 
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Decoration.Infrastructure;
 
 internal sealed class ChestDecoratorRendererInfo
 {

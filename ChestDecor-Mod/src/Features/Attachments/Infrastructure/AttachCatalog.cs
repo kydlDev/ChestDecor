@@ -5,11 +5,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Domain;
 using KydlCore.Common;
 using UnityEngine;
-using static ChestDecor.CatalogDump;
+using static ChestDecor.Features.Attachments.Infrastructure.CatalogDump;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Builds (once per world load) the list of prefabs that may be attached to a chest. Two kinds of entries are

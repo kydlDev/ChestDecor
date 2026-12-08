@@ -5,7 +5,7 @@ using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Decoration.Infrastructure;
 
 /// <summary>
 ///     The chest's editor lock (split from ChestDecorator, class-size rule): only one player at a time may have the

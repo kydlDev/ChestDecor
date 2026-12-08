@@ -3,11 +3,13 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using ChestDecor.Bootstrap;
 using ChestDecor.Core;
+using ChestDecor.Features.Camera.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
 
-namespace ChestDecor;
+namespace ChestDecor.Integrations.Harmony;
 
 /// <summary>
 ///     Applies the mod's Harmony patch classes, each on its own (MIGRATION_DECISIONS A5: patching lives in
@@ -21,7 +23,7 @@ internal static class PatchInstaller
     ///     Here a failing patch is logged with what stops working, and the others are still applied. A new patch class
     ///     has to be added to this list. Expected outcome: returns the number of patches that failed (0 = all applied).
     /// </summary>
-    internal static int Apply(Harmony harmony)
+    internal static int Apply(HarmonyLib.Harmony harmony)
     {
         int failed = 0;
         failed += TryPatch(harmony, typeof(ContainerAwakePatch),
@@ -49,7 +51,8 @@ internal static class PatchInstaller
     }
 
     /// Applies one patch class. Expected outcome: 0 when it was applied, 1 when it failed.
-    private static int TryPatch(Harmony harmony, Type patchClass, string consequence, Action onFailure = null)
+    private static int TryPatch(HarmonyLib.Harmony harmony, Type patchClass, string consequence,
+        Action onFailure = null)
     {
         try
         {

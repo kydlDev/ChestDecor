@@ -2,7 +2,7 @@
 
 using System;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Domain;
 
 [Flags]
 public enum AttachCategory

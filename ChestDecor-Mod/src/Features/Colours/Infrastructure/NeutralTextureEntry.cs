@@ -2,7 +2,7 @@
 
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Colours.Infrastructure;
 
 internal sealed class NeutralTextureEntry
 {

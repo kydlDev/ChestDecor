@@ -3,13 +3,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 
 // kydl:read-only-observer - Character is only checked to skip creature prefabs; nothing is moved.
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Works out what the Produce filter holds. Items: fruits, vegetables, grains and fibre plants (barley, flax,

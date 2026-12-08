@@ -2,6 +2,10 @@
 
 using System;
 using BepInEx.Bootstrap;
+using ChestDecor.Configuration;
+using ChestDecor.Features.Attachments.Domain;
+using ChestDecor.Features.Attachments.Infrastructure;
+using KydlCore.Bootstrap;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 
@@ -34,11 +38,11 @@ internal static class InGameTests
     /// root and the input lock.
     private static string Startup_CoreLoaded()
     {
-        bool loaded = Chainloader.PluginInfos.ContainsKey(KydlCore.Bootstrap.Plugin.ModGuid);
+        bool loaded = Chainloader.PluginInfos.ContainsKey(Plugin.ModGuid);
         ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
         return loaded
-            ? "PASS: " + KydlCore.Bootstrap.Plugin.ModGuid + " is loaded"
-            : "FAIL: " + KydlCore.Bootstrap.Plugin.ModGuid + " is not loaded (this mod requires it)";
+            ? "PASS: " + Plugin.ModGuid + " is loaded"
+            : "FAIL: " + Plugin.ModGuid + " is not loaded (this mod requires it)";
     }
 
     /// The UI Toolkit panel of Core's UI root can be made (the decorate window is opened on it through KyUi).

@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Colours.Domain;
 
 /// <summary>
 ///     Splits a mesh into its separate pieces ("islands": triangles connected through shared corners, where corners at

@@ -3,7 +3,7 @@
 using ChestDecor.Core;
 using KydlCore.Common;
 
-namespace ChestDecor;
+namespace ChestDecor.Configuration;
 
 /// <summary>
 ///     Which functionalities of Chest Decor are on (PROJECT_RULES 11, user 2026-10-30). Pure: no game types, unit

@@ -1,6 +1,7 @@
 // CostKind.cs - what the player pays to attach an entry
 
-namespace ChestDecor;
+
+namespace ChestDecor.Features.Attachments.Domain;
 
 /// <summary>What the player pays to attach an entry.</summary>
 public enum CostKind

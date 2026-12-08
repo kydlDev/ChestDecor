@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using ChestDecor.Tests.Common;
 using FsCheck;
 using UnityEngine;
 
@@ -19,7 +20,7 @@ namespace ChestDecor.Tests.Unit;
 [TestFixture]
 public class ChestAttachmentTests
 {
-    private const string T = "ChestDecor.ChestAttachment";
+    private const string T = "ChestDecor.Features.Attachments.Infrastructure.ChestAttachment";
     private const float PosTolerance = 0.0001f; // the format keeps 4 decimals ("0.####")
 
     /// Plain copy of a ChestAttachment (the mod's type is reached by reflection).
@@ -42,7 +43,7 @@ public class ChestAttachmentTests
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
     private static Type AType => ModAssembly.Type(T);
-    private static Type PmType => ModAssembly.Type("ChestDecor.PaidMaterial");
+    private static Type PmType => ModAssembly.Type("ChestDecor.Features.Attachments.Domain.PaidMaterial");
 
     private static object ToMod(Att a)
     {

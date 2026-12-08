@@ -1,5 +1,6 @@
 // ColoursFeature.cs - colour a chest (tint / texture, per part)
 
+using ChestDecor.Configuration;
 using ChestDecor.Core;
 using KydlCore.Common;
 using KydlCore.Core;

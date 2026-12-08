@@ -2,7 +2,7 @@
 
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 internal sealed class AttachPieceInfo
 {

@@ -5,10 +5,11 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using ChestDecor.Core;
+using ChestDecor.Presentation.Editor;
 using HarmonyLib;
 using KydlCore.Common;
 
-namespace ChestDecor;
+namespace ChestDecor.Integrations.Harmony;
 
 /// <summary>
 ///     Esc closes the editor; without this the same key press would also open the game's pause menu. Only the one call

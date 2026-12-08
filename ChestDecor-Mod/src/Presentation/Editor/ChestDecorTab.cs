@@ -1,6 +1,7 @@
 // ChestDecorTab.cs - the three pages in the chest decoration window
 
-namespace ChestDecor;
+
+namespace ChestDecor.Presentation.Editor;
 
 /// <summary>The three pages in the chest decoration window.</summary>
 internal enum ChestDecorTab

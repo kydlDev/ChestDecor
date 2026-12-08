@@ -4,7 +4,7 @@ using BepInEx.Configuration;
 using ChestDecor.Core;
 using KydlCore.Common;
 
-namespace ChestDecor;
+namespace ChestDecor.Configuration;
 
 /// <summary>
 ///     The tag BepInEx's Configuration Manager (F1) reads: <c>Order</c> sets where a setting sits inside its category,

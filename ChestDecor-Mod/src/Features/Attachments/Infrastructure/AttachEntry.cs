@@ -1,8 +1,9 @@
 // AttachEntry.cs - one thing that can be attached to a chest
 
+using ChestDecor.Features.Attachments.Domain;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>One thing that can be attached to a chest.</summary>
 internal sealed class AttachEntry

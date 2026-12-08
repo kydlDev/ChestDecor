@@ -2,12 +2,15 @@
 
 using System;
 using System.Reflection;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Colours.Infrastructure;
+using ChestDecor.Features.Decoration.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Presentation.Editor;
 
 /// <summary>
 ///     The way into the decorate window: the hotkey, the checks (looked-at chest, built by a player, access), the

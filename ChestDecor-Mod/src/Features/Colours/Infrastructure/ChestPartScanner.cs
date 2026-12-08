@@ -3,11 +3,13 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Decoration.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Colours.Infrastructure;
 
 /// <summary>
 ///     The part scan of a chest (split from ChestDecorator, class-size rule): which materials can be coloured, and the

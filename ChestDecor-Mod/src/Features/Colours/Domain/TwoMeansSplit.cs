@@ -3,7 +3,7 @@
 using System;
 using ChestDecor.Core;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Colours.Domain;
 
 /// <summary>
 ///     The pure maths of the texture part split (ZoneMap): 2-means clustering on brightness and colourfulness, the

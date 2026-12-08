@@ -5,9 +5,9 @@ using System.Collections.Generic;
 using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
-using static ChestDecor.AttachCatalog;
+using static ChestDecor.Features.Attachments.Infrastructure.AttachCatalog;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Part of the attachment catalog (split from AttachCatalog, class-size rule): reads the game's data the catalog is

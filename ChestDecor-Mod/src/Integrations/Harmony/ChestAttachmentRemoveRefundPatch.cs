@@ -2,10 +2,12 @@
 
 using System;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Infrastructure;
+using ChestDecor.Features.Decoration.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
 
-namespace ChestDecor;
+namespace ChestDecor.Integrations.Harmony;
 
 /// <summary>
 ///     Refunds the attachments of a chest that a player removes with the hammer, to that player, on the machine that

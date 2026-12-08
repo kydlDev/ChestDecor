@@ -4,7 +4,7 @@ using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Colours.Infrastructure;
 
 /// <summary>How a chosen colour is applied to a part of the chest.</summary>
 public enum ColorMode

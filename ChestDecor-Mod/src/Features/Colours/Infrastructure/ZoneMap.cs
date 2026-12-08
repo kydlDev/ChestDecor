@@ -4,12 +4,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using BepInEx;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Colours.Domain;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Colours.Infrastructure;
 
 /// <summary>
 ///     Most Valheim chests use ONE material and ONE small texture atlas for everything (wood, hinges, bands), so there

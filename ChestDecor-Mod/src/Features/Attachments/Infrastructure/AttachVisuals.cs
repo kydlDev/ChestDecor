@@ -2,12 +2,13 @@
 
 using System;
 using System.Collections.Generic;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Creates the visible model of an attached item. The prefab itself is never instantiated (that would spawn a

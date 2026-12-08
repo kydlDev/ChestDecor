@@ -4,12 +4,15 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Domain;
+using ChestDecor.Presentation.Editor;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace ChestDecor;
+namespace ChestDecor.Features.Attachments.Infrastructure;
 
 /// <summary>
 ///     Checks and takes the cost of an attachment. Material checks and consumption go through the game's own Player

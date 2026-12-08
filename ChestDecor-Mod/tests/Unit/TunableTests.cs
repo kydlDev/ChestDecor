@@ -2,6 +2,7 @@
 
 using System;
 using System.Reflection;
+using ChestDecor.Tests.Common;
 using FsCheck;
 
 namespace ChestDecor.Tests.Unit;

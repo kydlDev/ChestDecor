@@ -2,13 +2,17 @@
 
 using System;
 using System.Collections.Generic;
+using ChestDecor.Configuration;
 using ChestDecor.Core;
+using ChestDecor.Features.Attachments.Domain;
+using ChestDecor.Features.Attachments.Infrastructure;
+using ChestDecor.Features.Decoration.Infrastructure;
 using ChestDecor.Ui;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace ChestDecor;
+namespace ChestDecor.Presentation.Editor;
 
 /// <summary>
 ///     The "Attach items" tab, game side: category filter (KY-Items only while one of the user's own items is listed),
