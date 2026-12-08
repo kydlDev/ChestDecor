@@ -1,3 +1,5 @@
+// AttachView.cs - one row of the Attach items list as the view shows it
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Ui;

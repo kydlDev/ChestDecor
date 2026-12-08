@@ -1,3 +1,5 @@
+// PositionView.cs - the game side of the Position page (PositionPage in the mod; a stub in the Unity preview)
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Ui;

@@ -1,3 +1,5 @@
+// UiText.cs - player-facing text of the decorate window, English only (user rule: no other languages)
+
 using System.Collections.Generic;
 
 namespace ChestDecor.Ui;
