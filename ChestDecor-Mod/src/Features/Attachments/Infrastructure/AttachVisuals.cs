@@ -22,7 +22,7 @@ internal static class AttachVisuals
 
     private static readonly Dictionary<string, AttachVisualModel> Cache = new();
 
-    public static void ClearCache()
+    internal static void ClearCache()
     {
         int was = Cache.Count;
         Cache.Clear();
@@ -32,7 +32,7 @@ internal static class AttachVisuals
         }
     }
 
-    public static AttachVisualModel GetModel(GameObject prefab)
+    internal static AttachVisualModel GetModel(GameObject prefab)
     {
         if (RuleLog.IsOn())
         {
@@ -140,6 +140,10 @@ internal static class AttachVisuals
             {
                 LogModelDiagnostics(prefab, root, skip, lodGroup, lodInfo);
             }
+            else
+            {
+                // invalid model, diagnostics switched off: the caller logs the missing model itself
+            }
         }
         catch (Exception e)
         {
@@ -202,10 +206,9 @@ internal static class AttachVisuals
         HashSet<Renderer> skip)
     {
         bool plantLike = prefab.GetComponentInChildren<Pickable>(true) != null || prefab.GetComponent<Plant>() != null;
-        bool found = (plantLike && Collect(model, root, skip, false, false, true)) ||
-                     Collect(model, root, skip, false, false) ||
-                     Collect(model, root, skip, true, false) ||
-                     Collect(model, root, skip, true, true);
+        bool found = plantLike && Collect(model, root, skip, false, false, true);
+        found = found || Collect(model, root, skip, false, false) || Collect(model, root, skip, true, false) ||
+                Collect(model, root, skip, true, true);
         ModLog.Verbose($"AttachVisuals.CollectModel: returns {found} - prefab={prefab.name}, plant-like {plantLike}, " +
                        $"{model.Parts.Count} part(s)");
         return found;
@@ -220,9 +223,7 @@ internal static class AttachVisuals
             Bounds mb = part.Mesh.bounds;
             for (int i = 0; i < BoxCorners; i++)
             {
-                Vector3 corner = mb.center + Vector3.Scale(mb.extents,
-                    new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
-                Vector3 p = part.Local.MultiplyPoint3x4(corner);
+                Vector3 p = part.Local.MultiplyPoint3x4(Corner(mb, i));
                 if (!any)
                 {
                     model.Bounds = new Bounds(p, Vector3.zero);
@@ -236,6 +237,35 @@ internal static class AttachVisuals
         }
 
         ModLog.Verbose($"AttachVisuals.MeasureBounds: {model.Parts.Count} part(s), box {model.Bounds.size:F3} m");
+    }
+
+    /// <summary>
+    ///     Corner <paramref name="i" /> (0..7) of the box: bit 0 = x, bit 1 = y, bit 2 = z on the plus side.
+    /// </summary>
+    private static Vector3 Corner(Bounds box, int i)
+    {
+        var sign = new Vector3(Side(i, 1), Side(i, 2), Side(i, 4));
+        Vector3 corner = box.center + Vector3.Scale(box.extents, sign);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachVisuals.Corner", RuleLog.StatusSeconds,
+                $"AttachVisuals.Corner: returns {corner} - corner {i}");
+        }
+
+        return corner;
+    }
+
+    /// <summary>+1 when the bit is set in <paramref name="i" />, -1 when not.</summary>
+    private static float Side(int i, int bit)
+    {
+        float side = (i & bit) == 0 ? -1f : 1f;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachVisuals.Side", RuleLog.StatusSeconds,
+                $"AttachVisuals.Side: returns {side} - corner {i}, bit {bit}");
+        }
+
+        return side;
     }
 
     /// <summary>
@@ -286,28 +316,7 @@ internal static class AttachVisuals
             }
 
             string path = GetTransformPath(r.transform, root);
-            var reasons = new List<string>();
-
-            if (skip.Contains(r))
-            {
-                reasons.Add(lodInfo.TryGetValue(r, out string lod) ? lod : "LOD-skipped");
-            }
-
-            if (!r.enabled)
-            {
-                reasons.Add("renderer-disabled");
-            }
-
-            if (r.shadowCastingMode == ShadowCastingMode.ShadowsOnly)
-            {
-                reasons.Add("shadows-only");
-            }
-
-            if (UnderAttach(r.transform, root))
-            {
-                reasons.Add("under-attach");
-            }
-
+            List<string> reasons = RejectReasons(r, root, skip, lodInfo);
             Mesh mesh = DiagnoseMesh(r, reasons);
             Material[] materials = r.sharedMaterials;
             if (materials == null || materials.Length == 0)
@@ -325,6 +334,37 @@ internal static class AttachVisuals
         ModLog.Warn(
             $"[ModelDiag] {prefab.name}: If no renderer is marked WOULD-BE-ACCEPTED, the reasons above explain the " +
             $"exclusion. Skinned meshes are only accepted in the final collector pass.");
+    }
+
+    /// <summary>
+    ///     Why the collector would skip <paramref name="r" /> (LOD, switched off, shadow only, attach child).
+    /// </summary>
+    private static List<string> RejectReasons(Renderer r, Transform root, HashSet<Renderer> skip,
+        Dictionary<Renderer, string> lodInfo)
+    {
+        var reasons = new List<string>();
+        if (skip.Contains(r))
+        {
+            reasons.Add(lodInfo.TryGetValue(r, out string lod) ? lod : "LOD-skipped");
+        }
+
+        if (!r.enabled)
+        {
+            reasons.Add("renderer-disabled");
+        }
+
+        if (r.shadowCastingMode == ShadowCastingMode.ShadowsOnly)
+        {
+            reasons.Add("shadows-only");
+        }
+
+        if (UnderAttach(r.transform, root))
+        {
+            reasons.Add("under-attach");
+        }
+
+        ModLog.Verbose($"AttachVisuals.RejectReasons: returns {reasons.Count} reason(s) - {r.name}");
+        return reasons;
     }
 
     private static string GetTransformPath(Transform t, Transform root)
@@ -390,9 +430,10 @@ internal static class AttachVisuals
     /// </summary>
     private static bool Shown(Renderer r, Transform root, HashSet<Renderer> skip, bool allowAttach, bool activeOnly)
     {
-        bool shown = !skip.Contains(r) && r.enabled && (!activeOnly || SwitchedOn(r.transform, root)) &&
-                     r.shadowCastingMode != ShadowCastingMode.ShadowsOnly &&
-                     (allowAttach || !UnderAttach(r.transform, root));
+        bool drawn = !skip.Contains(r) && r.enabled && r.shadowCastingMode != ShadowCastingMode.ShadowsOnly;
+        bool switchedOn = !activeOnly || SwitchedOn(r.transform, root);
+        bool placed = allowAttach || !UnderAttach(r.transform, root);
+        bool shown = drawn && switchedOn && placed;
         if (RuleLog.IsOn())
         {
             ModLog.Every("AttachVisuals.Shown", RuleLog.StatusSeconds,
@@ -414,6 +455,10 @@ internal static class AttachVisuals
         else if (allowSkinned && r is SkinnedMeshRenderer skinned)
         {
             mesh = skinned.sharedMesh;
+        }
+        else
+        {
+            // a skinned mesh before the last pass, or a renderer type the collector does not use: no mesh
         }
 
         if (RuleLog.IsOn())
@@ -575,7 +620,7 @@ internal static class AttachVisuals
     ///     Creates "holder" (placed / rotated / scaled by the caller) with the model inside, centred on the holder's
     ///     origin so rotating and scaling happen around the middle of the item.
     /// </summary>
-    public static Transform Build(AttachVisualModel model, string name, Transform parent, int layer)
+    internal static Transform Build(AttachVisualModel model, string name, Transform parent, int layer)
     {
         if (RuleLog.IsOn())
         {
