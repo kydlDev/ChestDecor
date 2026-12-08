@@ -1,3 +1,5 @@
+// AttachPieceInfo.cs - class AttachPieceInfo
+
 using UnityEngine;
 
 namespace ChestDecor;

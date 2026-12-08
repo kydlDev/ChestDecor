@@ -1,3 +1,5 @@
+// CatalogSources.cs - part of the attachment catalog (split from AttachCatalog, class-size rule): reads the game's ...
+
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
@@ -28,7 +30,7 @@ internal static class CatalogSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CatalogSources.CollectTraderPrices", 2d,
+            ModLog.Every("CatalogSources.CollectTraderPrices", RuleLog.StatusSeconds,
                 $"CatalogSources.CollectTraderPrices: scene={ZNetScene.instance != null}");
         }
 
@@ -41,7 +43,7 @@ internal static class CatalogSources
             Dictionary<string, int> returnedAt38 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.CollectTraderPrices:38", 2d,
+                ModLog.Every("CatalogSources.CollectTraderPrices:38", RuleLog.StatusSeconds,
                     $"CatalogSources.CollectTraderPrices: returns {returnedAt38} (line 38)");
             }
 
@@ -103,7 +105,7 @@ internal static class CatalogSources
             Dictionary<string, int> returnedAt71 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.CollectTraderPrices:71", 2d,
+                ModLog.Every("CatalogSources.CollectTraderPrices:71", RuleLog.StatusSeconds,
                     $"CatalogSources.CollectTraderPrices: returns {returnedAt71} (line 71)");
             }
 
@@ -115,7 +117,7 @@ internal static class CatalogSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CatalogSources.IsNonPhysicalTradeItem", 2d,
+            ModLog.Every("CatalogSources.IsNonPhysicalTradeItem", RuleLog.StatusSeconds,
                 $"CatalogSources.IsNonPhysicalTradeItem(item={item}, prefabName={prefabName})");
         }
 
@@ -123,7 +125,7 @@ internal static class CatalogSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.IsNonPhysicalTradeItem:77", 2d,
+                ModLog.Every("CatalogSources.IsNonPhysicalTradeItem:77", RuleLog.StatusSeconds,
                     $"CatalogSources.IsNonPhysicalTradeItem: returns true (line 77) - inputs (item={item}, " +
                     $"prefabName={prefabName})");
             }
@@ -135,7 +137,7 @@ internal static class CatalogSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.IsNonPhysicalTradeItem:78", 2d,
+                ModLog.Every("CatalogSources.IsNonPhysicalTradeItem:78", RuleLog.StatusSeconds,
                     $"CatalogSources.IsNonPhysicalTradeItem: returns true (line 78) - inputs (item={item}, " +
                     $"prefabName={prefabName})");
             }
@@ -151,7 +153,7 @@ internal static class CatalogSources
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("CatalogSources.IsNonPhysicalTradeItem:83", 2d,
+                    ModLog.Every("CatalogSources.IsNonPhysicalTradeItem:83", RuleLog.StatusSeconds,
                         $"CatalogSources.IsNonPhysicalTradeItem: returns true (line 83) - inputs (item={item}, " +
                         $"prefabName={prefabName})");
                 }
@@ -169,7 +171,7 @@ internal static class CatalogSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.IsNonPhysicalTradeItem:86", 2d,
+                ModLog.Every("CatalogSources.IsNonPhysicalTradeItem:86", RuleLog.StatusSeconds,
                     $"CatalogSources.IsNonPhysicalTradeItem: returns false (line 86) - inputs (item={item}, " +
                     $"prefabName={prefabName})");
             }
@@ -247,7 +249,8 @@ internal static class CatalogSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CatalogSources.CollectRecipes", 2d, $"CatalogSources.CollectRecipes(db={db})");
+            ModLog.Every("CatalogSources.CollectRecipes", RuleLog.StatusSeconds,
+                $"CatalogSources.CollectRecipes(db={db})");
         }
 
         var result = new Dictionary<string, Recipe>(StringComparer.OrdinalIgnoreCase);
@@ -256,7 +259,7 @@ internal static class CatalogSources
             Dictionary<string, Recipe> returnedAt128 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.CollectRecipes:128", 2d,
+                ModLog.Every("CatalogSources.CollectRecipes:128", RuleLog.StatusSeconds,
                     $"CatalogSources.CollectRecipes: returns {returnedAt128} (line 128)");
             }
 
@@ -281,7 +284,7 @@ internal static class CatalogSources
             Dictionary<string, Recipe> returnedAt137 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.CollectRecipes:137", 2d,
+                ModLog.Every("CatalogSources.CollectRecipes:137", RuleLog.StatusSeconds,
                     $"CatalogSources.CollectRecipes: returns {returnedAt137} (line 137)");
             }
 
@@ -297,14 +300,14 @@ internal static class CatalogSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CatalogSources.IsCraftable", 2d, $"CatalogSources.IsCraftable(r={r})");
+            ModLog.Every("CatalogSources.IsCraftable", RuleLog.StatusSeconds, $"CatalogSources.IsCraftable(r={r})");
         }
 
         if (r == null || !r.m_enabled || r.m_item == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.IsCraftable:147", 2d,
+                ModLog.Every("CatalogSources.IsCraftable:147", RuleLog.StatusSeconds,
                     $"CatalogSources.IsCraftable: returns false (line 147) - inputs (r={r})");
             }
 
@@ -315,7 +318,7 @@ internal static class CatalogSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.IsCraftable:148", 2d,
+                ModLog.Every("CatalogSources.IsCraftable:148", RuleLog.StatusSeconds,
                     $"CatalogSources.IsCraftable: returns false (line 148) - inputs (r={r})");
             }
 
@@ -327,7 +330,7 @@ internal static class CatalogSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.IsCraftable:151", 2d,
+                ModLog.Every("CatalogSources.IsCraftable:151", RuleLog.StatusSeconds,
                     $"CatalogSources.IsCraftable: returns false (line 151) - inputs (r={r})");
             }
 
@@ -344,7 +347,7 @@ internal static class CatalogSources
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("CatalogSources.IsCraftable:159", 2d,
+                        ModLog.Every("CatalogSources.IsCraftable:159", RuleLog.StatusSeconds,
                             $"CatalogSources.IsCraftable: returns false (line 159) - inputs (r={r})");
                     }
 
@@ -362,7 +365,7 @@ internal static class CatalogSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.IsCraftable:164", 2d,
+                ModLog.Every("CatalogSources.IsCraftable:164", RuleLog.StatusSeconds,
                     $"CatalogSources.IsCraftable: returns true (line 164) - inputs (r={r})");
             }
 
@@ -374,7 +377,7 @@ internal static class CatalogSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CatalogSources.HasIngredients", 2d,
+            ModLog.Every("CatalogSources.HasIngredients", RuleLog.StatusSeconds,
                 $"CatalogSources.HasIngredients(requirements={requirements})");
         }
 
@@ -382,7 +385,7 @@ internal static class CatalogSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.HasIngredients:170", 2d,
+                ModLog.Every("CatalogSources.HasIngredients:170", RuleLog.StatusSeconds,
                     $"CatalogSources.HasIngredients: returns false (line 170) - inputs (requirements={requirements})");
             }
 
@@ -395,7 +398,7 @@ internal static class CatalogSources
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("CatalogSources.HasIngredients:172", 2d,
+                    ModLog.Every("CatalogSources.HasIngredients:172", RuleLog.StatusSeconds,
                         $"CatalogSources.HasIngredients: returns true (line 172) - inputs " +
                         $"(requirements={requirements})");
                 }
@@ -407,7 +410,7 @@ internal static class CatalogSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.HasIngredients:173", 2d,
+                ModLog.Every("CatalogSources.HasIngredients:173", RuleLog.StatusSeconds,
                     $"CatalogSources.HasIngredients: returns false (line 173) - inputs (requirements={requirements})");
             }
 
@@ -424,7 +427,7 @@ internal static class CatalogSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CatalogSources.CollectBuildPieces", 2d,
+            ModLog.Every("CatalogSources.CollectBuildPieces", RuleLog.StatusSeconds,
                 $"CatalogSources.CollectBuildPieces(db={db}, recipes={recipes})");
         }
 
@@ -501,7 +504,7 @@ internal static class CatalogSources
             Dictionary<string, AttachPieceInfo> returnedAt229 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.CollectBuildPieces:229", 2d,
+                ModLog.Every("CatalogSources.CollectBuildPieces:229", RuleLog.StatusSeconds,
                     $"CatalogSources.CollectBuildPieces: returns {returnedAt229} (line 229)");
             }
 
@@ -527,7 +530,8 @@ internal static class CatalogSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CatalogSources.CollectRawFood", 2d, $"CatalogSources.CollectRawFood(db={db})");
+            ModLog.Every("CatalogSources.CollectRawFood", RuleLog.StatusSeconds,
+                $"CatalogSources.CollectRawFood(db={db})");
         }
 
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -669,7 +673,7 @@ internal static class CatalogSources
             Dictionary<string, string> returnedAt335 = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogSources.CollectRawFood:335", 2d,
+                ModLog.Every("CatalogSources.CollectRawFood:335", RuleLog.StatusSeconds,
                     $"CatalogSources.CollectRawFood: returns {returnedAt335} (line 335)");
             }
 
@@ -687,7 +691,7 @@ internal static class CatalogSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CastInfo.CastCategory", 2d, $"CastInfo.CastCategory(result={result})");
+            ModLog.Every("CastInfo.CastCategory", RuleLog.StatusSeconds, $"CastInfo.CastCategory(result={result})");
         }
 
         if (result == null)
@@ -695,7 +699,7 @@ internal static class CatalogSources
             AttachCategory returnedAt353 = AttachCategory.None;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CastInfo.CastCategory:353", 2d,
+                ModLog.Every("CastInfo.CastCategory:353", RuleLog.StatusSeconds,
                     $"CastInfo.CastCategory: returns {returnedAt353} (line 353)");
             }
 
@@ -708,7 +712,7 @@ internal static class CatalogSources
             AttachCategory returnedAt356 = AttachCategory.None;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CastInfo.CastCategory:356", 2d,
+                ModLog.Every("CastInfo.CastCategory:356", RuleLog.StatusSeconds,
                     $"CastInfo.CastCategory: returns {returnedAt356} (line 356)");
             }
 
@@ -720,7 +724,7 @@ internal static class CatalogSources
             AttachCategory returnedAt357 = AttachCategory.None;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CastInfo.CastCategory:357", 2d,
+                ModLog.Every("CastInfo.CastCategory:357", RuleLog.StatusSeconds,
                     $"CastInfo.CastCategory: returns {returnedAt357} (line 357)");
             }
 
@@ -733,7 +737,7 @@ internal static class CatalogSources
                 : AttachCategory.Weapon;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CastInfo.CastCategory:359", 2d,
+                ModLog.Every("CastInfo.CastCategory:359", RuleLog.StatusSeconds,
                     $"CastInfo.CastCategory: returns {returnedAt359} (line 359)");
             }
 
@@ -745,14 +749,15 @@ internal static class CatalogSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CastInfo.AddRawFood", 2d, $"CastInfo.AddRawFood(result={result}, name={name}, why={why})");
+            ModLog.Every("CastInfo.AddRawFood", RuleLog.StatusSeconds,
+                $"CastInfo.AddRawFood(result={result}, name={name}, why={why})");
         }
 
         if (string.IsNullOrEmpty(name) || result.ContainsKey(name))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CastInfo.AddRawFood:365", 2d,
+                ModLog.Every("CastInfo.AddRawFood:365", RuleLog.StatusSeconds,
                     $"CastInfo.AddRawFood: returns (line 365) - inputs (result={result}, name={name}, why={why})");
             }
 
@@ -770,14 +775,15 @@ internal static class CatalogSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CastInfo.IsPreparationRecipe", 2d, $"CastInfo.IsPreparationRecipe(recipe={recipe})");
+            ModLog.Every("CastInfo.IsPreparationRecipe", RuleLog.StatusSeconds,
+                $"CastInfo.IsPreparationRecipe(recipe={recipe})");
         }
 
         if (recipe == null || !recipe.m_enabled || recipe.m_item == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CastInfo.IsPreparationRecipe:376", 2d,
+                ModLog.Every("CastInfo.IsPreparationRecipe:376", RuleLog.StatusSeconds,
                     $"CastInfo.IsPreparationRecipe: returns false (line 376) - inputs (recipe={recipe})");
             }
 
@@ -788,7 +794,7 @@ internal static class CatalogSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CastInfo.IsPreparationRecipe:377", 2d,
+                ModLog.Every("CastInfo.IsPreparationRecipe:377", RuleLog.StatusSeconds,
                     $"CastInfo.IsPreparationRecipe: returns false (line 377) - inputs (recipe={recipe})");
             }
 
@@ -799,7 +805,7 @@ internal static class CatalogSources
             bool returnedAt378 = IsPreparationTable(recipe.m_craftingStation);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CastInfo.IsPreparationRecipe:378", 2d,
+                ModLog.Every("CastInfo.IsPreparationRecipe:378", RuleLog.StatusSeconds,
                     $"CastInfo.IsPreparationRecipe: returns {returnedAt378} (line 378)");
             }
 
@@ -812,14 +818,15 @@ internal static class CatalogSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CastInfo.IsPreparationTable", 2d, $"CastInfo.IsPreparationTable(station={station})");
+            ModLog.Every("CastInfo.IsPreparationTable", RuleLog.StatusSeconds,
+                $"CastInfo.IsPreparationTable(station={station})");
         }
 
         if (station == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CastInfo.IsPreparationTable:385", 2d,
+                ModLog.Every("CastInfo.IsPreparationTable:385", RuleLog.StatusSeconds,
                     $"CastInfo.IsPreparationTable: returns false (line 385) - inputs (station={station})");
             }
 
@@ -831,7 +838,7 @@ internal static class CatalogSources
                                  Normalize(station.m_name).Contains("prep");
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CastInfo.IsPreparationTable:386", 2d,
+                ModLog.Every("CastInfo.IsPreparationTable:386", RuleLog.StatusSeconds,
                     $"CastInfo.IsPreparationTable: returns {returnedAt386} (line 386)");
             }
 

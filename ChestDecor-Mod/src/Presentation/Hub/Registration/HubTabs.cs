@@ -1,3 +1,5 @@
+// HubTabs.cs - what ChestDecor declares to the KY hub (F6, MIGRATION_DECISIONS B11): its title and its settings ...
+
 using BepInEx.Configuration;
 using ChestDecor.Core;
 using KydlCore.Common;

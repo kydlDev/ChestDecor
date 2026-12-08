@@ -1,3 +1,5 @@
+// ContainerHoverPatch.cs - adds "[K] Decorate chest" to the chest's hover text
+
 using BepInEx.Configuration;
 using ChestDecor.Core;
 using HarmonyLib;
@@ -28,7 +30,7 @@ internal static class ContainerHoverPatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ContainerHoverPatch.Postfix", 2d,
+            ModLog.Every("ContainerHoverPatch.Postfix", RuleLog.StatusSeconds,
                 $"ContainerHoverPatch.Postfix(__instance={__instance}, __result={__result})");
         }
 
@@ -36,7 +38,7 @@ internal static class ContainerHoverPatch
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ContainerHoverPatch.Postfix:31", 2d,
+                ModLog.Every("ContainerHoverPatch.Postfix:31", RuleLog.StatusSeconds,
                     $"ContainerHoverPatch.Postfix: returns (line 31) - inputs (__instance={__instance}, " +
                     $"__result={__result})");
             }
@@ -49,7 +51,7 @@ internal static class ContainerHoverPatch
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ContainerHoverPatch.Postfix:34", 2d,
+                ModLog.Every("ContainerHoverPatch.Postfix:34", RuleLog.StatusSeconds,
                     $"ContainerHoverPatch.Postfix: returns (line 34) - inputs (__instance={__instance}, " +
                     $"__result={__result})");
             }
@@ -61,7 +63,7 @@ internal static class ContainerHoverPatch
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ContainerHoverPatch.Postfix:35", 2d,
+                ModLog.Every("ContainerHoverPatch.Postfix:35", RuleLog.StatusSeconds,
                     $"ContainerHoverPatch.Postfix: returns (line 35) - inputs (__instance={__instance}, " +
                     $"__result={__result})");
             }
@@ -76,7 +78,7 @@ internal static class ContainerHoverPatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ContainerHoverPatch.ShowFor", 2d,
+            ModLog.Every("ContainerHoverPatch.ShowFor", RuleLog.StatusSeconds,
                 $"ContainerHoverPatch.ShowFor(container={container}, player={player})");
         }
 
@@ -87,7 +89,7 @@ internal static class ContainerHoverPatch
             bool returnedAt45 = _show;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ContainerHoverPatch.ShowFor:45", 2d,
+                ModLog.Every("ContainerHoverPatch.ShowFor:45", RuleLog.StatusSeconds,
                     $"ContainerHoverPatch.ShowFor: returns {returnedAt45} (line 45)");
             }
 
@@ -104,7 +106,7 @@ internal static class ContainerHoverPatch
             bool returnedAt53 = show;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ContainerHoverPatch.ShowFor:53", 2d,
+                ModLog.Every("ContainerHoverPatch.ShowFor:53", RuleLog.StatusSeconds,
                     $"ContainerHoverPatch.ShowFor: returns {returnedAt53} (line 53)");
             }
 
@@ -116,7 +118,7 @@ internal static class ContainerHoverPatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ContainerHoverPatch.Hint", 2d,
+            ModLog.Every("ContainerHoverPatch.Hint", RuleLog.StatusSeconds,
                 $"ContainerHoverPatch.Hint: hotkey={ModSettings.Hotkey.Value}");
         }
 
@@ -127,7 +129,7 @@ internal static class ContainerHoverPatch
                 string padHint = $"\n[<color=yellow><b>{glyphs}</b></color>] Decorate chest";
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ContainerHoverPatch.Hint:pad", 2d,
+                    ModLog.Every("ContainerHoverPatch.Hint:pad", RuleLog.StatusSeconds,
                         $"ContainerHoverPatch.Hint: returns {padHint} (gamepad)");
                 }
 
@@ -146,7 +148,7 @@ internal static class ContainerHoverPatch
             string returnedAt65 = _hint;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ContainerHoverPatch.Hint:65", 2d,
+                ModLog.Every("ContainerHoverPatch.Hint:65", RuleLog.StatusSeconds,
                     $"ContainerHoverPatch.Hint: returns {returnedAt65} (line 65)");
             }
 

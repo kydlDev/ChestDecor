@@ -1,3 +1,5 @@
+// ChestAttachmentDestroyRefundPatch.cs - returns the materials paid for Chest Decor attachments when the chest ...
+
 using System;
 using ChestDecor.Core;
 using HarmonyLib;

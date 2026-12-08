@@ -1,3 +1,5 @@
+// CameraFeature.cs - free camera while the editor is open
+
 using ChestDecor.Core;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -18,7 +20,8 @@ internal sealed class CameraFeature : IFeature
         bool returnedAt17 = ModSettings.On && ModSettings.FreeCameraEnabled.Value;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CameraFeature.IsEnabled:17", 2d, $"CameraFeature.IsEnabled: returns {returnedAt17}");
+            ModLog.Every("CameraFeature.IsEnabled:17", RuleLog.StatusSeconds,
+                $"CameraFeature.IsEnabled: returns {returnedAt17}");
         }
 
         return returnedAt17;

@@ -1,3 +1,5 @@
+// ConfigOrder.cs - the tag BepInEx's Configuration Manager (F1) reads: Order sets where a setting sits inside its ...
+
 using BepInEx.Configuration;
 using ChestDecor.Core;
 using KydlCore.Common;

@@ -1,3 +1,5 @@
+// Plugin.cs - chestDecor: decorate chests (colours, attached items, positions)
+
 using System.IO;
 using System.Reflection;
 using BepInEx;
@@ -70,7 +72,7 @@ public class Plugin : BaseUnityPlugin
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Plugin.Update", 2d,
+            ModLog.Every("Plugin.Update", RuleLog.StatusSeconds,
                 $"Plugin.Update: tick - cfgWatcher={_cfgWatcher != null}, mod on={ModSettings.On}");
         }
 
@@ -84,7 +86,7 @@ public class Plugin : BaseUnityPlugin
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Plugin.Update:72", 2d,
+                ModLog.Every("Plugin.Update:72", RuleLog.StatusSeconds,
                     $"Plugin.Update: returns (line 72) - when !ModSettings.On: ModSettings.On={ModSettings.On}");
             }
 

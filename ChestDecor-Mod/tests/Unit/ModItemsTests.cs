@@ -1,3 +1,5 @@
+// ModItemsTests.cs - KY-Items (user, 2026-10-26): which mods count as the user's other mods
+
 using System;
 using System.Linq;
 using FsCheck;

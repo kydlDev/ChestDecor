@@ -1,3 +1,5 @@
+// ChestPartScanner.cs - the part scan of a chest (split from ChestDecorator, class-size rule): which materials can ...
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -218,7 +220,7 @@ internal static class ChestPartScanner
         string returnedAt218 = m.shader != null ? m.shader.name : "?";
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestPartScanner.ShaderNameOf:218", 2d,
+            ModLog.Every("ChestPartScanner.ShaderNameOf:218", RuleLog.StatusSeconds,
                 $"ChestPartScanner.ShaderNameOf: returns {returnedAt218}");
         }
 
@@ -260,7 +262,8 @@ internal static class ChestPartScanner
         string returnedAt253 = materialKey + "#" + zone;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestPartScanner.ZoneKey:253", 2d, $"ChestPartScanner.ZoneKey: returns {returnedAt253}");
+            ModLog.Every("ChestPartScanner.ZoneKey:253", RuleLog.StatusSeconds,
+                $"ChestPartScanner.ZoneKey: returns {returnedAt253}");
         }
 
         return returnedAt253;

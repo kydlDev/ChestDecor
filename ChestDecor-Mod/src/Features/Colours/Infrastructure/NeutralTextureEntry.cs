@@ -1,3 +1,5 @@
+// NeutralTextureEntry.cs - multiply the chosen colour by this when applying it, so that the average pixel of the ...
+
 using UnityEngine;
 
 namespace ChestDecor;

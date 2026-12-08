@@ -1,3 +1,5 @@
+// RefundRecipient.cs - decides who receives the refund when a decorated chest is destroyed
+
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;

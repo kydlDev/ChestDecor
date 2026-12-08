@@ -1,3 +1,5 @@
+// InGameTests.cs - in-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds this ...
+
 using System;
 using BepInEx.Bootstrap;
 using KydlCore.Common;

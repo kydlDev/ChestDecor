@@ -1,3 +1,5 @@
+// GameCameraLateUpdatePatch.cs - runs after the game has placed its camera for the frame (it rebuilds the pose ...
+
 using System;
 using ChestDecor.Core;
 using HarmonyLib;
@@ -16,7 +18,7 @@ internal static class GameCameraLateUpdatePatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("GameCameraLateUpdatePatch.Postfix", 2d,
+            ModLog.Every("GameCameraLateUpdatePatch.Postfix", RuleLog.StatusSeconds,
                 $"GameCameraLateUpdatePatch.Postfix(__instance={__instance})");
         }
 
@@ -24,7 +26,7 @@ internal static class GameCameraLateUpdatePatch
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("GameCameraLateUpdatePatch.Postfix:19", 2d,
+                ModLog.Every("GameCameraLateUpdatePatch.Postfix:19", RuleLog.StatusSeconds,
                     $"GameCameraLateUpdatePatch.Postfix: returns (line 19) - inputs (__instance={__instance})");
             }
 

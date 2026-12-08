@@ -1,3 +1,5 @@
+// ChestAttachmentTests.cs - the attachment save format (ChestAttachment.Serialize / Parse, ...
+
 using System;
 using System.Collections;
 using System.Collections.Generic;

@@ -1,3 +1,5 @@
+// Props.cs - property-based tests (Claude\testing\TEST_QUALITY.md)
+
 using System;
 using FsCheck;
 

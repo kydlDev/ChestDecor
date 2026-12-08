@@ -1,3 +1,5 @@
+// ModSettings.cs - all settings in one place (user rule, every mod): * PLAYER CONFIG (BepInEx entries below, bound ...
+
 using System.Collections;
 using System.Globalization;
 using System.Reflection;

@@ -1,3 +1,5 @@
+// NeutralTextures.cs - builds "neutral" copies of a material's main texture for
+
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
@@ -41,7 +43,7 @@ internal static class NeutralTextures
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("NeutralTextures.TryGet:42", 2d,
+                ModLog.Every("NeutralTextures.TryGet:42", RuleLog.StatusSeconds,
                     $"NeutralTextures.TryGet: returns false (line 42) - inputs (source={source})");
             }
 
@@ -55,7 +57,7 @@ internal static class NeutralTextures
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("NeutralTextures.TryGet:47", 2d,
+                    ModLog.Every("NeutralTextures.TryGet:47", RuleLog.StatusSeconds,
                         $"NeutralTextures.TryGet: returns true (line 47) - inputs (source={source})");
                 }
 
@@ -70,7 +72,7 @@ internal static class NeutralTextures
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("NeutralTextures.TryGet:52", 2d,
+                ModLog.Every("NeutralTextures.TryGet:52", RuleLog.StatusSeconds,
                     $"NeutralTextures.TryGet: returns false (line 52) - inputs (source={source})");
             }
 
@@ -84,7 +86,7 @@ internal static class NeutralTextures
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("NeutralTextures.TryGet:58", 2d,
+                    ModLog.Every("NeutralTextures.TryGet:58", RuleLog.StatusSeconds,
                         $"NeutralTextures.TryGet: returns true (line 58) - inputs (source={source})");
                 }
 
@@ -100,7 +102,7 @@ internal static class NeutralTextures
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("NeutralTextures.TryGet:66", 2d,
+                    ModLog.Every("NeutralTextures.TryGet:66", RuleLog.StatusSeconds,
                         $"NeutralTextures.TryGet: returns false (line 66) - inputs (source={source})");
                 }
 
@@ -113,7 +115,7 @@ internal static class NeutralTextures
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("NeutralTextures.Clear", 2d,
+            ModLog.Every("NeutralTextures.Clear", RuleLog.StatusSeconds,
                 $"NeutralTextures.Clear: dropping {Cache.Count} cached neutral texture(s)");
         }
 
@@ -214,7 +216,7 @@ internal static class NeutralTextures
             var returnedAt148 = new NeutralTextureEntry { Texture = texture, Gain = gain };
             if (RuleLog.IsOn())
             {
-                ModLog.Every("NeutralTextures.Build:148", 2d,
+                ModLog.Every("NeutralTextures.Build:148", RuleLog.StatusSeconds,
                     $"NeutralTextures.Build: returns {returnedAt148} (line 148)");
             }
 
@@ -230,7 +232,7 @@ internal static class NeutralTextures
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("NeutralTextures.ReadPixels", 2d,
+            ModLog.Every("NeutralTextures.ReadPixels", RuleLog.StatusSeconds,
                 $"NeutralTextures.ReadPixels(source={source}, maxSize={maxSize})");
         }
 
@@ -252,7 +254,7 @@ internal static class NeutralTextures
                 Color32[] returnedAt172 = readable.GetPixels32();
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("NeutralTextures.ReadPixels:172", 2d,
+                    ModLog.Every("NeutralTextures.ReadPixels:172", RuleLog.StatusSeconds,
                         $"NeutralTextures.ReadPixels: returns {returnedAt172} (line 172)");
                 }
 

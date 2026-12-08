@@ -1,3 +1,5 @@
+// ChestDecoratorRendererInfo.cs - class ChestDecoratorRendererInfo
+
 using UnityEngine;
 
 namespace ChestDecor;

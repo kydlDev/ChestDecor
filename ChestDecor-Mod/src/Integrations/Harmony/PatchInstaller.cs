@@ -1,3 +1,5 @@
+// PatchInstaller.cs - applies the mod's Harmony patch classes, each on its own (MIGRATION_DECISIONS A5: patching ...
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -62,7 +64,7 @@ internal static class PatchInstaller
                 int returnedAt42 = PatchFailed(patchClass, consequence, onFailure, e);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PatchInstaller.TryPatch:42", 2d,
+                    ModLog.Every("PatchInstaller.TryPatch:42", RuleLog.StatusSeconds,
                         $"PatchInstaller.TryPatch: returns {returnedAt42} (line 42)");
                 }
 
@@ -75,7 +77,7 @@ internal static class PatchInstaller
                 int returnedAt43 = PatchFailed(patchClass, consequence, onFailure, e);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PatchInstaller.TryPatch:43", 2d,
+                    ModLog.Every("PatchInstaller.TryPatch:43", RuleLog.StatusSeconds,
                         $"PatchInstaller.TryPatch: returns {returnedAt43} (line 43)");
                 }
 

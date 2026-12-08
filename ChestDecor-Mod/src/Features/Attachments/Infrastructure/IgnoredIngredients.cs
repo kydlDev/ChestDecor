@@ -1,3 +1,5 @@
+// IgnoredIngredients.cs - ingredients that are left out of every recipe / piece cost in this mod (shown cost, ...
+
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
@@ -35,14 +37,15 @@ internal static class IgnoredIngredients
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("IgnoredIngredients.IsIgnored", 2d, $"IgnoredIngredients.IsIgnored(req={req})");
+            ModLog.Every("IgnoredIngredients.IsIgnored", RuleLog.StatusSeconds,
+                $"IgnoredIngredients.IsIgnored(req={req})");
         }
 
         if (req == null || req.m_resItem == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("IgnoredIngredients.IsIgnored:33", 2d,
+                ModLog.Every("IgnoredIngredients.IsIgnored:33", RuleLog.StatusSeconds,
                     $"IgnoredIngredients.IsIgnored: returns false (line 33) - inputs (req={req})");
             }
 
@@ -54,7 +57,7 @@ internal static class IgnoredIngredients
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("IgnoredIngredients.IsIgnored:36", 2d,
+                ModLog.Every("IgnoredIngredients.IsIgnored:36", RuleLog.StatusSeconds,
                     $"IgnoredIngredients.IsIgnored: returns false (line 36) - inputs (req={req})");
             }
 
@@ -85,7 +88,7 @@ internal static class IgnoredIngredients
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("IgnoredIngredients.IsIgnored:52", 2d,
+                    ModLog.Every("IgnoredIngredients.IsIgnored:52", RuleLog.StatusSeconds,
                         $"IgnoredIngredients.IsIgnored: returns true (line 52) - inputs (req={req})");
                 }
 
@@ -96,7 +99,7 @@ internal static class IgnoredIngredients
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("IgnoredIngredients.IsIgnored:53", 2d,
+                    ModLog.Every("IgnoredIngredients.IsIgnored:53", RuleLog.StatusSeconds,
                         $"IgnoredIngredients.IsIgnored: returns true (line 53) - inputs (req={req})");
                 }
 
@@ -107,7 +110,7 @@ internal static class IgnoredIngredients
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("IgnoredIngredients.IsIgnored:55", 2d,
+                ModLog.Every("IgnoredIngredients.IsIgnored:55", RuleLog.StatusSeconds,
                     $"IgnoredIngredients.IsIgnored: returns false (line 55) - inputs (req={req})");
             }
 
@@ -120,14 +123,15 @@ internal static class IgnoredIngredients
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("IgnoredIngredients.StripKey", 2d, $"IgnoredIngredients.StripKey(key={key})");
+            ModLog.Every("IgnoredIngredients.StripKey", RuleLog.StatusSeconds,
+                $"IgnoredIngredients.StripKey(key={key})");
         }
 
         if (string.IsNullOrEmpty(key))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("IgnoredIngredients.StripKey:62", 2d,
+                ModLog.Every("IgnoredIngredients.StripKey:62", RuleLog.StatusSeconds,
                     $"IgnoredIngredients.StripKey: returns \"\" (line 62) - inputs (key={key})");
             }
 
@@ -140,7 +144,7 @@ internal static class IgnoredIngredients
                 text.StartsWith("item_", StringComparison.OrdinalIgnoreCase) ? text.Substring(5) : text;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("IgnoredIngredients.StripKey:65", 2d,
+                ModLog.Every("IgnoredIngredients.StripKey:65", RuleLog.StatusSeconds,
                     $"IgnoredIngredients.StripKey: returns {returnedAt65} (line 65)");
             }
 
@@ -153,14 +157,15 @@ internal static class IgnoredIngredients
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("IgnoredIngredients.Filter", 2d, $"IgnoredIngredients.Filter(requirements={requirements})");
+            ModLog.Every("IgnoredIngredients.Filter", RuleLog.StatusSeconds,
+                $"IgnoredIngredients.Filter(requirements={requirements})");
         }
 
         if (requirements == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("IgnoredIngredients.Filter:72", 2d,
+                ModLog.Every("IgnoredIngredients.Filter:72", RuleLog.StatusSeconds,
                     $"IgnoredIngredients.Filter: returns null (line 72) - inputs (requirements={requirements})");
             }
 
@@ -182,7 +187,7 @@ internal static class IgnoredIngredients
             Piece.Requirement[] returnedAt77 = requirements;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("IgnoredIngredients.Filter:77", 2d,
+                ModLog.Every("IgnoredIngredients.Filter:77", RuleLog.StatusSeconds,
                     $"IgnoredIngredients.Filter: returns {returnedAt77} (line 77)");
             }
 
@@ -202,7 +207,7 @@ internal static class IgnoredIngredients
             Piece.Requirement[] returnedAt82 = kept.ToArray();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("IgnoredIngredients.Filter:82", 2d,
+                ModLog.Every("IgnoredIngredients.Filter:82", RuleLog.StatusSeconds,
                     $"IgnoredIngredients.Filter: returns {returnedAt82} (line 82)");
             }
 
@@ -214,7 +219,8 @@ internal static class IgnoredIngredients
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("IgnoredIngredients.Tokens", 2d, $"IgnoredIngredients.Tokens: cached={_tokens != null}");
+            ModLog.Every("IgnoredIngredients.Tokens", RuleLog.StatusSeconds,
+                $"IgnoredIngredients.Tokens: cached={_tokens != null}");
         }
 
         if (_tokens != null)
@@ -222,7 +228,7 @@ internal static class IgnoredIngredients
             string[] returnedAt88 = _tokens;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("IgnoredIngredients.Tokens:88", 2d,
+                ModLog.Every("IgnoredIngredients.Tokens:88", RuleLog.StatusSeconds,
                     $"IgnoredIngredients.Tokens: returns {returnedAt88} (line 88)");
             }
 
@@ -254,7 +260,7 @@ internal static class IgnoredIngredients
             string[] returnedAt108 = _tokens;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("IgnoredIngredients.Tokens:108", 2d,
+                ModLog.Every("IgnoredIngredients.Tokens:108", RuleLog.StatusSeconds,
                     $"IgnoredIngredients.Tokens: returns {returnedAt108} (line 108)");
             }
 

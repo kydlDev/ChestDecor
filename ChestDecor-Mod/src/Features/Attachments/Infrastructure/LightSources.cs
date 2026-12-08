@@ -1,3 +1,5 @@
+// LightSources.cs - decides what counts as a light source, for the Decor filter
+
 using System.Collections.Generic;
 using ChestDecor.Core;
 using KydlCore.Common;
@@ -49,7 +51,7 @@ internal static class LightSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LightSources.IsLightItem", 2d,
+            ModLog.Every("LightSources.IsLightItem", RuleLog.StatusSeconds,
                 $"LightSources.IsLightItem(item={item}, shared={shared}, shownName={shownName})");
         }
 
@@ -57,7 +59,7 @@ internal static class LightSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LightSources.IsLightItem:54", 2d,
+                ModLog.Every("LightSources.IsLightItem:54", RuleLog.StatusSeconds,
                     $"LightSources.IsLightItem: returns false (line 54) - inputs (item={item}, shared={shared}, " +
                     $"shownName={shownName})");
             }
@@ -69,7 +71,7 @@ internal static class LightSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LightSources.IsLightItem:56", 2d,
+                ModLog.Every("LightSources.IsLightItem:56", RuleLog.StatusSeconds,
                     $"LightSources.IsLightItem: returns true (line 56) - inputs (item={item}, shared={shared}, " +
                     $"shownName={shownName})");
             }
@@ -82,7 +84,7 @@ internal static class LightSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LightSources.IsLightItem:59", 2d,
+                ModLog.Every("LightSources.IsLightItem:59", RuleLog.StatusSeconds,
                     $"LightSources.IsLightItem: returns true (line 59) - inputs (item={item}, shared={shared}, " +
                     $"shownName={shownName})");
             }
@@ -94,7 +96,7 @@ internal static class LightSources
             bool returnedAt60 = CarriedTypes.Contains(type) && HasLight(item);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LightSources.IsLightItem:60", 2d,
+                ModLog.Every("LightSources.IsLightItem:60", RuleLog.StatusSeconds,
                     $"LightSources.IsLightItem: returns {returnedAt60} (line 60)");
             }
 
@@ -109,7 +111,7 @@ internal static class LightSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LightSources.IsLightPiece", 2d,
+            ModLog.Every("LightSources.IsLightPiece", RuleLog.StatusSeconds,
                 $"LightSources.IsLightPiece(piece={piece}, shownName={shownName})");
         }
 
@@ -117,7 +119,7 @@ internal static class LightSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LightSources.IsLightPiece:69", 2d,
+                ModLog.Every("LightSources.IsLightPiece:69", RuleLog.StatusSeconds,
                     $"LightSources.IsLightPiece: returns false (line 69) - inputs (piece={piece}, " +
                     $"shownName={shownName})");
             }
@@ -132,7 +134,7 @@ internal static class LightSources
             bool returnedAt74 = gives && !IsMachine(piece);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LightSources.IsLightPiece:74", 2d,
+                ModLog.Every("LightSources.IsLightPiece:74", RuleLog.StatusSeconds,
                     $"LightSources.IsLightPiece: returns {returnedAt74} (line 74)");
             }
 
@@ -145,7 +147,7 @@ internal static class LightSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LightSources.HasLight", 2d, $"LightSources.HasLight(go={go})");
+            ModLog.Every("LightSources.HasLight", RuleLog.StatusSeconds, $"LightSources.HasLight(go={go})");
         }
 
         foreach (Light light in go.GetComponentsInChildren<Light>(true))
@@ -164,7 +166,7 @@ internal static class LightSources
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("LightSources.HasLight:85", 2d,
+                    ModLog.Every("LightSources.HasLight:85", RuleLog.StatusSeconds,
                         $"LightSources.HasLight: returns true (line 85) - inputs (go={go})");
                 }
 
@@ -175,7 +177,7 @@ internal static class LightSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LightSources.HasLight:87", 2d,
+                ModLog.Every("LightSources.HasLight:87", RuleLog.StatusSeconds,
                     $"LightSources.HasLight: returns false (line 87) - inputs (go={go})");
             }
 
@@ -190,7 +192,7 @@ internal static class LightSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LightSources.IsMachine", 2d, $"LightSources.IsMachine(go={go})");
+            ModLog.Every("LightSources.IsMachine", RuleLog.StatusSeconds, $"LightSources.IsMachine(go={go})");
         }
 
         return go.GetComponentInChildren<CraftingStation>(true) != null ||
@@ -213,7 +215,7 @@ internal static class LightSources
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LightSources.NameIsLight", 2d,
+            ModLog.Every("LightSources.NameIsLight", RuleLog.StatusSeconds,
                 $"LightSources.NameIsLight(prefabName={prefabName}, shownName={shownName})");
         }
 
@@ -235,7 +237,7 @@ internal static class LightSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LightSources.NameIsLight:123", 2d,
+                ModLog.Every("LightSources.NameIsLight:123", RuleLog.StatusSeconds,
                     $"LightSources.NameIsLight: returns true (line 123) - inputs (prefabName={prefabName}, " +
                     $"shownName={shownName})");
             }
@@ -247,7 +249,7 @@ internal static class LightSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LightSources.NameIsLight:124", 2d,
+                ModLog.Every("LightSources.NameIsLight:124", RuleLog.StatusSeconds,
                     $"LightSources.NameIsLight: returns true (line 124) - inputs (prefabName={prefabName}, " +
                     $"shownName={shownName})");
             }
@@ -261,7 +263,7 @@ internal static class LightSources
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("LightSources.NameIsLight:127", 2d,
+                    ModLog.Every("LightSources.NameIsLight:127", RuleLog.StatusSeconds,
                         $"LightSources.NameIsLight: returns true (line 127) - inputs (prefabName={prefabName}, " +
                         $"shownName={shownName})");
                 }
@@ -273,7 +275,7 @@ internal static class LightSources
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LightSources.NameIsLight:128", 2d,
+                ModLog.Every("LightSources.NameIsLight:128", RuleLog.StatusSeconds,
                     $"LightSources.NameIsLight: returns false (line 128) - inputs (prefabName={prefabName}, " +
                     $"shownName={shownName})");
             }

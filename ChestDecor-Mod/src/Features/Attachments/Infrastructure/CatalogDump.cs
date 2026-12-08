@@ -1,3 +1,5 @@
+// CatalogDump.cs - part of the attachment catalog (split from AttachCatalog, class-size rule): the DumpCatalog ...
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -26,7 +28,7 @@ internal static class CatalogDump
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("CatalogDump.WriteDump:27", 2d,
+                ModLog.Every("CatalogDump.WriteDump:27", RuleLog.StatusSeconds,
                     $"CatalogDump.WriteDump: returns (line 27) - inputs (entries={entries})");
             }
 

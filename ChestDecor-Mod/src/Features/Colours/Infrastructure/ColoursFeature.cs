@@ -1,3 +1,5 @@
+// ColoursFeature.cs - colour a chest (tint / texture, per part)
+
 using ChestDecor.Core;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -18,7 +20,8 @@ internal sealed class ColoursFeature : IFeature
         bool returnedAt17 = ModSettings.On && ModSettings.ColoursEnable.Value;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ColoursFeature.IsEnabled:17", 2d, $"ColoursFeature.IsEnabled: returns {returnedAt17}");
+            ModLog.Every("ColoursFeature.IsEnabled:17", RuleLog.StatusSeconds,
+                $"ColoursFeature.IsEnabled: returns {returnedAt17}");
         }
 
         return returnedAt17;

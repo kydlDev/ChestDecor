@@ -1,3 +1,5 @@
+// FaqRulesTests.cs - PROJECT_RULES 41 (user, 2026-11-26): every mod ships at least 10 FAQ files in faq\ (Hexium ...
+
 using System.IO;
 using System.Linq;
 

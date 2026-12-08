@@ -1,3 +1,5 @@
+// Functions.cs - which functionalities of Chest Decor are on (PROJECT_RULES 11, user 2026-10-30)
+
 using ChestDecor.Core;
 using KydlCore.Common;
 
@@ -17,7 +19,7 @@ internal static class Functions
         bool returnedAt17 = enableAll && own;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Functions.IsOn:17", 2d, $"Functions.IsOn: returns {returnedAt17}");
+            ModLog.Every("Functions.IsOn:17", RuleLog.StatusSeconds, $"Functions.IsOn: returns {returnedAt17}");
         }
 
         return returnedAt17;
@@ -30,7 +32,7 @@ internal static class Functions
         bool[] returnedAt24 = new[] { colours, attachments, attachments };
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Functions.Pages:24", 2d, $"Functions.Pages: returns {returnedAt24}");
+            ModLog.Every("Functions.Pages:24", RuleLog.StatusSeconds, $"Functions.Pages: returns {returnedAt24}");
         }
 
         return returnedAt24;
@@ -41,14 +43,14 @@ internal static class Functions
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Functions.FirstPage", 2d, $"Functions.FirstPage(pages={pages})");
+            ModLog.Every("Functions.FirstPage", RuleLog.StatusSeconds, $"Functions.FirstPage(pages={pages})");
         }
 
         if (pages == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Functions.FirstPage:22", 2d,
+                ModLog.Every("Functions.FirstPage:22", RuleLog.StatusSeconds,
                     $"Functions.FirstPage: returns -1 (line 22) - inputs (pages={pages})");
             }
 
@@ -62,7 +64,7 @@ internal static class Functions
                 int returnedAt23 = i;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Functions.FirstPage:23", 2d,
+                    ModLog.Every("Functions.FirstPage:23", RuleLog.StatusSeconds,
                         $"Functions.FirstPage: returns {returnedAt23} (line 23)");
                 }
 
@@ -73,7 +75,7 @@ internal static class Functions
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Functions.FirstPage:24", 2d,
+                ModLog.Every("Functions.FirstPage:24", RuleLog.StatusSeconds,
                     $"Functions.FirstPage: returns -1 (line 24) - inputs (pages={pages})");
             }
 
@@ -87,7 +89,8 @@ internal static class Functions
         bool returnedAt75 = pages != null && page >= 0 && page < pages.Length && pages[page];
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Functions.PageShown:75", 2d, $"Functions.PageShown: returns {returnedAt75}");
+            ModLog.Every("Functions.PageShown:75", RuleLog.StatusSeconds,
+                $"Functions.PageShown: returns {returnedAt75}");
         }
 
         return returnedAt75;

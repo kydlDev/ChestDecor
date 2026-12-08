@@ -1,3 +1,5 @@
+// PartColor.cs - how a chosen colour is applied to a part of the chest
+
 using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -24,7 +26,7 @@ public struct PartColor
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PartColor.PartColor", 2d, $"PartColor.PartColor(rgb={rgb}, mode={mode})");
+            ModLog.Every("PartColor.PartColor", RuleLog.StatusSeconds, $"PartColor.PartColor(rgb={rgb}, mode={mode})");
         }
 
         Rgb = new Color(rgb.r, rgb.g, rgb.b, 1f);

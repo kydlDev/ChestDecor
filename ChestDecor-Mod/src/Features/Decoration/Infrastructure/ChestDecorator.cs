@@ -1,3 +1,5 @@
+// ChestDecorator.cs - lives on every player-built container
+
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
@@ -158,14 +160,15 @@ public class ChestDecorator : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.Attach", 2d, $"Slot.Attach(container={container})");
+            ModLog.Every("Slot.Attach", RuleLog.StatusSeconds, $"Slot.Attach(container={container})");
         }
 
         if (container == null || container.GetComponent<ChestDecorator>() != null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.Attach:73", 2d, $"Slot.Attach: returns (line 73) - inputs (container={container})");
+                ModLog.Every("Slot.Attach:73", RuleLog.StatusSeconds,
+                    $"Slot.Attach: returns (line 73) - inputs (container={container})");
             }
 
             return;
@@ -177,7 +180,8 @@ public class ChestDecorator : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.Attach:77", 2d, $"Slot.Attach: returns (line 77) - inputs (container={container})");
+                ModLog.Every("Slot.Attach:77", RuleLog.StatusSeconds,
+                    $"Slot.Attach: returns (line 77) - inputs (container={container})");
             }
 
             return;
@@ -188,7 +192,8 @@ public class ChestDecorator : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.Attach:80", 2d, $"Slot.Attach: returns (line 80) - inputs (container={container})");
+                ModLog.Every("Slot.Attach:80", RuleLog.StatusSeconds,
+                    $"Slot.Attach: returns (line 80) - inputs (container={container})");
             }
 
             return;
@@ -200,7 +205,8 @@ public class ChestDecorator : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.Attach:84", 2d, $"Slot.Attach: returns (line 84) - inputs (container={container})");
+                ModLog.Every("Slot.Attach:84", RuleLog.StatusSeconds,
+                    $"Slot.Attach: returns (line 84) - inputs (container={container})");
             }
 
             return;
@@ -216,14 +222,14 @@ public class ChestDecorator : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.IsChest", 2d, $"Slot.IsChest(container={container})");
+            ModLog.Every("Slot.IsChest", RuleLog.StatusSeconds, $"Slot.IsChest(container={container})");
         }
 
         if (container.m_wagon != null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.IsChest:93", 2d,
+                ModLog.Every("Slot.IsChest:93", RuleLog.StatusSeconds,
                     $"Slot.IsChest: returns false (line 93) - inputs (container={container})");
             }
 
@@ -234,7 +240,7 @@ public class ChestDecorator : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.IsChest:94", 2d,
+                ModLog.Every("Slot.IsChest:94", RuleLog.StatusSeconds,
                     $"Slot.IsChest: returns false (line 94) - inputs (container={container})");
             }
 
@@ -245,7 +251,7 @@ public class ChestDecorator : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.IsChest:95", 2d,
+                ModLog.Every("Slot.IsChest:95", RuleLog.StatusSeconds,
                     $"Slot.IsChest: returns false (line 95) - inputs (container={container})");
             }
 
@@ -256,7 +262,7 @@ public class ChestDecorator : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.IsChest:96", 2d,
+                ModLog.Every("Slot.IsChest:96", RuleLog.StatusSeconds,
                     $"Slot.IsChest: returns false (line 96) - inputs (container={container})");
             }
 
@@ -269,7 +275,7 @@ public class ChestDecorator : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.IsChest:100", 2d,
+                ModLog.Every("Slot.IsChest:100", RuleLog.StatusSeconds,
                     $"Slot.IsChest: returns false (line 100) - inputs (container={container})");
             }
 
@@ -279,7 +285,7 @@ public class ChestDecorator : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.IsChest:101", 2d,
+                ModLog.Every("Slot.IsChest:101", RuleLog.StatusSeconds,
                     $"Slot.IsChest: returns true (line 101) - inputs (container={container})");
             }
 
@@ -296,7 +302,7 @@ public class ChestDecorator : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.EnsureScanned:154", 2d,
+                ModLog.Every("Slot.EnsureScanned:154", RuleLog.StatusSeconds,
                     $"Slot.EnsureScanned: returns (line 154) - when _scanned: _scanned={_scanned}");
             }
 
@@ -314,7 +320,8 @@ public class ChestDecorator : MonoBehaviour
         string returnedAt314 = ChestPartScanner.ZoneKey(materialKey, zone);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorator.ZoneKey:314", 2d, $"ChestDecorator.ZoneKey: returns {returnedAt314}");
+            ModLog.Every("ChestDecorator.ZoneKey:314", RuleLog.StatusSeconds,
+                $"ChestDecorator.ZoneKey: returns {returnedAt314}");
         }
 
         return returnedAt314;
@@ -332,7 +339,7 @@ public class ChestDecorator : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.Apply", 2d, $"Slot.Apply(colors={colors})");
+            ModLog.Every("Slot.Apply", RuleLog.StatusSeconds, $"Slot.Apply(colors={colors})");
         }
 
         // Nothing to show and nothing ever applied: skip scanning the chest's renderers entirely.
@@ -340,7 +347,8 @@ public class ChestDecorator : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.Apply:174", 2d, $"Slot.Apply: returns (line 174) - inputs (colors={colors})");
+                ModLog.Every("Slot.Apply:174", RuleLog.StatusSeconds,
+                    $"Slot.Apply: returns (line 174) - inputs (colors={colors})");
             }
 
             return;
@@ -358,7 +366,7 @@ public class ChestDecorator : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.LoadSaved", 2d, $"Slot.LoadSaved: valid={Valid}");
+            ModLog.Every("Slot.LoadSaved", RuleLog.StatusSeconds, $"Slot.LoadSaved: valid={Valid}");
         }
 
         if (!Valid)
@@ -366,7 +374,8 @@ public class ChestDecorator : MonoBehaviour
             var returnedAt188 = new Dictionary<string, PartColor>();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.LoadSaved:188", 2d, $"Slot.LoadSaved: returns {returnedAt188} (line 188)");
+                ModLog.Every("Slot.LoadSaved:188", RuleLog.StatusSeconds,
+                    $"Slot.LoadSaved: returns {returnedAt188} (line 188)");
             }
 
             return returnedAt188;
@@ -376,7 +385,8 @@ public class ChestDecorator : MonoBehaviour
             Dictionary<string, PartColor> returnedAt189 = ChestColorData.Parse(NView.GetZDO().GetString(ZdoKey));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.LoadSaved:189", 2d, $"Slot.LoadSaved: returns {returnedAt189} (line 189)");
+                ModLog.Every("Slot.LoadSaved:189", RuleLog.StatusSeconds,
+                    $"Slot.LoadSaved: returns {returnedAt189} (line 189)");
             }
 
             return returnedAt189;
@@ -388,14 +398,15 @@ public class ChestDecorator : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.ApplySaved", 2d, $"Slot.ApplySaved: valid={Valid}, editing={_editing}");
+            ModLog.Every("Slot.ApplySaved", RuleLog.StatusSeconds,
+                $"Slot.ApplySaved: valid={Valid}, editing={_editing}");
         }
 
         if (!Valid)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.ApplySaved:196", 2d,
+                ModLog.Every("Slot.ApplySaved:196", RuleLog.StatusSeconds,
                     $"Slot.ApplySaved: returns (line 196) - when !Valid: Valid={Valid}");
             }
 
@@ -455,7 +466,7 @@ public class ChestDecorator : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.EndEdit", 2d, $"Slot.EndEdit: was editing={_editing}");
+            ModLog.Every("Slot.EndEdit", RuleLog.StatusSeconds, $"Slot.EndEdit: was editing={_editing}");
         }
 
         _editing = false;
@@ -596,7 +607,7 @@ public class ChestDecorator : MonoBehaviour
         bool returnedAt585 = _view != null && _view.IsAttachment(t);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorator.IsAttachment:585", 2d,
+            ModLog.Every("ChestDecorator.IsAttachment:585", RuleLog.StatusSeconds,
                 $"ChestDecorator.IsAttachment: returns {returnedAt585}");
         }
 
@@ -611,7 +622,8 @@ public class ChestDecorator : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorator.ShowAttachments", 2d, $"ChestDecorator.ShowAttachments(list={list})");
+            ModLog.Every("ChestDecorator.ShowAttachments", RuleLog.StatusSeconds,
+                $"ChestDecorator.ShowAttachments(list={list})");
         }
 
         _view.ShowAttachments(list);
@@ -625,7 +637,8 @@ public class ChestDecorator : MonoBehaviour
         Bounds returnedAt602 = _view.ExtentOf(a);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorator.ExtentOf:602", 2d, $"ChestDecorator.ExtentOf: returns {returnedAt602}");
+            ModLog.Every("ChestDecorator.ExtentOf:602", RuleLog.StatusSeconds,
+                $"ChestDecorator.ExtentOf: returns {returnedAt602}");
         }
 
         return returnedAt602;
@@ -639,7 +652,7 @@ public class ChestDecorator : MonoBehaviour
         ChestAttachment returnedAt610 = _view.CreateDefault(prefab, index);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorator.CreateDefault:610", 2d,
+            ModLog.Every("ChestDecorator.CreateDefault:610", RuleLog.StatusSeconds,
                 $"ChestDecorator.CreateDefault: returns {returnedAt610}");
         }
 
@@ -651,7 +664,8 @@ public class ChestDecorator : MonoBehaviour
         LockResult returnedAt615 = _lock.TryLock(player, out holder);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorator.TryLock:615", 2d, $"ChestDecorator.TryLock: returns {returnedAt615}");
+            ModLog.Every("ChestDecorator.TryLock:615", RuleLog.StatusSeconds,
+                $"ChestDecorator.TryLock: returns {returnedAt615}");
         }
 
         return returnedAt615;
@@ -662,7 +676,8 @@ public class ChestDecorator : MonoBehaviour
         bool returnedAt620 = _lock != null && _lock.HoldsLock();
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorator.HoldsLock:620", 2d, $"ChestDecorator.HoldsLock: returns {returnedAt620}");
+            ModLog.Every("ChestDecorator.HoldsLock:620", RuleLog.StatusSeconds,
+                $"ChestDecorator.HoldsLock: returns {returnedAt620}");
         }
 
         return returnedAt620;
@@ -673,7 +688,7 @@ public class ChestDecorator : MonoBehaviour
         string returnedAt625 = _lock != null ? _lock.LockHolderName() : null;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorator.LockHolderName:625", 2d,
+            ModLog.Every("ChestDecorator.LockHolderName:625", RuleLog.StatusSeconds,
                 $"ChestDecorator.LockHolderName: returns {returnedAt625}");
         }
 
@@ -685,7 +700,8 @@ public class ChestDecorator : MonoBehaviour
         bool returnedAt630 = _lock != null && _lock.Heartbeat();
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorator.Heartbeat:630", 2d, $"ChestDecorator.Heartbeat: returns {returnedAt630}");
+            ModLog.Every("ChestDecorator.Heartbeat:630", RuleLog.StatusSeconds,
+                $"ChestDecorator.Heartbeat: returns {returnedAt630}");
         }
 
         return returnedAt630;
@@ -709,7 +725,8 @@ public class ChestDecorator : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.LoadSavedAttachments", 2d, $"Slot.LoadSavedAttachments: valid={Valid}");
+            ModLog.Every("Slot.LoadSavedAttachments", RuleLog.StatusSeconds,
+                $"Slot.LoadSavedAttachments: valid={Valid}");
         }
 
         if (!Valid)
@@ -717,7 +734,7 @@ public class ChestDecorator : MonoBehaviour
             var returnedAt336 = new List<ChestAttachment>();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.LoadSavedAttachments:336", 2d,
+                ModLog.Every("Slot.LoadSavedAttachments:336", RuleLog.StatusSeconds,
                     $"Slot.LoadSavedAttachments: returns {returnedAt336} (line 336)");
             }
 
@@ -729,7 +746,7 @@ public class ChestDecorator : MonoBehaviour
                 ChestAttachment.Parse(NView.GetZDO().GetString(AttachZdoKey), HardMaxAttachments);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.LoadSavedAttachments:337", 2d,
+                ModLog.Every("Slot.LoadSavedAttachments:337", RuleLog.StatusSeconds,
                     $"Slot.LoadSavedAttachments: returns {returnedAt337} (line 337)");
             }
 
@@ -742,14 +759,15 @@ public class ChestDecorator : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.ApplySavedAttachments", 2d, $"Slot.ApplySavedAttachments: valid={Valid}");
+            ModLog.Every("Slot.ApplySavedAttachments", RuleLog.StatusSeconds,
+                $"Slot.ApplySavedAttachments: valid={Valid}");
         }
 
         if (!Valid)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.ApplySavedAttachments:344", 2d,
+                ModLog.Every("Slot.ApplySavedAttachments:344", RuleLog.StatusSeconds,
                     $"Slot.ApplySavedAttachments: returns (line 344) - when !Valid: Valid={Valid}");
             }
 
@@ -891,14 +909,14 @@ public class ChestDecorator : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Slot.SaveAttachments", 2d, $"Slot.SaveAttachments(list={list})");
+            ModLog.Every("Slot.SaveAttachments", RuleLog.StatusSeconds, $"Slot.SaveAttachments(list={list})");
         }
 
         if (!Valid)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.SaveAttachments:428", 2d,
+                ModLog.Every("Slot.SaveAttachments:428", RuleLog.StatusSeconds,
                     $"Slot.SaveAttachments: returns false (line 428) - inputs (list={list})");
             }
 
@@ -912,7 +930,7 @@ public class ChestDecorator : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Slot.SaveAttachments:434", 2d,
+                ModLog.Every("Slot.SaveAttachments:434", RuleLog.StatusSeconds,
                     $"Slot.SaveAttachments: returns true (line 434) - inputs (list={list})");
             }
 

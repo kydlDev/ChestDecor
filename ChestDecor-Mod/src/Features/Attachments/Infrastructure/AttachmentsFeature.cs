@@ -1,3 +1,5 @@
+// AttachmentsFeature.cs - attach items to a chest (catalog, cost and refund, placement)
+
 using ChestDecor.Core;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -19,7 +21,7 @@ internal sealed class AttachmentsFeature : IFeature
         bool returnedAt18 = ModSettings.On && ModSettings.AttachmentsEnable.Value;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachmentsFeature.IsEnabled:18", 2d,
+            ModLog.Every("AttachmentsFeature.IsEnabled:18", RuleLog.StatusSeconds,
                 $"AttachmentsFeature.IsEnabled: returns {returnedAt18}");
         }
 

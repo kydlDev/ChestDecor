@@ -1,3 +1,5 @@
+// AttachVisuals.cs - creates the visible model of an attached item
+
 using System;
 using System.Collections.Generic;
 using ChestDecor.Core;
@@ -31,7 +33,7 @@ internal static class AttachVisuals
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachVisuals.GetModel", 2d, $"AttachVisuals.GetModel(prefab={prefab})");
+            ModLog.Every("AttachVisuals.GetModel", RuleLog.StatusSeconds, $"AttachVisuals.GetModel(prefab={prefab})");
         }
 
         if (prefab == null)
@@ -39,7 +41,7 @@ internal static class AttachVisuals
             var returnedAt26 = new AttachVisualModel();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachVisuals.GetModel:26", 2d,
+                ModLog.Every("AttachVisuals.GetModel:26", RuleLog.StatusSeconds,
                     $"AttachVisuals.GetModel: returns {returnedAt26} (line 26)");
             }
 
@@ -52,7 +54,7 @@ internal static class AttachVisuals
             AttachVisualModel returnedAt29 = cached;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachVisuals.GetModel:29", 2d,
+                ModLog.Every("AttachVisuals.GetModel:29", RuleLog.StatusSeconds,
                     $"AttachVisuals.GetModel: returns {returnedAt29} (line 29)");
             }
 
@@ -65,7 +67,7 @@ internal static class AttachVisuals
             AttachVisualModel returnedAt33 = model;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachVisuals.GetModel:33", 2d,
+                ModLog.Every("AttachVisuals.GetModel:33", RuleLog.StatusSeconds,
                     $"AttachVisuals.GetModel: returns {returnedAt33} (line 33)");
             }
 
@@ -78,7 +80,8 @@ internal static class AttachVisuals
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachVisuals.IsStillLoaded", 2d, $"AttachVisuals.IsStillLoaded(model={model})");
+            ModLog.Every("AttachVisuals.IsStillLoaded", RuleLog.StatusSeconds,
+                $"AttachVisuals.IsStillLoaded(model={model})");
         }
 
         foreach (AttachVisualPart part in model.Parts)
@@ -87,7 +90,7 @@ internal static class AttachVisuals
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachVisuals.IsStillLoaded:41", 2d,
+                    ModLog.Every("AttachVisuals.IsStillLoaded:41", RuleLog.StatusSeconds,
                         $"AttachVisuals.IsStillLoaded: returns false (line 41) - inputs (model={model})");
                 }
 
@@ -98,7 +101,7 @@ internal static class AttachVisuals
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachVisuals.IsStillLoaded:42", 2d,
+                ModLog.Every("AttachVisuals.IsStillLoaded:42", RuleLog.StatusSeconds,
                     $"AttachVisuals.IsStillLoaded: returns true (line 42) - inputs (model={model})");
             }
 
@@ -219,7 +222,7 @@ internal static class AttachVisuals
             AttachVisualModel returnedAt124 = model;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachVisuals.Create:124", 2d,
+                ModLog.Every("AttachVisuals.Create:124", RuleLog.StatusSeconds,
                     $"AttachVisuals.Create: returns {returnedAt124} (line 124)");
             }
 
@@ -320,7 +323,8 @@ internal static class AttachVisuals
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachVisuals.GetTransformPath", 2d, $"AttachVisuals.GetTransformPath(t={t}, root={root})");
+            ModLog.Every("AttachVisuals.GetTransformPath", RuleLog.StatusSeconds,
+                $"AttachVisuals.GetTransformPath(t={t}, root={root})");
         }
 
         var parts = new List<string>();
@@ -338,7 +342,7 @@ internal static class AttachVisuals
             string returnedAt181 = string.Join("/", parts);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachVisuals.GetTransformPath:181", 2d,
+                ModLog.Every("AttachVisuals.GetTransformPath:181", RuleLog.StatusSeconds,
                     $"AttachVisuals.GetTransformPath: returns {returnedAt181} (line 181)");
             }
 
@@ -452,7 +456,8 @@ internal static class AttachVisuals
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachVisuals.UnderAttach", 2d, $"AttachVisuals.UnderAttach(t={t}, root={root})");
+            ModLog.Every("AttachVisuals.UnderAttach", RuleLog.StatusSeconds,
+                $"AttachVisuals.UnderAttach(t={t}, root={root})");
         }
 
         for (Transform p = t; p != null && p != root; p = p.parent)
@@ -461,7 +466,7 @@ internal static class AttachVisuals
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachVisuals.UnderAttach:238", 2d,
+                    ModLog.Every("AttachVisuals.UnderAttach:238", RuleLog.StatusSeconds,
                         $"AttachVisuals.UnderAttach: returns true (line 238) - inputs (t={t}, root={root})");
                 }
 
@@ -472,7 +477,7 @@ internal static class AttachVisuals
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachVisuals.UnderAttach:239", 2d,
+                ModLog.Every("AttachVisuals.UnderAttach:239", RuleLog.StatusSeconds,
                     $"AttachVisuals.UnderAttach: returns false (line 239) - inputs (t={t}, root={root})");
             }
 
@@ -513,7 +518,8 @@ internal static class AttachVisuals
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachVisuals.ApplyMatrix", 2d, $"AttachVisuals.ApplyMatrix(t={t}, m={m})");
+            ModLog.Every("AttachVisuals.ApplyMatrix", RuleLog.StatusSeconds,
+                $"AttachVisuals.ApplyMatrix(t={t}, m={m})");
         }
 
         t.localPosition = new Vector3(m.m03, m.m13, m.m23);
@@ -533,7 +539,7 @@ internal static class AttachVisuals
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachVisuals.ApplyMatrix:273", 2d,
+                    ModLog.Every("AttachVisuals.ApplyMatrix:273", RuleLog.StatusSeconds,
                         $"AttachVisuals.ApplyMatrix: returns (line 273) - inputs (t={t}, m={m})");
                 }
 
@@ -562,7 +568,7 @@ internal static class AttachVisuals
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachVisuals.Build", 2d,
+            ModLog.Every("AttachVisuals.Build", RuleLog.StatusSeconds,
                 $"AttachVisuals.Build(model={model}, name={name}, parent={parent}, layer={layer})");
         }
 
@@ -591,7 +597,8 @@ internal static class AttachVisuals
             Transform returnedAt314 = holder.transform;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachVisuals.Build:314", 2d, $"AttachVisuals.Build: returns {returnedAt314} (line 314)");
+                ModLog.Every("AttachVisuals.Build:314", RuleLog.StatusSeconds,
+                    $"AttachVisuals.Build: returns {returnedAt314} (line 314)");
             }
 
             return returnedAt314;

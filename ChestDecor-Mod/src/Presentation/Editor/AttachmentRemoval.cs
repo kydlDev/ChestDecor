@@ -1,3 +1,5 @@
+// AttachmentRemoval.cs - removing an attachment from the chest right away, and refunding what it cost
+
 using System.Collections.Generic;
 using ChestDecor.Core;
 using KydlCore.Common;
@@ -17,14 +19,14 @@ internal static class AttachmentRemoval
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttachmentRemoval.Remove", 2d, $"AttachmentRemoval.Remove(index={index})");
+            ModLog.Every("AttachmentRemoval.Remove", RuleLog.StatusSeconds, $"AttachmentRemoval.Remove(index={index})");
         }
 
         if (Decor == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachmentRemoval.Remove:19", 2d,
+                ModLog.Every("AttachmentRemoval.Remove:19", RuleLog.StatusSeconds,
                     $"AttachmentRemoval.Remove: returns (line 19) - inputs (index={index})");
             }
 
@@ -35,7 +37,7 @@ internal static class AttachmentRemoval
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachmentRemoval.Remove:20", 2d,
+                ModLog.Every("AttachmentRemoval.Remove:20", RuleLog.StatusSeconds,
                     $"AttachmentRemoval.Remove: returns (line 20) - inputs (index={index})");
             }
 
@@ -46,7 +48,7 @@ internal static class AttachmentRemoval
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachmentRemoval.Remove:21", 2d,
+                ModLog.Every("AttachmentRemoval.Remove:21", RuleLog.StatusSeconds,
                     $"AttachmentRemoval.Remove: returns (line 21) - inputs (index={index})");
             }
 
@@ -57,7 +59,7 @@ internal static class AttachmentRemoval
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachmentRemoval.Remove:22", 2d,
+                ModLog.Every("AttachmentRemoval.Remove:22", RuleLog.StatusSeconds,
                     $"AttachmentRemoval.Remove: returns (line 22) - inputs (index={index})");
             }
 
@@ -79,7 +81,7 @@ internal static class AttachmentRemoval
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AttachmentRemoval.Remove:34", 2d,
+                    ModLog.Every("AttachmentRemoval.Remove:34", RuleLog.StatusSeconds,
                         $"AttachmentRemoval.Remove: returns (line 34) - inputs (index={index})");
                 }
 
@@ -112,7 +114,7 @@ internal static class AttachmentRemoval
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("AttachmentRemoval.Remove:56", 2d,
+                        ModLog.Every("AttachmentRemoval.Remove:56", RuleLog.StatusSeconds,
                             $"AttachmentRemoval.Remove: returns (line 56) - inputs (index={index})");
                     }
 

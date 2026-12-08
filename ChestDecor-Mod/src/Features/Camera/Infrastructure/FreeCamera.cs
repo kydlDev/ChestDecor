@@ -1,3 +1,5 @@
+// FreeCamera.cs - an orbit camera that works while the decorate window is open, so the chest and its attachments ...
+
 using System;
 using ChestDecor.Core;
 using KydlCore.Common;
@@ -128,7 +130,8 @@ internal static class FreeCamera
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("FreeCamera.Apply:112", 2d, $"FreeCamera.Apply: returns (line 112) - inputs (cam={cam})");
+                ModLog.Every("FreeCamera.Apply:112", RuleLog.StatusSeconds,
+                    $"FreeCamera.Apply: returns (line 112) - inputs (cam={cam})");
             }
 
             return;
@@ -142,7 +145,7 @@ internal static class FreeCamera
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("FreeCamera.Apply:119", 2d,
+                    ModLog.Every("FreeCamera.Apply:119", RuleLog.StatusSeconds,
                         $"FreeCamera.Apply: returns (line 119) - inputs (cam={cam})");
                 }
 
@@ -158,7 +161,7 @@ internal static class FreeCamera
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("FreeCamera.Apply:127", 2d,
+                    ModLog.Every("FreeCamera.Apply:127", RuleLog.StatusSeconds,
                         $"FreeCamera.Apply: returns (line 127) - inputs (cam={cam})");
                 }
 
@@ -203,7 +206,7 @@ internal static class FreeCamera
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("FreeCamera.Apply:151", 2d,
+                    ModLog.Every("FreeCamera.Apply:151", RuleLog.StatusSeconds,
                         $"FreeCamera.Apply: returns (line 151) - inputs (cam={cam})");
                 }
 
@@ -225,7 +228,7 @@ internal static class FreeCamera
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("FreeCamera.Apply:164", 2d,
+                    ModLog.Every("FreeCamera.Apply:164", RuleLog.StatusSeconds,
                         $"FreeCamera.Apply: returns (line 164) - inputs (cam={cam})");
                 }
 
@@ -291,7 +294,7 @@ internal static class FreeCamera
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("FreeCamera.Apply:197", 2d,
+                    ModLog.Every("FreeCamera.Apply:197", RuleLog.StatusSeconds,
                         $"FreeCamera.Apply: returns (line 197) - inputs (cam={cam})");
                 }
 
@@ -307,7 +310,8 @@ internal static class FreeCamera
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("FreeCamera.Moved", 2d, $"FreeCamera.Moved(yaw={yaw}, pitch={pitch}, zoom={zoom})");
+            ModLog.Every("FreeCamera.Moved", RuleLog.StatusSeconds,
+                $"FreeCamera.Moved(yaw={yaw}, pitch={pitch}, zoom={zoom})");
         }
 
         {
@@ -315,7 +319,8 @@ internal static class FreeCamera
                                  !Mathf.Approximately(zoom, _zoom);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("FreeCamera.Moved:207", 2d, $"FreeCamera.Moved: returns {returnedAt207} (line 207)");
+                ModLog.Every("FreeCamera.Moved:207", RuleLog.StatusSeconds,
+                    $"FreeCamera.Moved: returns {returnedAt207} (line 207)");
             }
 
             return returnedAt207;
@@ -341,7 +346,7 @@ internal static class FreeCamera
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("FreeCamera.Free:219", 2d,
+                ModLog.Every("FreeCamera.Free:219", RuleLog.StatusSeconds,
                     $"FreeCamera.Free: returns (line 219) - when _stoppedBy == null: _stoppedBy={_stoppedBy}");
             }
 
@@ -359,7 +364,7 @@ internal static class FreeCamera
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("FreeCamera.Stopped:227", 2d,
+                ModLog.Every("FreeCamera.Stopped:227", RuleLog.StatusSeconds,
                     $"FreeCamera.Stopped: returns (line 227) - inputs (why={why})");
             }
 
@@ -393,7 +398,7 @@ internal static class FreeCamera
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("FreeCamera.Engage:245", 2d,
+                    ModLog.Every("FreeCamera.Engage:245", RuleLog.StatusSeconds,
                         $"FreeCamera.Engage: returns false (line 245) - inputs (cam={cam}, spot={spot}, max={max})");
                 }
 
@@ -435,7 +440,7 @@ internal static class FreeCamera
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("FreeCamera.FindFreeSpot:265", 2d,
+                        ModLog.Every("FreeCamera.FindFreeSpot:265", RuleLog.StatusSeconds,
                             $"FreeCamera.FindFreeSpot: returns true (line 265) - inputs (spot={spot}, yaw={yaw}, " +
                             $"pitch={pitch}, zoom={zoom})");
                     }
@@ -449,7 +454,7 @@ internal static class FreeCamera
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("FreeCamera.FindFreeSpot:268", 2d,
+                ModLog.Every("FreeCamera.FindFreeSpot:268", RuleLog.StatusSeconds,
                     $"FreeCamera.FindFreeSpot: returns false (line 268) - inputs (spot={spot}, yaw={yaw}, " +
                     $"pitch={pitch}, zoom={zoom})");
             }
@@ -462,7 +467,7 @@ internal static class FreeCamera
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Spot.Mask", 2d, $"Spot.Mask: cached mask={_blockMask}");
+            ModLog.Every("Spot.Mask", RuleLog.StatusSeconds, $"Spot.Mask: cached mask={_blockMask}");
         }
 
         if (_blockMask == 0)
@@ -474,7 +479,7 @@ internal static class FreeCamera
             int returnedAt336 = _blockMask;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Spot.Mask:336", 2d, $"Spot.Mask: returns {returnedAt336} (line 336)");
+                ModLog.Every("Spot.Mask:336", RuleLog.StatusSeconds, $"Spot.Mask: returns {returnedAt336} (line 336)");
             }
 
             return returnedAt336;
@@ -486,7 +491,7 @@ internal static class FreeCamera
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Spot.Describe", 2d, $"Spot.Describe(c={c})");
+            ModLog.Every("Spot.Describe", RuleLog.StatusSeconds, $"Spot.Describe(c={c})");
         }
 
         Piece piece = c.GetComponentInParent<Piece>();
@@ -496,7 +501,8 @@ internal static class FreeCamera
                                    LayerMask.LayerToName(c.gameObject.layer) + ")";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Spot.Describe:345", 2d, $"Spot.Describe: returns {returnedAt345} (line 345)");
+                ModLog.Every("Spot.Describe:345", RuleLog.StatusSeconds,
+                    $"Spot.Describe: returns {returnedAt345} (line 345)");
             }
 
             return returnedAt345;
@@ -508,7 +514,7 @@ internal static class FreeCamera
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Spot.ReadKeys", 2d,
+            ModLog.Every("Spot.ReadKeys", RuleLog.StatusSeconds,
                 $"Spot.ReadKeys: reading the camera keys, W={Input.GetKey(KeyCode.W)}, S={Input.GetKey(KeyCode.S)}");
         }
 
@@ -547,7 +553,8 @@ internal static class FreeCamera
             Vector3 returnedAt359 = move;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Spot.ReadKeys:359", 2d, $"Spot.ReadKeys: returns {returnedAt359} (line 359)");
+                ModLog.Every("Spot.ReadKeys:359", RuleLog.StatusSeconds,
+                    $"Spot.ReadKeys: returns {returnedAt359} (line 359)");
             }
 
             return returnedAt359;
@@ -566,7 +573,7 @@ internal static class FreeCamera
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Spot.Spot", 2d, $"Spot.Spot(root={root}, box={box}, player={player})");
+                ModLog.Every("Spot.Spot", RuleLog.StatusSeconds, $"Spot.Spot(root={root}, box={box}, player={player})");
             }
 
             Root = root;
@@ -583,7 +590,8 @@ internal static class FreeCamera
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Spot.TryPlace", 2d, $"Spot.TryPlace(yaw={yaw}, pitch={pitch}, zoom={zoom})");
+                ModLog.Every("Spot.TryPlace", RuleLog.StatusSeconds,
+                    $"Spot.TryPlace(yaw={yaw}, pitch={pitch}, zoom={zoom})");
             }
 
             Vector3 dirLocal = Root.InverseTransformDirection(CameraOrbit.Offset(yaw, pitch)).normalized;
@@ -596,7 +604,7 @@ internal static class FreeCamera
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("Spot.TryPlace:300", 2d,
+                        ModLog.Every("Spot.TryPlace:300", RuleLog.StatusSeconds,
                             $"Spot.TryPlace: returns false (line 300) - inputs (yaw={yaw}, pitch={pitch}, " +
                             $"zoom={zoom})");
                     }
@@ -610,7 +618,8 @@ internal static class FreeCamera
                 bool returnedAt303 = why == null;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Spot.TryPlace:303", 2d, $"Spot.TryPlace: returns {returnedAt303} (line 303)");
+                    ModLog.Every("Spot.TryPlace:303", RuleLog.StatusSeconds,
+                        $"Spot.TryPlace: returns {returnedAt303} (line 303)");
                 }
 
                 return returnedAt303;
@@ -625,7 +634,7 @@ internal static class FreeCamera
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Spot.Blocker", 2d, $"Spot.Blocker(from={from}, to={to})");
+                ModLog.Every("Spot.Blocker", RuleLog.StatusSeconds, $"Spot.Blocker(from={from}, to={to})");
             }
 
             Vector3 dir = to - from;
@@ -634,7 +643,7 @@ internal static class FreeCamera
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Spot.Blocker:312", 2d,
+                    ModLog.Every("Spot.Blocker:312", RuleLog.StatusSeconds,
                         $"Spot.Blocker: returns null (line 312) - inputs (from={from}, to={to})");
                 }
 
@@ -650,7 +659,8 @@ internal static class FreeCamera
                     string returnedAt315 = Describe(Hits[i].collider) + " between the camera and the chest";
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("Spot.Blocker:315", 2d, $"Spot.Blocker: returns {returnedAt315} (line 315)");
+                        ModLog.Every("Spot.Blocker:315", RuleLog.StatusSeconds,
+                            $"Spot.Blocker: returns {returnedAt315} (line 315)");
                     }
 
                     return returnedAt315;
@@ -660,7 +670,7 @@ internal static class FreeCamera
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Spot.Blocker:316", 2d,
+                    ModLog.Every("Spot.Blocker:316", RuleLog.StatusSeconds,
                         $"Spot.Blocker: returns null (line 316) - inputs (from={from}, to={to})");
                 }
 
@@ -675,7 +685,7 @@ internal static class FreeCamera
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Spot.Crowded", 2d, $"Spot.Crowded(pos={pos})");
+                ModLog.Every("Spot.Crowded", RuleLog.StatusSeconds, $"Spot.Crowded(pos={pos})");
             }
 
             int n = Physics.OverlapSphereNonAlloc(pos, CameraOrbit.Clearance, Overlaps, Mask(),
@@ -688,7 +698,8 @@ internal static class FreeCamera
                                            (CameraOrbit.Clearance * 100f).ToString("0") + " cm to the camera";
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("Spot.Crowded:325", 2d, $"Spot.Crowded: returns {returnedAt325} (line 325)");
+                        ModLog.Every("Spot.Crowded:325", RuleLog.StatusSeconds,
+                            $"Spot.Crowded: returns {returnedAt325} (line 325)");
                     }
 
                     return returnedAt325;
@@ -698,7 +709,8 @@ internal static class FreeCamera
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Spot.Crowded:326", 2d, $"Spot.Crowded: returns null (line 326) - inputs (pos={pos})");
+                    ModLog.Every("Spot.Crowded:326", RuleLog.StatusSeconds,
+                        $"Spot.Crowded: returns null (line 326) - inputs (pos={pos})");
                 }
 
                 return null;
@@ -710,7 +722,7 @@ internal static class FreeCamera
             bool returnedAt710 = c != null && !c.transform.IsChildOf(Root) && !c.transform.IsChildOf(Player);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Spot.Counts:710", 2d, $"Spot.Counts: returns {returnedAt710}");
+                ModLog.Every("Spot.Counts:710", RuleLog.StatusSeconds, $"Spot.Counts: returns {returnedAt710}");
             }
 
             return returnedAt710;

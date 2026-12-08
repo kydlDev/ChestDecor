@@ -1,3 +1,5 @@
+// PlacementLimits.cs - where an attached item may be, in the chest's local space
+
 using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -29,7 +31,8 @@ internal static class PlacementLimits
         float returnedAt29 = chest.min[axis] - Margin;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlacementLimits.Low:29", 2d, $"PlacementLimits.Low: returns {returnedAt29}");
+            ModLog.Every("PlacementLimits.Low:29", RuleLog.StatusSeconds,
+                $"PlacementLimits.Low: returns {returnedAt29}");
         }
 
         return returnedAt29;
@@ -41,7 +44,8 @@ internal static class PlacementLimits
         float returnedAt35 = chest.max[axis] + Margin;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlacementLimits.High:35", 2d, $"PlacementLimits.High: returns {returnedAt35}");
+            ModLog.Every("PlacementLimits.High:35", RuleLog.StatusSeconds,
+                $"PlacementLimits.High: returns {returnedAt35}");
         }
 
         return returnedAt35;
@@ -52,7 +56,8 @@ internal static class PlacementLimits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlacementLimits.TooDeep", 2d, $"PlacementLimits.TooDeep(p={p}, chest={chest})");
+            ModLog.Every("PlacementLimits.TooDeep", RuleLog.StatusSeconds,
+                $"PlacementLimits.TooDeep(p={p}, chest={chest})");
         }
 
         for (int k = 0; k < 3; k++)
@@ -65,7 +70,7 @@ internal static class PlacementLimits
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PlacementLimits.TooDeep:42", 2d,
+                    ModLog.Every("PlacementLimits.TooDeep:42", RuleLog.StatusSeconds,
                         $"PlacementLimits.TooDeep: returns false (line 42) - inputs (p={p}, chest={chest})");
                 }
 
@@ -76,7 +81,7 @@ internal static class PlacementLimits
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PlacementLimits.TooDeep:43", 2d,
+                    ModLog.Every("PlacementLimits.TooDeep:43", RuleLog.StatusSeconds,
                         $"PlacementLimits.TooDeep: returns false (line 43) - inputs (p={p}, chest={chest})");
                 }
 
@@ -87,7 +92,7 @@ internal static class PlacementLimits
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PlacementLimits.TooDeep:45", 2d,
+                ModLog.Every("PlacementLimits.TooDeep:45", RuleLog.StatusSeconds,
                     $"PlacementLimits.TooDeep: returns true (line 45) - inputs (p={p}, chest={chest})");
             }
 
@@ -100,7 +105,8 @@ internal static class PlacementLimits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlacementLimits.ClampToRange", 2d, $"PlacementLimits.ClampToRange(p={p}, chest={chest})");
+            ModLog.Every("PlacementLimits.ClampToRange", RuleLog.StatusSeconds,
+                $"PlacementLimits.ClampToRange(p={p}, chest={chest})");
         }
 
         for (int k = 0; k < 3; k++)
@@ -112,7 +118,7 @@ internal static class PlacementLimits
             Vector3 returnedAt54 = p;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PlacementLimits.ClampToRange:54", 2d,
+                ModLog.Every("PlacementLimits.ClampToRange:54", RuleLog.StatusSeconds,
                     $"PlacementLimits.ClampToRange: returns {returnedAt54} (line 54)");
             }
 
@@ -126,7 +132,8 @@ internal static class PlacementLimits
         bool returnedAt114 = ClampToRange(p, chest) == p && !TooDeep(p, chest);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlacementLimits.Allowed:114", 2d, $"PlacementLimits.Allowed: returns {returnedAt114}");
+            ModLog.Every("PlacementLimits.Allowed:114", RuleLog.StatusSeconds,
+                $"PlacementLimits.Allowed: returns {returnedAt114}");
         }
 
         return returnedAt114;
@@ -141,7 +148,7 @@ internal static class PlacementLimits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlacementLimits.Clamp", 2d,
+            ModLog.Every("PlacementLimits.Clamp", RuleLog.StatusSeconds,
                 $"PlacementLimits.Clamp(p={p}, chest={chest}, changedAxis={changedAxis}, previous={previous})");
         }
 
@@ -152,7 +159,7 @@ internal static class PlacementLimits
             Vector3 returnedAt70 = p;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PlacementLimits.Clamp:70", 2d,
+                ModLog.Every("PlacementLimits.Clamp:70", RuleLog.StatusSeconds,
                     $"PlacementLimits.Clamp: returns {returnedAt70} (line 70)");
             }
 
@@ -184,7 +191,7 @@ internal static class PlacementLimits
             Vector3 returnedAt83 = p;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PlacementLimits.Clamp:83", 2d,
+                ModLog.Every("PlacementLimits.Clamp:83", RuleLog.StatusSeconds,
                     $"PlacementLimits.Clamp: returns {returnedAt83} (line 83)");
             }
 
@@ -200,7 +207,8 @@ internal static class PlacementLimits
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlacementLimits.Clamp", 2d, $"PlacementLimits.Clamp(p={p}, chest={chest})");
+            ModLog.Every("PlacementLimits.Clamp", RuleLog.StatusSeconds,
+                $"PlacementLimits.Clamp(p={p}, chest={chest})");
         }
 
         p = ClampToRange(p, chest);
@@ -210,7 +218,7 @@ internal static class PlacementLimits
             Vector3 returnedAt92 = p;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PlacementLimits.Clamp:92", 2d,
+                ModLog.Every("PlacementLimits.Clamp:92", RuleLog.StatusSeconds,
                     $"PlacementLimits.Clamp: returns {returnedAt92} (line 92)");
             }
 
@@ -249,7 +257,7 @@ internal static class PlacementLimits
             Vector3 returnedAt112 = p;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PlacementLimits.Clamp:112", 2d,
+                ModLog.Every("PlacementLimits.Clamp:112", RuleLog.StatusSeconds,
                     $"PlacementLimits.Clamp: returns {returnedAt112} (line 112)");
             }
 
