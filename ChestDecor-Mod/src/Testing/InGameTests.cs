@@ -21,7 +21,7 @@ namespace ChestDecor.Testing;
 internal static class InGameTests
 {
     /// The player config is bound and the mod is switched on.
-    private static string Startup_ConfigBound()
+    internal static string Startup_ConfigBound()
     {
         if (ModSettings.EnableMod == null)
         {
@@ -36,7 +36,7 @@ internal static class InGameTests
 
     /// KydlCore (hard dependency, 2.0.0) is loaded: it owns the KY hub (F6) with this mod's settings page, the one UI
     /// root and the input lock.
-    private static string Startup_CoreLoaded()
+    internal static string Startup_CoreLoaded()
     {
         bool loaded = Chainloader.PluginInfos.ContainsKey(Plugin.ModGuid);
         ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
@@ -46,7 +46,7 @@ internal static class InGameTests
     }
 
     /// The UI Toolkit panel of Core's UI root can be made (the decorate window is opened on it through KyUi).
-    private static string Startup_UiPanel()
+    internal static string Startup_UiPanel()
     {
         return KyUi.Root != null
             ? "PASS: Core's UI Toolkit root ready"
@@ -55,7 +55,7 @@ internal static class InGameTests
 
     /// The attachment list builds in a loaded world and is not empty; reports the KY-Items count (0 is fine without
     /// other KydlDev mods).
-    private static string World_CatalogBuilt()
+    internal static string World_CatalogBuilt()
     {
         int n = AttachCatalog.Entries.Count;
         ModLog.Verbose("InGameTests: World_CatalogBuilt " + n + " entries, " + AttachCatalog.KyListed + " KY-Items");
@@ -70,7 +70,7 @@ internal static class InGameTests
 
     /// Every listed KY-Items entry really comes from a com.kydldev.* mod or the KY-Items build category (its Sources
     /// say so).
-    private static string World_KyItemsSourced()
+    internal static string World_KyItemsSourced()
     {
         int bad = 0, ky = 0;
         string first = null;
