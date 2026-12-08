@@ -1,6 +1,8 @@
 // LightSources.cs - decides what counts as a light source, for the Decor filter
 
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -43,65 +45,44 @@ internal static class LightSources
 
     private static HashSet<string> _wikiTokens;
 
+    /// <summary>Parts of things that glow while they work but are not light sources (and containers).</summary>
+    private static readonly Type[] MachineTypes =
+    {
+        typeof(CraftingStation), typeof(Smelter), typeof(CookingStation), typeof(Fermenter), typeof(Beehive),
+        typeof(TeleportWorld), typeof(PrivateArea), typeof(Incinerator), typeof(Turret), typeof(Door), typeof(Bed),
+        typeof(Container), typeof(Ship), typeof(Vagon)
+    };
+
     /// <summary>
     ///     True for an item (an ItemDrop prefab) that is a light source. <paramref name="shownName" /> is its localised
     ///     name.
     /// </summary>
     internal static bool IsLightItem(GameObject item, ItemDrop.ItemData.SharedData shared, string shownName)
     {
+        string type = shared != null ? shared.m_itemType.ToString() : "";
+        // the torch item type is only ever used for torches
+        bool light = item != null && shared != null &&
+                     (NameIsLight(item.name, shownName) || type == "Torch" || CarriedLight(item, type));
         if (RuleLog.IsOn())
         {
             ModLog.Every("LightSources.IsLightItem", RuleLog.StatusSeconds,
-                $"LightSources.IsLightItem(item={item}, shared={shared}, shownName={shownName})");
+                $"LightSources.IsLightItem: returns {light} - item {item}, type {type}, shown '{shownName}'");
         }
 
-        if (item == null || shared == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("LightSources.IsLightItem:54", RuleLog.StatusSeconds,
-                    $"LightSources.IsLightItem: returns false (line 54) - inputs (item={item}, shared={shared}, " +
-                    $"shownName={shownName})");
-            }
+        return light;
+    }
 
-            return false;
+    /// <summary>True for an item of a carried type (a lantern, ...) that has a light of its own.</summary>
+    private static bool CarriedLight(GameObject item, string type)
+    {
+        bool light = CarriedTypes.Contains(type) && HasLight(item);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("LightSources.CarriedLight", RuleLog.StatusSeconds,
+                $"LightSources.CarriedLight: returns {light} - {item.name}, type {type}");
         }
 
-        if (NameIsLight(item.name, shownName))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("LightSources.IsLightItem:56", RuleLog.StatusSeconds,
-                    $"LightSources.IsLightItem: returns true (line 56) - inputs (item={item}, shared={shared}, " +
-                    $"shownName={shownName})");
-            }
-
-            return true;
-        }
-
-        string type = shared.m_itemType.ToString();
-        if (type == "Torch")
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("LightSources.IsLightItem:59", RuleLog.StatusSeconds,
-                    $"LightSources.IsLightItem: returns true (line 59) - inputs (item={item}, shared={shared}, " +
-                    $"shownName={shownName})");
-            }
-
-            return true;
-        } // the torch item type is only ever used for torches
-
-        {
-            bool returnedAt60 = CarriedTypes.Contains(type) && HasLight(item);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("LightSources.IsLightItem:60", RuleLog.StatusSeconds,
-                    $"LightSources.IsLightItem: returns {returnedAt60} (line 60)");
-            }
-
-            return returnedAt60;
-        }
+        return light;
     }
 
     /// <summary>
@@ -190,97 +171,43 @@ internal static class LightSources
     /// </summary>
     private static bool IsMachine(GameObject go)
     {
+        Type machine = MachineTypes.FirstOrDefault(t => go.GetComponentInChildren(t, true) != null);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LightSources.IsMachine", RuleLog.StatusSeconds, $"LightSources.IsMachine(go={go})");
+            ModLog.Every("LightSources.IsMachine", RuleLog.StatusSeconds,
+                $"LightSources.IsMachine: returns {machine != null} - {go.name} " +
+                $"has {machine?.Name ?? "no machine part"}");
         }
 
-        return go.GetComponentInChildren<CraftingStation>(true) != null ||
-               go.GetComponentInChildren<Smelter>(true) != null ||
-               go.GetComponentInChildren<CookingStation>(true) != null ||
-               go.GetComponentInChildren<Fermenter>(true) != null ||
-               go.GetComponentInChildren<Beehive>(true) != null ||
-               go.GetComponentInChildren<TeleportWorld>(true) != null ||
-               go.GetComponentInChildren<PrivateArea>(true) != null ||
-               go.GetComponentInChildren<Incinerator>(true) != null ||
-               go.GetComponentInChildren<Turret>(true) != null ||
-               go.GetComponentInChildren<Door>(true) != null ||
-               go.GetComponentInChildren<Bed>(true) != null ||
-               go.GetComponentInChildren<Container>(true) != null ||
-               go.GetComponentInChildren<Ship>(true) != null ||
-               go.GetComponentInChildren<Vagon>(true) != null;
+        return machine != null;
     }
 
     private static bool NameIsLight(string prefabName, string shownName)
     {
+        _wikiTokens ??= new HashSet<string>(WikiNames.Select(AttachCatalog.Normalize));
+        string prefab = AttachCatalog.Normalize(prefabName);
+        string shown = AttachCatalog.Normalize(shownName);
+        bool wiki = IsWikiName(shown) || IsWikiName(prefab);
+        bool light = wiki || NameWords.Any(word => prefab.Contains(word) || shown.Contains(word));
         if (RuleLog.IsOn())
         {
             ModLog.Every("LightSources.NameIsLight", RuleLog.StatusSeconds,
-                $"LightSources.NameIsLight(prefabName={prefabName}, shownName={shownName})");
+                $"LightSources.NameIsLight: returns {light} - prefab '{prefabName}', shown '{shownName}', wiki {wiki}");
         }
 
-        if (_wikiTokens == null)
+        return light;
+    }
+
+    /// <summary>True for a (normalised) name the wiki lists as a light source.</summary>
+    private static bool IsWikiName(string name)
+    {
+        bool wiki = name.Length > 0 && _wikiTokens.Contains(name);
+        if (RuleLog.IsOn())
         {
-            var tokens = new HashSet<string>();
-            foreach (string name in WikiNames)
-            {
-                tokens.Add(AttachCatalog.Normalize(name));
-            }
-
-            _wikiTokens = tokens;
+            ModLog.Every("LightSources.IsWikiName", RuleLog.StatusSeconds,
+                $"LightSources.IsWikiName: returns {wiki} for '{name}'");
         }
 
-        string prefab = AttachCatalog.Normalize(prefabName);
-        string shown = AttachCatalog.Normalize(shownName);
-
-        if (shown.Length > 0 && _wikiTokens.Contains(shown))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("LightSources.NameIsLight:123", RuleLog.StatusSeconds,
-                    $"LightSources.NameIsLight: returns true (line 123) - inputs (prefabName={prefabName}, " +
-                    $"shownName={shownName})");
-            }
-
-            return true;
-        }
-
-        if (prefab.Length > 0 && _wikiTokens.Contains(prefab))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("LightSources.NameIsLight:124", RuleLog.StatusSeconds,
-                    $"LightSources.NameIsLight: returns true (line 124) - inputs (prefabName={prefabName}, " +
-                    $"shownName={shownName})");
-            }
-
-            return true;
-        }
-
-        foreach (string word in NameWords)
-        {
-            if (prefab.Contains(word) || shown.Contains(word))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("LightSources.NameIsLight:127", RuleLog.StatusSeconds,
-                        $"LightSources.NameIsLight: returns true (line 127) - inputs (prefabName={prefabName}, " +
-                        $"shownName={shownName})");
-                }
-
-                return true;
-            }
-        }
-
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("LightSources.NameIsLight:128", RuleLog.StatusSeconds,
-                    $"LightSources.NameIsLight: returns false (line 128) - inputs (prefabName={prefabName}, " +
-                    $"shownName={shownName})");
-            }
-
-            return false;
-        }
+        return wiki;
     }
 }
