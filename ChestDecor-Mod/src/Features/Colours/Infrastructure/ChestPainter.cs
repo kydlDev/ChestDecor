@@ -1,6 +1,7 @@
 // ChestPainter.cs - the colours on a chest's materials (split from ChestDecorator, class-size rule): material ...
 
 using System.Collections.Generic;
+using System.Linq;
 using ChestDecor.Core;
 using ChestDecor.Features.Decoration.Infrastructure;
 using KydlCore.Common;
@@ -41,89 +42,108 @@ internal sealed class ChestPainter
     /// </summary>
     internal void Paint(IDictionary<string, PartColor> colors)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ChestPainter.Paint", RuleLog.StatusSeconds, $"ChestPainter.Paint(colors={colors})");
-        }
-
         var usedOriginals = new HashSet<Material>();
         // every original material is configured only once per call, however many renderers share it
         var replacements = new Dictionary<Material, Material>();
-
         foreach (ChestDecoratorRendererInfo info in _renderers)
         {
-            if (info.Renderer == null)
+            if (info.Renderer != null)
             {
-                continue;
+                info.Renderer.sharedMaterials = Recoloured(info, colors, replacements, usedOriginals);
             }
+        }
 
-            Material[] result = null;
-            for (int i = 0; i < info.Keys.Length; i++)
+        int freed = FreeUnused(usedOriginals);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestPainter.Paint", RuleLog.StatusSeconds,
+                $"ChestPainter.Paint: {_renderers.Count} renderer(s), {usedOriginals.Count} material(s) recoloured, " +
+                $"{freed} clone(s) freed");
+        }
+    }
+
+    /// <summary>
+    ///     The materials of one renderer with the recoloured ones in place (its original array when nothing changes).
+    ///     Notes every original that got a replacement in <paramref name="usedOriginals" />.
+    /// </summary>
+    private Material[] Recoloured(ChestDecoratorRendererInfo info, IDictionary<string, PartColor> colors,
+        Dictionary<Material, Material> replacements, HashSet<Material> usedOriginals)
+    {
+        Material[] result = null;
+        for (int i = 0; colors != null && i < info.Keys.Length; i++)
+        {
+            Material replacement = info.Keys[i] != null
+                ? ReplacementOf(info.Keys[i], info.Original[i], colors, replacements)
+                : null;
+            if (replacement != null)
             {
-                string key = info.Keys[i];
-                if (key == null || colors == null)
-                {
-                    continue;
-                }
-
-                Material original = info.Original[i];
-                if (!replacements.TryGetValue(original, out Material replacement))
-                {
-                    replacement = BuildReplacement(key, original, colors);
-                    replacements[original] = replacement;
-                }
-
-                if (replacement == null)
-                {
-                    continue;
-                }
-
-                usedOriginals.Add(original);
-                if (result == null)
-                {
-                    result = (Material[])info.Original.Clone();
-                }
-
+                usedOriginals.Add(info.Original[i]);
+                result ??= (Material[])info.Original.Clone();
                 result[i] = replacement;
             }
-
-            info.Renderer.sharedMaterials = result ?? info.Original;
         }
 
-        // free clones (and baked textures) that are no longer in use
-        List<Material> unused = null;
-        foreach (KeyValuePair<Material, Material> kv in _clones)
+        if (RuleLog.IsOn())
         {
-            if (usedOriginals.Contains(kv.Key))
+            ModLog.Every("ChestPainter.Recoloured", RuleLog.StatusSeconds,
+                $"ChestPainter.Recoloured: returns {(result != null ? "a recoloured" : "the original")} set - " +
+                $"{info.Renderer.name}");
+        }
+
+        return result ?? info.Original;
+    }
+
+    /// <summary>The replacement for <paramref name="original" />, built once per paint call.</summary>
+    private Material ReplacementOf(string key, Material original, IDictionary<string, PartColor> colors,
+        Dictionary<Material, Material> replacements)
+    {
+        if (!replacements.TryGetValue(original, out Material replacement))
+        {
+            replacement = BuildReplacement(key, original, colors);
+            replacements[original] = replacement;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestPainter.ReplacementOf", RuleLog.StatusSeconds,
+                $"ChestPainter.ReplacementOf: returns {replacement} for '{key}'");
+        }
+
+        return replacement;
+    }
+
+    /// <summary>Frees the clones (and baked textures) that are no longer in use. Returns how many.</summary>
+    private int FreeUnused(HashSet<Material> usedOriginals)
+    {
+        var unused = _clones.Keys.Where(k => !usedOriginals.Contains(k)).ToList();
+        foreach (Material key in unused)
+        {
+            if (_clones[key] != null)
             {
-                continue;
+                Object.Destroy(_clones[key]);
             }
 
-            (unused ?? (unused = new List<Material>())).Add(kv.Key);
-        }
-
-        if (unused != null)
-        {
-            foreach (Material key in unused)
+            _clones.Remove(key);
+            if (_baked.TryGetValue(key, out Texture2D baked))
             {
-                if (_clones[key] != null)
-                {
-                    Object.Destroy(_clones[key]);
-                }
-
-                _clones.Remove(key);
-
-                if (_baked.TryGetValue(key, out Texture2D baked))
-                {
-                    if (baked != null)
-                    {
-                        Object.Destroy(baked);
-                    }
-
-                    _baked.Remove(key);
-                }
+                FreeBaked(baked);
+                _baked.Remove(key);
             }
         }
+
+        ModLog.Verbose($"ChestPainter.FreeUnused: returns {unused.Count} - {_clones.Count} clone(s) still in use");
+        return unused.Count;
+    }
+
+    /// <summary>Destroys a baked texture (a missing one is fine).</summary>
+    private static void FreeBaked(Texture2D baked)
+    {
+        if (baked != null)
+        {
+            Object.Destroy(baked);
+        }
+
+        ModLog.Verbose($"ChestPainter.FreeBaked: freed {(baked != null ? baked.name : "nothing")}");
     }
 
     /// <summary>The recoloured material to show instead of <paramref name="original" />, or null to keep it.</summary>
@@ -137,48 +157,14 @@ internal sealed class ChestPainter
 
         if (_zones.TryGetValue(key, out ZoneMap map))
         {
-            PartColor? zone0 = null, zone1 = null;
-            if (colors.TryGetValue(ChestDecorator.ZoneKey(key, 0), out PartColor base0))
+            Material zoned = ZoneReplacement(key, original, map, colors);
+            if (RuleLog.IsOn())
             {
-                zone0 = base0;
+                ModLog.Every("ChestPainter.BuildReplacement:zones", RuleLog.StatusSeconds,
+                    $"ChestPainter.BuildReplacement: returns {zoned} - '{key}' has zones");
             }
 
-            if (colors.TryGetValue(ChestDecorator.ZoneKey(key, 1), out PartColor trim1))
-            {
-                zone1 = trim1;
-            }
-
-            // a colour stored under the material's own key (not a base / trim key) applies to the whole material
-            if (!zone0.HasValue && !zone1.HasValue && colors.TryGetValue(key, out PartColor whole))
-            {
-                zone0 = whole;
-                zone1 = whole;
-            }
-
-            if (!zone0.HasValue && !zone1.HasValue)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ChestPainter.BuildReplacement:97", RuleLog.StatusSeconds,
-                        $"ChestPainter.BuildReplacement: returns null (line 97) - inputs (key={key}, " +
-                        $"original={original}, colors={colors})");
-                }
-
-                return null;
-            }
-
-            Material zoneClone = GetClone(original);
-            ConfigureBaked(zoneClone, original, map, zone0, zone1);
-            {
-                Material returnedAt101 = zoneClone;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ChestPainter.BuildReplacement:101", RuleLog.StatusSeconds,
-                        $"ChestPainter.BuildReplacement: returns {returnedAt101} (line 101)");
-                }
-
-                return returnedAt101;
-            }
+            return zoned;
         }
 
         if (!colors.TryGetValue(key, out PartColor part))
@@ -205,6 +191,51 @@ internal sealed class ChestPainter
 
             return returnedAt108;
         }
+    }
+
+    /// <summary>
+    ///     The zoned (base / trim) replacement: the zone colours baked into a texture, or null when neither zone has a
+    ///     colour. A colour stored under the material's own key (not a base / trim key) applies to the whole material.
+    /// </summary>
+    private Material ZoneReplacement(string key, Material original, ZoneMap map,
+        IDictionary<string, PartColor> colors)
+    {
+        PartColor? zone0 = ColorOf(colors, ChestDecorator.ZoneKey(key, 0));
+        PartColor? zone1 = ColorOf(colors, ChestDecorator.ZoneKey(key, 1));
+        if (!zone0.HasValue && !zone1.HasValue)
+        {
+            zone0 = ColorOf(colors, key);
+            zone1 = zone0;
+        }
+
+        Material clone = null;
+        if (zone0.HasValue || zone1.HasValue)
+        {
+            clone = GetClone(original);
+            ConfigureBaked(clone, original, map, zone0, zone1);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestPainter.ZoneReplacement", RuleLog.StatusSeconds,
+                $"ChestPainter.ZoneReplacement: returns {clone} - '{key}' base {zone0.HasValue}, " +
+                $"trim {zone1.HasValue}");
+        }
+
+        return clone;
+    }
+
+    /// <summary>The colour stored under <paramref name="key" />, or null.</summary>
+    private static PartColor? ColorOf(IDictionary<string, PartColor> colors, string key)
+    {
+        PartColor? found = colors.TryGetValue(key, out PartColor c) ? c : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestPainter.ColorOf", RuleLog.StatusSeconds,
+                $"ChestPainter.ColorOf: returns {(found.HasValue ? found.Value.ToString() : "null")} for '{key}'");
+        }
+
+        return found;
     }
 
     /// <summary>Bakes the zone colours into a texture of its own and puts it on the clone.</summary>
@@ -236,15 +267,11 @@ internal sealed class ChestPainter
             _baked[original] = texture;
         }
 
-        if (_bakeBuffer == null || _bakeBuffer.Length != map.Pixels.Length)
-        {
-            _bakeBuffer = new Color32[map.Pixels.Length];
-        }
-
+        Color32[] buffer = BakeBuffer(map.Pixels.Length);
         Color originalColor = original.GetColor(ChestDecorator.ColorProperty);
-        map.Bake(zone0, zone1, new Color(originalColor.r, originalColor.g, originalColor.b, 1f), _bakeBuffer);
+        map.Bake(zone0, zone1, new Color(originalColor.r, originalColor.g, originalColor.b, 1f), buffer);
 
-        texture.SetPixels32(_bakeBuffer);
+        texture.SetPixels32(buffer);
         texture.Apply(true, false);
 
         clone.SetTexture(ChestDecorator.MainTexProperty, texture);
@@ -282,8 +309,29 @@ internal sealed class ChestPainter
             // (re)store the real texture, the clone may have been in Full mode before
             clone.SetTexture(ChestDecorator.MainTexProperty, originalTex);
         }
+        else
+        {
+            // no texture slot: the colour alone tints the material
+        }
 
         clone.SetColor(ChestDecorator.ColorProperty, new Color(rgb.r, rgb.g, rgb.b, alpha));
+    }
+
+    /// <summary>The one shared bake buffer, grown to <paramref name="length" /> pixels when needed.</summary>
+    private static Color32[] BakeBuffer(int length)
+    {
+        if (_bakeBuffer == null || _bakeBuffer.Length != length)
+        {
+            _bakeBuffer = new Color32[length];
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChestPainter.BakeBuffer", RuleLog.StatusSeconds,
+                $"ChestPainter.BakeBuffer: returns {_bakeBuffer.Length} pixel(s)");
+        }
+
+        return _bakeBuffer;
     }
 
     private Material GetClone(Material original)
