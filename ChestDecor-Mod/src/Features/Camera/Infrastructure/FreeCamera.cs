@@ -393,7 +393,7 @@ internal static class FreeCamera
             ModLog.Info(
                 $"FreeCamera: no free spot 1 m or more from the chest (walls / ceiling / floor too close) - the game " +
                 $"camera stays (zoom={zoom}, yaw={yaw}, pitch={pitch})");
-            ChestDecorUI.Toast("No room for the camera around this chest.");
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_no_camera_room"));
             _engaged = false;
             {
                 if (RuleLog.IsOn())

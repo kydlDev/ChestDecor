@@ -16,11 +16,20 @@ namespace ChestDecor;
 /// </summary>
 internal sealed class PositionPage : IPositionActions
 {
+    private const int PositionAxes = 3; // axes 0..2: left / right, up / down, front / back (metres)
+    private const int TiltAxis = 3;
+    private const int TurnAxis = 4;
+    private const int RollAxis = 5;
+    private const int XAxis = 0;
+    private const int YAxis = 1;
+    private const int ZAxis = 2;
+    private const float FullTurn = 360f;
+
     private static PositionPage _page;
 
-    internal static int SelectedIndex;
-
     private PositionView _view;
+
+    internal static int SelectedIndex { get; set; }
     private static ChestDecorator Decor => ChestDecorUI.Decor;
     internal static bool HasSelection => SelectedIndex >= 0 && SelectedIndex < ChestDecorUI.WorkAtt.Count;
 
@@ -68,43 +77,8 @@ internal sealed class PositionPage : IPositionActions
         }
 
         ChestAttachment a = ChestDecorUI.WorkAtt[SelectedIndex];
-        if (axis < 3)
-        {
-            // keep the item's middle within 10 cm of the chest surface, outside or inside (see PlacementLimits)
-            Vector3 moved = a.Position;
-            moved[axis] = value;
-            a.Position = PlacementLimits.Clamp(moved, Decor.LocalBounds, axis, a.Position);
-            for (int k = 0; k < 3; k++)
-            {
-                if (k != axis || !Mathf.Approximately(a.Position[k], value))
-                {
-                    _view.SetValue(k, a.Position[k]);
-                }
-            }
-
-            if (!Mathf.Approximately(a.Position[axis], value))
-            {
-                ModLog.Verbose("PositionPage: axis " + axis + " stopped at " + a.Position[axis].ToString("0.000") +
-                               " m by the placement limit (asked " + value.ToString("0.000") + ")");
-            }
-        }
-        else
-        {
-            switch (axis)
-            {
-                case 3: a.Euler = new Vector3(value, a.Euler.y, a.Euler.z); break;
-                case 4: a.Euler = new Vector3(a.Euler.x, value, a.Euler.z); break;
-                case 5: a.Euler = new Vector3(a.Euler.x, a.Euler.y, value); break;
-                default: a.Scale = Mathf.Clamp(value, ChestAttachment.MinScale, ChestAttachment.MaxScale); break;
-            }
-
-            // the item turns / grows around its middle and the limits are measured from the middle: position and ranges
-            // stay as they are
-            ModLog.Verbose("PositionPage: item " + SelectedIndex + " " +
-                           (axis == 6 ? "size " + a.Scale.ToString("0.00") : "rotation " + a.Euler.ToString("F0")) +
-                           ", position unchanged " + a.Position.ToString("F3"));
-        }
-
+        bool asked = axis < PositionAxes ? MoveAlong(a, axis, value) : TurnOrSize(a, axis, value);
+        ModLog.Verbose($"PositionPage.Slider: axis {axis} -> {value:0.000}, applied as asked={asked}");
         Decor.ShowAttachments(ChestDecorUI.WorkAtt);
         ShowStatus();
     }
@@ -128,12 +102,12 @@ internal sealed class PositionPage : IPositionActions
             ChestDecorUI.SavedAtt = ChestAttachment.CloneList(ChestDecorUI.WorkAtt);
             ModLog.Verbose("PositionPage: positions of " + ChestDecorUI.SavedAtt.Count + " item(s) saved");
             ShowStatus();
-            ChestDecorUI.Toast("Positions saved");
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_positions_saved"));
         }
         else
         {
             ModLog.Warn($"PositionPage: saving the positions failed ({ChestDecorUI.WorkAtt.Count} attachment(s))");
-            ChestDecorUI.Toast("Could not save the positions.");
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_positions_failed"));
         }
     }
 
@@ -180,6 +154,67 @@ internal sealed class PositionPage : IPositionActions
         ModLog.Verbose("PositionPage: item " + SelectedIndex + " reset to its default place");
         RefreshSliders();
         ShowStatus();
+    }
+
+    /// <summary>
+    ///     Moves the item along one of the three position axes, kept within 10 cm of the chest surface (see
+    ///     PlacementLimits); the other position sliders follow when the limit moved them. Expected outcome: returns
+    ///     whether the item reached the asked value.
+    /// </summary>
+    private bool MoveAlong(ChestAttachment a, int axis, float value)
+    {
+        Vector3 moved = a.Position;
+        moved[axis] = value;
+        a.Position = PlacementLimits.Clamp(moved, Decor.LocalBounds, axis, a.Position);
+        for (int k = 0; k < PositionAxes; k++)
+        {
+            if (k != axis || !Mathf.Approximately(a.Position[k], value))
+            {
+                _view.SetValue(k, a.Position[k]);
+            }
+        }
+
+        bool reached = Mathf.Approximately(a.Position[axis], value);
+        if (!reached)
+        {
+            ModLog.Verbose("PositionPage: axis " + axis + " stopped at " + a.Position[axis].ToString("0.000") +
+                           " m by the placement limit (asked " + value.ToString("0.000") + ")");
+        }
+
+        ModLog.Verbose($"PositionPage.MoveAlong: returns {reached} - axis={axis}, position {a.Position:F3}");
+        return reached;
+    }
+
+    /// <summary>
+    ///     Tilt, turn, roll or size. The item turns / grows around its middle and the limits are measured from the
+    ///     middle: position and ranges stay as they are. Expected outcome: returns whether the value was applied
+    ///     unclamped (only the size can be clamped).
+    /// </summary>
+    private static bool TurnOrSize(ChestAttachment a, int axis, float value)
+    {
+        Vector3 e = a.Euler;
+        bool asked = true;
+        if (axis == TiltAxis)
+        {
+            a.Euler = new Vector3(value, e.y, e.z);
+        }
+        else if (axis == TurnAxis)
+        {
+            a.Euler = new Vector3(e.x, value, e.z);
+        }
+        else if (axis == RollAxis)
+        {
+            a.Euler = new Vector3(e.x, e.y, value);
+        }
+        else
+        {
+            a.Scale = Mathf.Clamp(value, ChestAttachment.MinScale, ChestAttachment.MaxScale);
+            asked = Mathf.Approximately(a.Scale, value);
+        }
+
+        ModLog.Verbose("PositionPage: item " + SelectedIndex + " size " + a.Scale.ToString("0.00") + ", rotation " +
+                       a.Euler.ToString("F0") + ", position unchanged " + a.Position.ToString("F3"));
+        return asked;
     }
 
     /// The window is opening: the first item is selected.
@@ -303,15 +338,15 @@ internal sealed class PositionPage : IPositionActions
         for (int k = 0; k < PositionView.Axes; k++)
         {
             float min, max;
-            if (k < 3)
+            if (k < PositionAxes)
             {
                 min = PlacementLimits.Low(b, k);
                 max = PlacementLimits.High(b, k);
             } // the item's middle: 10 cm outside each side
-            else if (k < 6)
+            else if (k <= RollAxis)
             {
                 min = 0f;
-                max = 360f;
+                max = FullTurn;
             }
             else
             {
@@ -327,8 +362,8 @@ internal sealed class PositionPage : IPositionActions
         {
             ModLog.Verbose("PositionPage: sliders for item " + SelectedIndex + " ('" +
                            ChestDecorUI.WorkAtt[SelectedIndex].Prefab + "'), chest bounds " +
-                           b.size.ToString("F2") + " m, middle ranges x " + Range(b, 0) + ", y " + Range(b, 1) +
-                           ", z " + Range(b, 2) +
+                           b.size.ToString("F2") + " m, middle ranges x " + Range(b, XAxis) + ", y " + Range(b, YAxis) +
+                           ", z " + Range(b, ZAxis) +
                            " (the same at every rotation and size), position " +
                            ChestDecorUI.WorkAtt[SelectedIndex].Position.ToString("F3"));
         }
@@ -384,97 +419,33 @@ internal sealed class PositionPage : IPositionActions
 
     private static float ValueOf(ChestAttachment a, int axis)
     {
+        float value;
+        if (axis < PositionAxes)
+        {
+            value = a.Position[axis];
+        }
+        else if (axis <= RollAxis)
+        {
+            value = Wrap360(a.Euler[axis - PositionAxes]);
+        }
+        else
+        {
+            value = a.Scale;
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PositionPage.ValueOf", RuleLog.StatusSeconds, $"PositionPage.ValueOf(a={a}, axis={axis})");
+            ModLog.Every("PositionPage.ValueOf", RuleLog.StatusSeconds,
+                $"PositionPage.ValueOf: returns {value} - axis={axis}, item={a}");
         }
 
-        switch (axis)
-        {
-            case 0:
-            {
-                float returnedAt107 = a.Position.x;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PositionPage.ValueOf:107", RuleLog.StatusSeconds,
-                        $"PositionPage.ValueOf: returns {returnedAt107} (line 107)");
-                }
-
-                return returnedAt107;
-            }
-            case 1:
-            {
-                float returnedAt108 = a.Position.y;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PositionPage.ValueOf:108", RuleLog.StatusSeconds,
-                        $"PositionPage.ValueOf: returns {returnedAt108} (line 108)");
-                }
-
-                return returnedAt108;
-            }
-            case 2:
-            {
-                float returnedAt109 = a.Position.z;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PositionPage.ValueOf:109", RuleLog.StatusSeconds,
-                        $"PositionPage.ValueOf: returns {returnedAt109} (line 109)");
-                }
-
-                return returnedAt109;
-            }
-            case 3:
-            {
-                float returnedAt110 = Wrap360(a.Euler.x);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PositionPage.ValueOf:110", RuleLog.StatusSeconds,
-                        $"PositionPage.ValueOf: returns {returnedAt110} (line 110)");
-                }
-
-                return returnedAt110;
-            }
-            case 4:
-            {
-                float returnedAt111 = Wrap360(a.Euler.y);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PositionPage.ValueOf:111", RuleLog.StatusSeconds,
-                        $"PositionPage.ValueOf: returns {returnedAt111} (line 111)");
-                }
-
-                return returnedAt111;
-            }
-            case 5:
-            {
-                float returnedAt112 = Wrap360(a.Euler.z);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PositionPage.ValueOf:112", RuleLog.StatusSeconds,
-                        $"PositionPage.ValueOf: returns {returnedAt112} (line 112)");
-                }
-
-                return returnedAt112;
-            }
-            default:
-            {
-                float returnedAt113 = a.Scale;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PositionPage.ValueOf:113", RuleLog.StatusSeconds,
-                        $"PositionPage.ValueOf: returns {returnedAt113} (line 113)");
-                }
-
-                return returnedAt113;
-            }
-        }
+        return value;
     }
 
     private static float Wrap360(float degrees)
     {
-        float d = degrees % 360f;
-        float returnedAt449 = d < 0f ? d + 360f : d;
+        float d = degrees % FullTurn;
+        float returnedAt449 = d < 0f ? d + FullTurn : d;
         if (RuleLog.IsOn())
         {
             ModLog.Every("PositionPage.Wrap360:449", RuleLog.StatusSeconds,

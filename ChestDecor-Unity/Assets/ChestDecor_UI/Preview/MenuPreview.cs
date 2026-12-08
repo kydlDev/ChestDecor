@@ -81,12 +81,12 @@ namespace ChestDecor.Ui
 
         void ShowFilters()
         {
-            var f = new List<KeyValuePair<string, string>>();
+            var f = new List<AttachFilter>();
             string[] ids = { "all", "trophy", "trader", "produce", "drop", "food", "ammo", "weapon", "armor", "decor" };
             foreach (var id in ids)
-                f.Add(new KeyValuePair<string, string>(id, UiText.English("chestdecor_filter_" + id)));
+                f.Add(new AttachFilter(id, UiText.English("chestdecor_filter_" + id)));
             if (kyItems)
-                f.Add(new KeyValuePair<string, string>("kyitems", UiText.English("chestdecor_filter_kyitems")));
+                f.Add(new AttachFilter("kyitems", UiText.English("chestdecor_filter_kyitems")));
             _attach.ShowFilters(f, _filter);
         }
 

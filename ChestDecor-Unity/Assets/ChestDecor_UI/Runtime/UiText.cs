@@ -50,12 +50,43 @@ internal static class UiText
         { "chestdecor_search", "Search" },
         { "chestdecor_no_items", "No items" },
         { "chestdecor_page", "{0} / {1}" },
+        { "chestdecor_page_prev", "<" },
+        { "chestdecor_page_next", ">" },
         { "chestdecor_attach", "Attach" },
         { "chestdecor_attached_count", "Attached to this chest: {0} / {1}" },
         { "chestdecor_full", "This chest is full ({0} / {1}). Remove one in the Position tab." },
         { "chestdecor_note_attach1", "Attaching pays the cost and saves immediately. Move items in the Position tab." },
         { "chestdecor_note_attach2", "Costs use your inventory and, with crafting-from-storage mods, nearby chests." },
         { "chestdecor_note_attach3", "Listed: things you can craft or build, plus the items in the filters above." },
+        // toasts (short on-screen messages)
+        { "chestdecor_toast_no_camera_room", "No room for the camera around this chest." },
+        { "chestdecor_toast_remove_failed", "Could not remove the attachment." },
+        {
+            "chestdecor_toast_removed_no_refund",
+            "Removed {0}. Its cost was not recorded and the item no longer exists, so nothing could be returned."
+        },
+        { "chestdecor_toast_removed", "Removed {0}" },
+        {
+            "chestdecor_toast_refund_kept",
+            "Could not return all materials for {0}. It stays on the chest; remove it again to retry."
+        },
+        { "chestdecor_toast_refund_incomplete", "Could not return all materials for {0}." },
+        { "chestdecor_toast_chest_full", "This chest can't hold more attachments." },
+        { "chestdecor_toast_pay_failed", "Could not pay for {0}." },
+        { "chestdecor_toast_attach_failed", "Could not attach to the chest." },
+        { "chestdecor_toast_attached", "Attached {0}" },
+        { "chestdecor_toast_ui_not_ready", "Chest Decor: UI is not available yet." },
+        { "chestdecor_toast_all_off", "Chest Decor: colours and attachments are both switched off in the settings." },
+        { "chestdecor_toast_open_failed", "Chest Decor: the window could not be opened." },
+        { "chestdecor_toast_taken_over", "Another player has taken over this chest. Unsaved changes were dropped." },
+        {
+            "chestdecor_toast_changed_elsewhere",
+            "The chest was changed by someone else. The list was reloaded; nothing was done."
+        },
+        { "chestdecor_toast_colours_saved", "Chest colours saved" },
+        { "chestdecor_toast_colours_failed", "Could not save the chest colours." },
+        { "chestdecor_toast_positions_saved", "Positions saved" },
+        { "chestdecor_toast_positions_failed", "Could not save the positions." },
         // position
         { "chestdecor_attached_items", "Attached items" },
         { "chestdecor_nothing_attached", "Nothing attached yet. Use the \"Attach items\" tab." },

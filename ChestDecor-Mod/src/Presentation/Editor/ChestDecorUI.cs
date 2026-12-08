@@ -29,8 +29,8 @@ internal static class ChestDecorUI
     private static float _nextBeat, _nextDistanceLog;
 
     // attachments of the open chest: what is saved, and what is shown (saved + unsaved position edits)
-    internal static List<ChestAttachment> SavedAtt = new();
-    internal static List<ChestAttachment> WorkAtt = new();
+    internal static List<ChestAttachment> SavedAtt { get; set; } = new();
+    internal static List<ChestAttachment> WorkAtt { get; set; } = new();
 
     /// The chest the window is open for (null while closed). For the pages.
     internal static ChestDecorator Decor { get; private set; }
@@ -193,7 +193,7 @@ internal static class ChestDecorUI
 
         if (KyUi.Root == null)
         {
-            Toast("Chest Decor: UI is not available yet.");
+            Toast(T("chestdecor_toast_ui_not_ready"));
             ModLog.Warn(
                 $"ChestDecorUI: the Core UI root is missing - window not opened (colours on={ModSettings.ColoursOn}, " +
                 $"attachments on={ModSettings.AttachmentsOn})");
@@ -205,7 +205,7 @@ internal static class ChestDecorUI
                 ModSettings.AttachmentsOn); // a switched-off functionality has no page (PROJECT_RULES 11)
         if (Functions.FirstPage(pages) < 0)
         {
-            Toast("Chest Decor: colours and attachments are both switched off in the settings.");
+            Toast(T("chestdecor_toast_all_off"));
             ModLog.Verbose(
                 $"ChestDecorUI: no page is on ([Colours] / [Attachments] Enable off) - window not opened (colours " +
                 $"on={ModSettings.ColoursOn}, attachments on={ModSettings.AttachmentsOn})");
@@ -276,7 +276,7 @@ internal static class ChestDecorUI
         {
             ModLog.Warn("Could not open the Chest Decor window: " + e);
             Teardown(decor);
-            Toast("Chest Decor: the window could not be opened.");
+            Toast(T("chestdecor_toast_open_failed"));
         }
     }
 
@@ -451,7 +451,7 @@ internal static class ChestDecorUI
             _nextBeat = Time.unscaledTime + ChestDecorator.LockHeartbeatSeconds;
             if (!Decor.Heartbeat())
             {
-                Toast("Another player has taken over this chest. Unsaved changes were dropped.");
+                Toast(T("chestdecor_toast_taken_over"));
                 ModLog.Info(
                     $"ChestDecorUI: editor lock taken over by another player - window closed, unsaved changes " +
                     $"dropped (chest={(Decor != null ? Decor.name : "none")})");
@@ -553,7 +553,7 @@ internal static class ChestDecorUI
         Decor.ShowAttachments(WorkAtt);
         AttachPage.RefreshRows();
         PositionPage.Refresh();
-        Toast("The chest was changed by someone else. The list was reloaded; nothing was done.");
+        Toast(T("chestdecor_toast_changed_elsewhere"));
         {
             bool returnedAt251 = same;
             if (RuleLog.IsOn())
