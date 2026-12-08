@@ -20,35 +20,46 @@ namespace ChestDecor;
 ///     clustering on brightness and colourfulness (wood is brown and colourful, iron is grey), and is only accepted if
 ///     the two clusters are clearly separate; otherwise the texture stays one part.
 /// </summary>
-internal class ZoneMap
+internal sealed class ZoneMap
 {
     private const int MaxSize = 512;
     private const float ChromaWeight = 2.5f; // colourfulness counts this much more than brightness
-    private const float MinSeparation = 0.25f; // min distance between the two cluster centres
-    private const float MinSeparationRatio = 3f; // centre distance / typical spread inside a cluster
-    private const float MinShare = 0.03f; // smaller cluster must cover at least this much
+    private const int MinSolidTexels = 64; // fewer opaque texels: too small to split
+    private const int MinOpaqueAlpha = 26; // ~10 %: (nearly) transparent texels are ignored
+    private const float ByteMax = 255f;
+    private const int Levels = 256; // 8-bit brightness levels
+    private const int LumaR = 54; // Rec. 709 luma weights in 1/256
+    private const int LumaG = 183;
+    private const int LumaB = 19;
+    private const int LumaShift = 8;
+    private const double FlatLuma = 0.004; // a zone this dark has no brightness detail to keep
+    private const double MinGainMean = 0.01;
+    private const double MinZoneWeight = 1e-3;
+    private const float MinBakeWeight = 0.001f; // a zone weighing less than this is not computed for the texel
+    private const int ZoneCount = 2;
+    private const float HalfStep = 0.5f; // rounds to the nearest byte
 
     private static readonly Dictionary<int, ZoneMap> Cache = new();
 
     /// <summary>Average original colour of each zone (a good starting colour for the picker).</summary>
-    public readonly Color[] Average = new Color[2];
+    internal readonly Color[] Average = new Color[ZoneCount];
 
-    private readonly float[][] _curve = new float[2][]; // Full colour: brightness response per zone
-    private readonly float[] _gain = new float[2]; // Full colour: colour multiplier per zone
-    public int Height;
-    public Color32[] Pixels;
-
-    public string TextureName;
-    public int Width;
-
-    /// <summary>1 = could not be split, 2 = split into base (0) and trim (1).</summary>
-    public int Zones = 1;
+    private readonly float[][] _curve = new float[ZoneCount][]; // Full colour: brightness response per zone
+    private readonly float[] _gain = new float[ZoneCount]; // Full colour: colour multiplier per zone
 
     private byte[] _luma; // 8 bit brightness per pixel
     private float[] _w1; // membership of zone 1 (zone 0 = 1 - w1)
+    internal int Height { get; private set; }
+    internal Color32[] Pixels { get; private set; }
+
+    internal string TextureName { get; private set; }
+    internal int Width { get; private set; }
+
+    /// <summary>1 = could not be split, 2 = split into base (0) and trim (1).</summary>
+    internal int Zones { get; private set; } = 1;
 
     /// <summary>Forgets every analysed texture (the world was left, or the plugin is being unloaded).</summary>
-    public static void Clear()
+    internal static void Clear()
     {
         int was = Cache.Count;
         Cache.Clear();
@@ -59,7 +70,7 @@ internal class ZoneMap
     }
 
     /// <summary>Returns the 2-zone split of this texture, or null if it is a single part / can't be read.</summary>
-    public static ZoneMap TryGetSplit(Texture source)
+    internal static ZoneMap TryGetSplit(Texture source)
     {
         var tex = source as Texture2D;
         if (tex == null)
@@ -89,7 +100,7 @@ internal class ZoneMap
         }
 
         {
-            ZoneMap returnedAt71 = map != null && map.Zones == 2 ? map : null;
+            ZoneMap returnedAt71 = map != null && map.Zones == ZoneCount ? map : null;
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"ZoneMap.TryGetSplit: returns {returnedAt71} (line 71)");
@@ -104,310 +115,102 @@ internal class ZoneMap
 
     private static ZoneMap Build(Texture2D tex)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ZoneMap.Build", RuleLog.StatusSeconds, $"ZoneMap.Build(tex={tex})");
-        }
-
         Color32[] pixels = NeutralTextures.ReadPixels(tex, MaxSize, out int w, out int h);
         var map = new ZoneMap { TextureName = tex.name, Width = w, Height = h, Pixels = pixels };
-
         int n = pixels.Length;
-        byte[] luma = new byte[n];
         float[] fx = new float[n]; // feature 1: brightness
         float[] fy = new float[n]; // feature 2: colourfulness (weighted)
         bool[] solid = new bool[n];
-        int solidCount = 0;
-        double meanX = 0, meanY = 0;
+        map._luma = ReadFeatures(pixels, fx, fy, solid);
 
-        for (int i = 0; i < n; i++)
+        SplitResult split = TwoMeansSplit.Cluster(fx, fy, solid);
+        if (split.SolidCount < MinSolidTexels)
+        {
+            Finish(map, "texture too small / transparent (" + split.SolidCount + " opaque texels)", null);
+        }
+        else if (!TwoMeansSplit.IsClear(split))
+        {
+            Finish(map, "no clear second region (" + split + ")", null);
+        }
+        else
+        {
+            float[] w1 = TwoMeansSplit.Membership(fx, fy, split);
+            map._w1 = w1;
+            SplitZones(map, solid, w1, split);
+        }
+
+        ModLog.Verbose($"ZoneMap.Build: returns '{map.TextureName}' {w}x{h} with {map.Zones} zone(s) - {split}");
+        return map;
+    }
+
+    /// <summary>
+    ///     Fills brightness and colourfulness per texel and marks the opaque ones. Expected outcome: returns the 8-bit
+    ///     brightness per texel.
+    /// </summary>
+    private static byte[] ReadFeatures(Color32[] pixels, float[] fx, float[] fy, bool[] solid)
+    {
+        byte[] luma = new byte[pixels.Length];
+        int opaque = 0;
+        for (int i = 0; i < pixels.Length; i++)
         {
             Color32 p = pixels[i];
-            int l = (54 * p.r + 183 * p.g + 19 * p.b) >> 8;
+            int l = (LumaR * p.r + LumaG * p.g + LumaB * p.b) >> LumaShift;
             luma[i] = (byte)l;
-            fx[i] = l / 255f;
+            fx[i] = l / ByteMax;
             int hi = Mathf.Max(p.r, Mathf.Max(p.g, p.b));
             int lo = Mathf.Min(p.r, Mathf.Min(p.g, p.b));
-            fy[i] = (hi - lo) / 255f * ChromaWeight;
-
-            if (p.a < 26)
-            {
-                continue; // ignore (nearly) transparent texels
-            }
-
-            solid[i] = true;
-            solidCount++;
-            meanX += fx[i];
-            meanY += fy[i];
+            fy[i] = (hi - lo) / ByteMax * ChromaWeight;
+            solid[i] = p.a >= MinOpaqueAlpha;
+            opaque += solid[i] ? 1 : 0;
         }
 
-        map._luma = luma;
+        ModLog.Verbose($"ZoneMap.ReadFeatures: returns {luma.Length} brightness value(s), {opaque} opaque");
+        return luma;
+    }
 
-        if (solidCount < 64)
+    /// <summary>
+    ///     Average colour and Full colour brightness response per zone. Expected outcome: returns whether both zones
+    ///     got texels (the map then has 2 zones).
+    /// </summary>
+    private static bool SplitZones(ZoneMap map, bool[] solid, float[] w1, SplitResult split)
+    {
+        var stats = new ZoneStats[ZoneCount];
+        for (int z = 0; z < ZoneCount; z++)
         {
-            Finish(map, "texture too small / transparent", null);
-            {
-                ZoneMap returnedAt113 = map;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ZoneMap.Build:113", RuleLog.StatusSeconds,
-                        $"ZoneMap.Build: returns {returnedAt113} (line 113)");
-                }
-
-                return returnedAt113;
-            }
+            stats[z] = new ZoneStats();
         }
 
-        meanX /= solidCount;
-        meanY /= solidCount;
-
-        // farthest-first initial cluster centres
-        int ia = -1, ib = -1;
-        float best = -1f;
-        for (int i = 0; i < n; i++)
+        for (int i = 0; i < solid.Length; i++)
         {
-            if (!solid[i])
+            if (solid[i])
             {
-                continue;
-            }
-
-            float d = Sq(fx[i] - (float)meanX) + Sq(fy[i] - (float)meanY);
-            if (d > best)
-            {
-                best = d;
-                ia = i;
+                stats[0].Add(map.Pixels[i], map._luma[i], 1.0 - w1[i]);
+                stats[1].Add(map.Pixels[i], map._luma[i], w1[i]);
             }
         }
 
-        float ax = fx[ia], ay = fy[ia];
-
-        best = -1f;
-        for (int i = 0; i < n; i++)
+        for (int z = 0; z < ZoneCount; z++)
         {
-            if (!solid[i])
+            if (stats[z].Weight < MinZoneWeight)
             {
-                continue;
+                Finish(map, "a region ended up empty (" + split + ")", null);
+                ModLog.Verbose($"ZoneMap.SplitZones: returns false - zone {z} weight {stats[z].Weight}");
+                return false;
             }
 
-            float d = Sq(fx[i] - ax) + Sq(fy[i] - ay);
-            if (d > best)
-            {
-                best = d;
-                ib = i;
-            }
+            map.Average[z] = stats[z].Average();
+            map._curve[z] = stats[z].Curve(out float gain);
+            map._gain[z] = gain;
         }
 
-        float bx = fx[ib], by = fy[ib];
-
-        // Lloyd iterations
-        for (int iter = 0; iter < 20; iter++)
-        {
-            double sax = 0, say = 0, sbx = 0, sby = 0;
-            int na = 0, nb = 0;
-            for (int i = 0; i < n; i++)
-            {
-                if (!solid[i])
-                {
-                    continue;
-                }
-
-                float da = Sq(fx[i] - ax) + Sq(fy[i] - ay);
-                float db = Sq(fx[i] - bx) + Sq(fy[i] - by);
-                if (da <= db)
-                {
-                    sax += fx[i];
-                    say += fy[i];
-                    na++;
-                }
-                else
-                {
-                    sbx += fx[i];
-                    sby += fy[i];
-                    nb++;
-                }
-            }
-
-            if (na == 0 || nb == 0)
-            {
-                break;
-            }
-
-            float nax = (float)(sax / na), nay = (float)(say / na);
-            float nbx = (float)(sbx / nb), nby = (float)(sby / nb);
-            float moved = Mathf.Abs(nax - ax) + Mathf.Abs(nay - ay) + Mathf.Abs(nbx - bx) + Mathf.Abs(nby - by);
-            ax = nax;
-            ay = nay;
-            bx = nbx;
-            by = nby;
-            if (moved < 1e-4f)
-            {
-                break;
-            }
-        }
-
-        // quality of the split
-        double within = 0;
-        int countA = 0, countB = 0;
-        for (int i = 0; i < n; i++)
-        {
-            if (!solid[i])
-            {
-                continue;
-            }
-
-            float da = Sq(fx[i] - ax) + Sq(fy[i] - ay);
-            float db = Sq(fx[i] - bx) + Sq(fy[i] - by);
-            if (da <= db)
-            {
-                countA++;
-                within += da;
-            }
-            else
-            {
-                countB++;
-                within += db;
-            }
-        }
-
-        within = Math.Sqrt(within / solidCount);
-
-        float dx = bx - ax;
-        float dy = by - ay;
-        float separation = Mathf.Sqrt(dx * dx + dy * dy);
-        float ratio = (float)(separation / Math.Max(within, 1e-4));
-        float minShare = Mathf.Min(countA, countB) / (float)solidCount;
-        string stats = $"separation {separation:F2}, ratio {ratio:F1}, smaller share {minShare:P0}";
-
-        if (separation < MinSeparation || ratio < MinSeparationRatio || minShare < MinShare)
-        {
-            Finish(map, "no clear second region (" + stats + ")", null);
-            {
-                ZoneMap returnedAt184 = map;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ZoneMap.Build:184", RuleLog.StatusSeconds,
-                        $"ZoneMap.Build: returns {returnedAt184} (line 184)");
-                }
-
-                return returnedAt184;
-            }
-        }
-
-        // zone 0 = larger cluster
-        if (countA < countB)
-        {
-            (ax, bx) = (bx, ax);
-            (ay, by) = (by, ay);
-            dx = bx - ax;
-            dy = by - ay;
-        }
-
-        // soft membership along the axis between the two centres
-        float d2 = dx * dx + dy * dy;
-        float[] w1 = new float[n];
-        for (int i = 0; i < n; i++)
-        {
-            float t = ((fx[i] - ax) * dx + (fy[i] - ay) * dy) / d2;
-            w1[i] = Smooth(0.35f, 0.65f, t);
-        }
-
-        map._w1 = w1;
-
-        // per zone: average colour + Full colour brightness response
-        double[][] hist = new[] { new double[256], new double[256] };
-        double[] sumR = new double[2];
-        double[] sumG = new double[2];
-        double[] sumB = new double[2];
-        double[] weight = new double[2];
-        for (int i = 0; i < n; i++)
-        {
-            if (!solid[i])
-            {
-                continue;
-            }
-
-            Color32 p = pixels[i];
-            for (int z = 0; z < 2; z++)
-            {
-                double wz = z == 0 ? 1.0 - w1[i] : w1[i];
-                hist[z][luma[i]] += wz;
-                sumR[z] += wz * p.r;
-                sumG[z] += wz * p.g;
-                sumB[z] += wz * p.b;
-                weight[z] += wz;
-            }
-        }
-
-        for (int z = 0; z < 2; z++)
-        {
-            if (weight[z] < 1e-3)
-            {
-                Finish(map, "a region ended up empty (" + stats + ")", null);
-                {
-                    ZoneMap returnedAt232 = map;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ZoneMap.Build:232", RuleLog.StatusSeconds,
-                            $"ZoneMap.Build: returns {returnedAt232} (line 232)");
-                    }
-
-                    return returnedAt232;
-                }
-            }
-
-            map.Average[z] = new Color(
-                (float)(sumR[z] / weight[z] / 255.0),
-                (float)(sumG[z] / weight[z] / 255.0),
-                (float)(sumB[z] / weight[z] / 255.0), 1f);
-
-            double lumaSum = 0;
-            for (int b = 0; b < 256; b++)
-            {
-                lumaSum += hist[z][b] * (b / 255.0);
-            }
-
-            double meanLuma = lumaSum / weight[z];
-            bool flat = meanLuma < 0.004;
-
-            float[] curve = new float[256];
-            double gSum = 0;
-            for (int b = 0; b < 256; b++)
-            {
-                float g;
-                if (flat)
-                {
-                    g = 1f / (1f + NeutralTextures.Knee);
-                }
-                else
-                {
-                    float x = (float)(b / 255.0 / meanLuma);
-                    g = x / (x + NeutralTextures.Knee);
-                }
-
-                curve[b] = g;
-                gSum += hist[z][b] * g;
-            }
-
-            double gMean = gSum / weight[z];
-            map._curve[z] = curve;
-            map._gain[z] = gMean > 0.01 ? Mathf.Clamp((float)(1.0 / gMean), 1f, NeutralTextures.MaxGain) : 1f;
-        }
-
-        map.Zones = 2;
+        map.Zones = ZoneCount;
+        int solidCount = split.SolidCount;
         Finish(map,
-            $"split into 2 parts ({stats}; base {weight[0] / solidCount:P0} avg " +
+            $"split into 2 parts ({split}; base {stats[0].Weight / solidCount:P0} avg " +
             $"#{ColorUtility.ToHtmlStringRGB(map.Average[0])}, " +
-            $"trim {weight[1] / solidCount:P0} avg #{ColorUtility.ToHtmlStringRGB(map.Average[1])})", w1);
-        {
-            ZoneMap returnedAt268 = map;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ZoneMap.Build:268", RuleLog.StatusSeconds,
-                    $"ZoneMap.Build: returns {returnedAt268} (line 268)");
-            }
-
-            return returnedAt268;
-        }
+            $"trim {stats[1].Weight / solidCount:P0} avg #{ColorUtility.ToHtmlStringRGB(map.Average[1])})", w1);
+        ModLog.Verbose($"ZoneMap.SplitZones: returns {map.Zones == ZoneCount} - {map.Zones} zones");
+        return map.Zones == ZoneCount;
     }
 
     private static void Finish(ZoneMap map, string message, float[] w1)
@@ -419,37 +222,6 @@ internal class ZoneMap
         }
     }
 
-    private static float Sq(float v)
-    {
-        float returnedAt413 = v * v;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ZoneMap.Sq:413", RuleLog.StatusSeconds, $"ZoneMap.Sq: returns {returnedAt413}");
-        }
-
-        return returnedAt413;
-    }
-
-    private static float Smooth(float a, float b, float x)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ZoneMap.Smooth", RuleLog.StatusSeconds, $"ZoneMap.Smooth(a={a}, b={b}, x={x})");
-        }
-
-        float t = Mathf.Clamp01((x - a) / (b - a));
-        {
-            float returnedAt283 = t * t * (3f - 2f * t);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ZoneMap.Smooth:283", RuleLog.StatusSeconds,
-                    $"ZoneMap.Smooth: returns {returnedAt283} (line 283)");
-            }
-
-            return returnedAt283;
-        }
-    }
-
     // ------------------------------------------------------------------------------------------------ Baking
     // ------------------------------------------------------------------------------------------------
 
@@ -458,7 +230,7 @@ internal class ZoneMap
     ///     zone colour keeps that zone's original look. <paramref name="baseMul" /> is the material's original _Color,
     ///     applied to untouched zones so they look exactly as before.
     /// </summary>
-    public void Bake(PartColor? zone0, PartColor? zone1, Color baseMul, Color32[] output)
+    internal void Bake(PartColor? zone0, PartColor? zone1, Color baseMul, Color32[] output)
     {
         if (RuleLog.IsOn())
         {
@@ -476,12 +248,12 @@ internal class ZoneMap
         for (int i = 0; i < Pixels.Length; i++)
         {
             Color32 p = Pixels[i];
-            var src = new Color(p.r / 255f, p.g / 255f, p.b / 255f);
+            var src = new Color(p.r / ByteMax, p.g / ByteMax, p.b / ByteMax);
             float w1 = _w1[i];
             float w0 = 1f - w1;
 
-            Color z0 = w0 > 0.001f ? ZoneColor(0, has0, m0, c0, src, _luma[i], baseMul) : default;
-            Color z1 = w1 > 0.001f ? ZoneColor(1, has1, m1, c1, src, _luma[i], baseMul) : default;
+            Color z0 = w0 > MinBakeWeight ? ZoneColor(0, has0, m0, c0, src, _luma[i], baseMul) : default;
+            Color z1 = w1 > MinBakeWeight ? ZoneColor(1, has1, m1, c1, src, _luma[i], baseMul) : default;
 
             output[i] = new Color32(
                 ToByte(z0.r * w0 + z1.r * w1),
@@ -542,7 +314,7 @@ internal class ZoneMap
 
     private static byte ToByte(float v)
     {
-        byte returnedAt524 = (byte)(Mathf.Clamp01(v) * 255f + 0.5f);
+        byte returnedAt524 = (byte)(Mathf.Clamp01(v) * ByteMax + HalfStep);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ZoneMap.ToByte:524", RuleLog.StatusSeconds, $"ZoneMap.ToByte: returns {returnedAt524}");
@@ -576,7 +348,7 @@ internal class ZoneMap
                 for (int i = 0; i < w1.Length; i++)
                 {
                     byte v = ToByte(w1[i]);
-                    mask[i] = new Color32(v, v, v, 255);
+                    mask[i] = new Color32(v, v, v, byte.MaxValue);
                 }
 
                 WritePng(Path.Combine(dir, name + "_mask.png"), mask, map.Width, map.Height);
@@ -606,6 +378,66 @@ internal class ZoneMap
         finally
         {
             Object.Destroy(tex);
+        }
+    }
+
+    /// <summary>Weighted colour sums and brightness histogram of one zone.</summary>
+    private sealed class ZoneStats
+    {
+        private readonly double[] _hist = new double[Levels];
+        private double _r, _g, _b;
+        internal double Weight { get; private set; }
+
+        internal void Add(Color32 p, int luma, double w)
+        {
+            _hist[luma] += w;
+            _r += w * p.r;
+            _g += w * p.g;
+            _b += w * p.b;
+            Weight += w;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ZoneMap.ZoneStats.Add", RuleLog.StatusSeconds,
+                    $"ZoneMap.ZoneStats.Add: luma {luma}, weight {w:F3}, zone weight now {Weight:F1}");
+            }
+        }
+
+        internal Color Average()
+        {
+            var c = new Color((float)(_r / Weight / ByteMax), (float)(_g / Weight / ByteMax),
+                (float)(_b / Weight / ByteMax), 1f);
+            ModLog.Verbose($"ZoneMap.ZoneStats.Average: returns {c} - weight {Weight:F1}");
+            return c;
+        }
+
+        /// <summary>
+        ///     Full colour brightness response per level, and the gain that brings the zone's average back to the
+        ///     picked colour. Expected outcome: 256 values in 0..1.
+        /// </summary>
+        internal float[] Curve(out float gain)
+        {
+            double lumaSum = 0;
+            for (int b = 0; b < Levels; b++)
+            {
+                lumaSum += _hist[b] * (b / ByteMax);
+            }
+
+            double meanLuma = lumaSum / Weight;
+            bool flat = meanLuma < FlatLuma;
+            float[] curve = new float[Levels];
+            double gSum = 0;
+            for (int b = 0; b < Levels; b++)
+            {
+                float x = flat ? 1f : (float)(b / ByteMax / meanLuma);
+                curve[b] = x / (x + NeutralTextures.Knee);
+                gSum += _hist[b] * curve[b];
+            }
+
+            double gMean = gSum / Weight;
+            gain = gMean > MinGainMean ? Mathf.Clamp((float)(1.0 / gMean), 1f, NeutralTextures.MaxGain) : 1f;
+            ModLog.Verbose($"ZoneMap.ZoneStats.Curve: returns {curve.Length} level(s) - mean luma {meanLuma:F3}, " +
+                           $"flat {flat}, gain {gain:F2}");
+            return curve;
         }
     }
 }
