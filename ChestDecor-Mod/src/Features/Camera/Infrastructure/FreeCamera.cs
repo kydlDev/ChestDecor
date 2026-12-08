@@ -30,6 +30,9 @@ internal static class FreeCamera
     private const float SearchPitchStep = 5f; // finding a free spot: degrees tried upwards
     private const float SearchZoomStep = 0.5f; // finding a free spot: metres tried closer
     private const int MaxFaultStreak = 3; // this many windows in a row switch it off for the session
+    private const float Tolerance = 0.001f; // scroll below this is no input; loop bounds allow this much rounding
+    private const float ZoomLogSteps = 2f; // the zoom is logged when it crosses a half metre
+    private const float MinRayLength = 1e-4f; // two points closer than this have nothing between them
 
     private static bool _engaged; // we are driving the camera instead of the game
     private static bool _looking; // right mouse button drag in progress
@@ -46,6 +49,8 @@ internal static class FreeCamera
     private static int _blockMask;
     private static readonly RaycastHit[] Hits = new RaycastHit[16];
     private static readonly Collider[] Overlaps = new Collider[16];
+    private static readonly Spot Current = new(); // this frame's chest (one instance: nothing allocated per frame)
+    private static readonly FrameInput Frame = new(); // this frame's camera input
 
     internal static bool IsArmed { get; private set; }
 
@@ -69,8 +74,7 @@ internal static class FreeCamera
         if (IsArmed && ModSettings.CameraOn && !_hintShown)
         {
             _hintShown = true;
-            ChestDecorUI.Toast(
-                "Camera: WASD / arrows or right mouse to circle the chest, wheel or E / Q to zoom, F to reset");
+            ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_camera_hint"));
         }
 
         ModLog.Verbose("FreeCamera: armed " + IsArmed + " (orbit around the chest, 1 .. " +
@@ -126,141 +130,165 @@ internal static class FreeCamera
     /// <summary>Runs every frame after the game has positioned its camera.</summary>
     internal static void Apply(Transform cam)
     {
-        if (!IsArmed || cam == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("FreeCamera.Apply:112", RuleLog.StatusSeconds,
-                    $"FreeCamera.Apply: returns (line 112) - inputs (cam={cam})");
-            }
-
-            return;
-        }
-
         Player player = Player.m_localPlayer;
         ChestDecorator decor = ChestDecorUI.Decor;
-        if (player == null || decor == null)
+        string idle = StandDown(cam, player, decor);
+        if (idle == null)
         {
-            End();
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("FreeCamera.Apply:119", RuleLog.StatusSeconds,
-                        $"FreeCamera.Apply: returns (line 119) - inputs (cam={cam})");
-                }
-
-                return;
-            }
+            ReadInput(Frame);
         }
 
-        // Off in the config, or an admin is using the game's own free fly: don't interfere.
-        if (!ModSettings.CameraOn || GameCamera.InFreeFly())
+        if (idle == null && Frame.Reset)
+        {
+            if (_engaged)
+            {
+                ModLog.Verbose($"FreeCamera: F - back to the game camera (yaw {_yaw:0}, zoom {_zoom:0.0})");
+            }
+
+            _engaged = false; // hand the camera back to the game
+            idle = "F pressed";
+        }
+
+        Vector3? pos = null;
+        if (idle == null)
+        {
+            Current.Set(decor.ModelRoot, decor.LocalBounds, player.transform);
+            pos = Drive(cam, Frame, ModSettings.FreeCameraMaxDistance.Value);
+        }
+
+        if (pos.HasValue)
+        {
+            cam.SetPositionAndRotation(pos.Value, Quaternion.LookRotation(Current.Centre - pos.Value, Vector3.up));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FreeCamera.Apply", RuleLog.StatusSeconds,
+                $"FreeCamera.Apply: camera {(pos.HasValue ? "placed at " + pos.Value : "left to the game")} " +
+                $"(idle: {idle ?? "no"}, engaged {_engaged})");
+        }
+    }
+
+    /// <summary>
+    ///     Why the camera is not driven this frame (null = it is): not armed, no player or chest (the window is gone:
+    ///     released), or off in the config / an admin is using the game's own free fly (don't interfere).
+    /// </summary>
+    private static string StandDown(Transform cam, Player player, ChestDecorator decor)
+    {
+        string reason = null;
+        if (!IsArmed || cam == null)
+        {
+            reason = "not armed";
+        }
+        else if (player == null || decor == null)
+        {
+            End();
+            reason = "no player or chest";
+        }
+        else if (!ModSettings.CameraOn || GameCamera.InFreeFly())
         {
             _engaged = false;
             _looking = false;
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("FreeCamera.Apply:127", RuleLog.StatusSeconds,
-                        $"FreeCamera.Apply: returns (line 127) - inputs (cam={cam})");
-                }
-
-                return;
-            }
+            reason = "camera off or free fly";
+        }
+        else
+        {
+            // armed, with a chest: the camera is driven
         }
 
-        // Mouse movement since last frame, in pixels.
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FreeCamera.StandDown", RuleLog.StatusSeconds,
+                $"FreeCamera.StandDown: returns {reason ?? "<drive>"} (cam={cam})");
+        }
+
+        return reason;
+    }
+
+    /// <summary>
+    ///     Reads this frame's camera input. Clicking out in the world takes the keyboard back from a hex / search box
+    ///     that still has focus, otherwise W / A / S / D would be typed into it instead of moving the camera. A right
+    ///     mouse drag only starts outside the window.
+    /// </summary>
+    private static void ReadInput(FrameInput input)
+    {
         Vector3 mouse = Input.mousePosition;
-        Vector3 mouseDelta = mouse - _lastMouse;
+        Vector3 mouseDelta = mouse - _lastMouse; // in pixels
         _lastMouse = mouse;
-
         bool overWindow = ChestDecorUI.PointerOverWindow();
-
-        // Clicking out in the world takes the keyboard back from a hex / search box that still has focus, otherwise W /
-        // A / S / D would be typed into it instead of moving the camera.
-        if (!overWindow && (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1)))
+        bool clicked = Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1);
+        if (!overWindow && clicked)
         {
             ChestDecorUI.ReleaseTextFocus();
         }
 
         bool typing = ChestDecorUI.IsTyping;
-
-        if (!_looking && Input.GetMouseButtonDown(1) && !overWindow)
+        _looking = Input.GetMouseButton(1) &&
+                   (_looking || (Input.GetMouseButtonDown(1) && !overWindow));
+        input.Reset = !typing && Input.GetKeyDown(KeyCode.F);
+        input.Look = _looking ? new Vector2(mouseDelta.x, mouseDelta.y) : Vector2.zero;
+        input.Keys = typing ? Vector3.zero : ReadKeys();
+        input.Scroll = overWindow ? 0f : Input.mouseScrollDelta.y;
+        input.Fast = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        if (RuleLog.IsOn())
         {
-            _looking = true;
+            ModLog.Every("FreeCamera.ReadInput", RuleLog.StatusSeconds,
+                $"FreeCamera.ReadInput: look {input.Look}, keys {input.Keys}, scroll {input.Scroll}, " +
+                $"reset {input.Reset} (typing {typing}, over the window {overWindow})");
+        }
+    }
+
+    /// <summary>
+    ///     Takes over on the first camera input, then moves as asked. Expected outcome: the camera position, or null
+    ///     when the game camera stays (no input yet, no free spot to take over at, or no free spot left).
+    /// </summary>
+    private static Vector3? Drive(Transform cam, FrameInput input, float max)
+    {
+        bool engaged = _engaged || (input.Any && Engage(cam, Current, max));
+        Vector3? pos = engaged ? Move(input, max) : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FreeCamera.Drive", RuleLog.StatusSeconds,
+                $"FreeCamera.Drive: returns {pos?.ToString() ?? "null"} (engaged {engaged}, input {input.Any})");
         }
 
-        if (_looking && !Input.GetMouseButton(1))
-        {
-            _looking = false;
-        }
+        return pos;
+    }
 
-        if (!typing && Input.GetKeyDown(KeyCode.F))
-        {
-            if (_engaged)
-            {
-                ModLog.Verbose($"FreeCamera: F - back to the game camera (typing={typing})");
-            }
-
-            _engaged = false; // hand the camera back to the game
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("FreeCamera.Apply:151", RuleLog.StatusSeconds,
-                        $"FreeCamera.Apply: returns (line 151) - inputs (cam={cam})");
-                }
-
-                return;
-            }
-        }
-
-        Vector2 look = _looking ? new Vector2(mouseDelta.x, mouseDelta.y) : Vector2.zero;
-        Vector3 keys = typing ? Vector3.zero : ReadKeys();
-        float scroll = overWindow ? 0f : Input.mouseScrollDelta.y;
-
-        var spot = new Spot(decor.ModelRoot, decor.LocalBounds, player.transform);
-        float max = ModSettings.FreeCameraMaxDistance.Value;
-
-        if (!_engaged)
-        {
-            bool anyInput = look.sqrMagnitude > 0f || keys.sqrMagnitude > 0f || Mathf.Abs(scroll) > 0.001f;
-            if (!anyInput || !Engage(cam, spot, max))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("FreeCamera.Apply:164", RuleLog.StatusSeconds,
-                        $"FreeCamera.Apply: returns (line 164) - inputs (cam={cam})");
-                }
-
-                return;
-            }
-        }
-
-        bool fast = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+    /// <summary>The move asked for: circle (mouse drag, keys) and zoom, placed where the camera is free.</summary>
+    private static Vector3? Move(FrameInput input, float max)
+    {
+        float mult = input.Fast ? FastMultiplier : 1f;
         float dt = Time.unscaledDeltaTime;
-        float mult = fast ? FastMultiplier : 1f;
+        float sens = ModSettings.FreeCameraLookSpeed.Value;
+        float speed = ModSettings.FreeCameraSpeed.Value;
+        float degrees = speed * DegreesPerSpeed * mult * dt;
 
-        // --- the move asked for: circle (mouse drag, keys) and zoom
-        float yaw = _yaw, pitch = _pitch;
-        if (look.sqrMagnitude > 0f)
+        // A (x = -1) moves the camera to its left around the chest; W (y = +1) goes up and looks down more
+        float yaw = _yaw + input.Look.x * sens - input.Keys.x * degrees;
+        float pitch = CameraOrbit.ClampPitch(_pitch - input.Look.y * sens + input.Keys.y * degrees);
+        float zoom = CameraOrbit.ClampDistance(
+            _zoom - (input.Scroll * ZoomStep * mult + input.Keys.z * speed * mult * dt),
+            max);
+        Vector3? pos = Place(yaw, pitch, zoom, max);
+        if (RuleLog.IsOn())
         {
-            float sens = ModSettings.FreeCameraLookSpeed.Value;
-            yaw += look.x * sens;
-            pitch -= look.y * sens;
+            ModLog.Every("FreeCamera.Move", RuleLog.StatusSeconds,
+                $"FreeCamera.Move: returns {pos?.ToString() ?? "null"} for yaw {yaw:0}, pitch {pitch:0}, " +
+                $"zoom {zoom:0.0}");
         }
 
-        float degrees = ModSettings.FreeCameraSpeed.Value * DegreesPerSpeed * mult * dt;
-        yaw -= keys.x * degrees; // A (x = -1) moves the camera to its left around the chest
-        pitch += keys.y * degrees; // W (y = +1) goes up and looks down more
-        pitch = CameraOrbit.ClampPitch(pitch);
-        float zoom =
-            CameraOrbit.ClampDistance(
-                _zoom - (scroll * ZoomStep * mult + keys.z * ModSettings.FreeCameraSpeed.Value * mult * dt), max);
+        return pos;
+    }
 
-        // --- take it only where the camera is free; otherwise the part that is possible, otherwise stay (a hard stop)
-        Vector3 pos;
-        string why;
-        if (spot.TryPlace(yaw, pitch, zoom, out pos, out why))
+    /// <summary>
+    ///     Takes the wanted view only where the camera is free; otherwise the part that is possible (the zoom alone, or
+    ///     the circling alone), otherwise it stays (a hard stop).
+    /// </summary>
+    private static Vector3? Place(float yaw, float pitch, float zoom, float max)
+    {
+        bool free = Current.TryPlace(yaw, pitch, zoom, out Vector3 pos, out string why);
+        if (free)
         {
             if (Moved(yaw, pitch, zoom))
             {
@@ -269,40 +297,79 @@ internal static class FreeCamera
 
             Accept(yaw, pitch, zoom);
         }
-        else if (!Mathf.Approximately(zoom, _zoom) && spot.TryPlace(_yaw, _pitch, zoom, out pos, out _))
+
+        Vector3? placed = free ? pos : PlacePart(yaw, pitch, zoom, why) ?? Stay(max, why);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FreeCamera.Place", RuleLog.StatusSeconds,
+                $"FreeCamera.Place: returns {placed?.ToString() ?? "null"} (whole move free {free}, why: {why})");
+        }
+
+        return placed;
+    }
+
+    /// <summary>Only the zoom, or only the circling, of a move that is not possible as a whole.</summary>
+    private static Vector3? PlacePart(float yaw, float pitch, float zoom, string why)
+    {
+        bool turned = !Mathf.Approximately(yaw, _yaw) || !Mathf.Approximately(pitch, _pitch);
+        Vector3? placed = null;
+        if (!Mathf.Approximately(zoom, _zoom) && Current.TryPlace(_yaw, _pitch, zoom, out Vector3 zoomed, out _))
         {
             Stopped(why);
             Accept(_yaw, _pitch, zoom);
+            placed = zoomed;
         }
-        else if ((!Mathf.Approximately(yaw, _yaw) || !Mathf.Approximately(pitch, _pitch)) &&
-                 spot.TryPlace(yaw, pitch, _zoom, out pos, out _))
+        else if (turned && Current.TryPlace(yaw, pitch, _zoom, out Vector3 circled, out _))
         {
             Stopped(why);
             Accept(yaw, pitch, _zoom);
+            placed = circled;
         }
-        else if (spot.TryPlace(_yaw, _pitch, CameraOrbit.ClampDistance(_zoom, max), out pos, out string stay))
+        else
+        {
+            // neither part of the move is possible
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FreeCamera.PlacePart", RuleLog.StatusSeconds,
+                $"FreeCamera.PlacePart: returns {placed?.ToString() ?? "null"} (turned {turned})");
+        }
+
+        return placed;
+    }
+
+    /// <summary>
+    ///     The camera stays where it is, or moves to the nearest free spot when something was built / moved into its
+    ///     spot. No free spot left: back to the game camera (null).
+    /// </summary>
+    private static Vector3? Stay(float max, string why)
+    {
+        float zoom = CameraOrbit.ClampDistance(_zoom, max);
+        Vector3? placed = null;
+        if (Current.TryPlace(_yaw, _pitch, zoom, out Vector3 here, out string stay))
         {
             Stopped(why);
-            _zoom = CameraOrbit.ClampDistance(_zoom, max);
+            _zoom = zoom;
+            placed = here;
         }
-        else if (!FindFreeSpot(spot, _yaw, _pitch, CameraOrbit.ClampDistance(_zoom, max), out pos))
+        else if (FindFreeSpot(Current, _yaw, _pitch, zoom, out Vector3 free))
         {
-            // something was built / moved into the camera's spot and there is no free spot left: hand back to the game
-            // camera
+            placed = free;
+        }
+        else
+        {
             ModLog.Info("FreeCamera: no free spot around the chest any more (" + stay + "), back to the game camera");
             _engaged = false;
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("FreeCamera.Apply:197", RuleLog.StatusSeconds,
-                        $"FreeCamera.Apply: returns (line 197) - inputs (cam={cam})");
-                }
-
-                return;
-            }
         }
 
-        cam.SetPositionAndRotation(pos, Quaternion.LookRotation(spot.Centre - pos, Vector3.up));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FreeCamera.Stay", RuleLog.StatusSeconds,
+                $"FreeCamera.Stay: returns {placed?.ToString() ?? "null"} (zoom {zoom:0.0})");
+        }
+
+        return placed;
     }
 
     /// <summary>True when the wanted view differs from the current one (rounding noise ignored).</summary>
@@ -329,7 +396,7 @@ internal static class FreeCamera
 
     private static void Accept(float yaw, float pitch, float zoom)
     {
-        if (!Mathf.Approximately(Mathf.Floor(zoom * 2f), Mathf.Floor(_zoom * 2f)))
+        if (!Mathf.Approximately(Mathf.Floor(zoom * ZoomLogSteps), Mathf.Floor(_zoom * ZoomLogSteps)))
         {
             ModLog.Verbose("FreeCamera: zoom " + zoom.ToString("0.0") + " m from the chest");
         }
@@ -418,9 +485,9 @@ internal static class FreeCamera
     /// </summary>
     private static bool FindFreeSpot(Spot spot, float yaw, float pitch, float zoom, out Vector3 pos)
     {
-        for (float z = zoom; z >= CameraOrbit.MinDistance - 0.001f; z -= SearchZoomStep)
+        for (float z = zoom; z >= CameraOrbit.MinDistance - Tolerance; z -= SearchZoomStep)
         {
-            for (float p = pitch; p <= CameraOrbit.MaxPitch + 0.001f; p += SearchPitchStep)
+            for (float p = pitch; p <= CameraOrbit.MaxPitch + Tolerance; p += SearchPitchStep)
             {
                 float tryPitch = Mathf.Min(p, CameraOrbit.MaxPitch);
                 if (!spot.TryPlace(yaw, tryPitch, z, out pos, out _))
@@ -512,74 +579,62 @@ internal static class FreeCamera
     /// <summary>x = circle right (+) / left (-), y = up (+) / down (-), z = zoom in (+) / out (-).</summary>
     private static Vector3 ReadKeys()
     {
+        var move = new Vector3(
+            Axis(KeyCode.D, KeyCode.RightArrow, KeyCode.A, KeyCode.LeftArrow),
+            Axis(KeyCode.W, KeyCode.UpArrow, KeyCode.S, KeyCode.DownArrow),
+            Axis(KeyCode.E, KeyCode.None, KeyCode.Q, KeyCode.None));
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Spot.ReadKeys", RuleLog.StatusSeconds,
-                $"Spot.ReadKeys: reading the camera keys, W={Input.GetKey(KeyCode.W)}, S={Input.GetKey(KeyCode.S)}");
+            ModLog.Every("Spot.ReadKeys:359", RuleLog.StatusSeconds, $"Spot.ReadKeys: returns {move}");
         }
 
-        Vector3 move = Vector3.zero;
-        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow))
+        return move;
+    }
+
+    /// <summary>+1 while a plus key is held, -1 while a minus key is held, 0 for both or neither.</summary>
+    private static float Axis(KeyCode plus, KeyCode plusAlt, KeyCode minus, KeyCode minusAlt)
+    {
+        float up = Input.GetKey(plus) || Input.GetKey(plusAlt) ? 1f : 0f;
+        float down = Input.GetKey(minus) || Input.GetKey(minusAlt) ? 1f : 0f;
+        float axis = up - down;
+        if (RuleLog.IsOn())
         {
-            move.y += 1f;
+            ModLog.Every("Spot.Axis", RuleLog.StatusSeconds, $"Spot.Axis: returns {axis} ({plus} / {minus})");
         }
 
-        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow))
-        {
-            move.y -= 1f;
-        }
+        return axis;
+    }
 
-        if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow))
-        {
-            move.x += 1f;
-        }
+    /// <summary>One frame's camera input.</summary>
+    private sealed class FrameInput
+    {
+        internal bool Fast; // Shift: 3x faster
+        internal Vector3 Keys; // see ReadKeys
+        internal Vector2 Look; // mouse drag since the last frame, pixels
+        internal bool Reset; // F: back to the game camera
+        internal float Scroll; // mouse wheel, outside the window
 
-        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow))
-        {
-            move.x -= 1f;
-        }
-
-        if (Input.GetKey(KeyCode.E))
-        {
-            move.z += 1f;
-        }
-
-        if (Input.GetKey(KeyCode.Q))
-        {
-            move.z -= 1f;
-        }
-
-        {
-            Vector3 returnedAt359 = move;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Spot.ReadKeys:359", RuleLog.StatusSeconds,
-                    $"Spot.ReadKeys: returns {returnedAt359} (line 359)");
-            }
-
-            return returnedAt359;
-        }
+        internal bool Any => Look.sqrMagnitude > 0f || Keys.sqrMagnitude > 0f || Mathf.Abs(Scroll) > Tolerance;
     }
 
     /// <summary>One frame's chest and the checks for a camera spot around it.</summary>
-    private readonly struct Spot
+    private sealed class Spot
     {
-        public readonly Transform Root;
-        public readonly Bounds Box; // the chest, in Root's space
-        public readonly Transform Player;
-        public readonly Vector3 Centre; // the chest's middle, world
+        public Bounds Box { get; private set; } // the chest, in Root's space
+        public Vector3 Centre { get; private set; } // the chest's middle, world
+        public Transform Player { get; private set; }
+        public Transform Root { get; private set; }
 
-        public Spot(Transform root, Bounds box, Transform player)
+        public void Set(Transform root, Bounds box, Transform player)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Spot.Spot", RuleLog.StatusSeconds, $"Spot.Spot(root={root}, box={box}, player={player})");
-            }
-
             Root = root;
             Box = box;
             Player = player;
             Centre = root.TransformPoint(box.center);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("Spot.Set", RuleLog.StatusSeconds, $"Spot.Set(root={root}, box={box}, player={player})");
+            }
         }
 
         /// <summary>
@@ -639,7 +694,7 @@ internal static class FreeCamera
 
             Vector3 dir = to - from;
             float length = dir.magnitude;
-            if (length < 1e-4f)
+            if (length < MinRayLength)
             {
                 if (RuleLog.IsOn())
                 {

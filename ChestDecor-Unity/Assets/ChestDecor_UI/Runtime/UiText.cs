@@ -61,6 +61,10 @@ internal static class UiText
         { "chestdecor_note_attach3", "Listed: things you can craft or build, plus the items in the filters above." },
         // toasts (short on-screen messages)
         { "chestdecor_toast_no_camera_room", "No room for the camera around this chest." },
+        {
+            "chestdecor_toast_camera_hint",
+            "Camera: WASD / arrows or right mouse to circle the chest, wheel or E / Q to zoom, F to reset"
+        },
         { "chestdecor_toast_remove_failed", "Could not remove the attachment." },
         {
             "chestdecor_toast_removed_no_refund",
