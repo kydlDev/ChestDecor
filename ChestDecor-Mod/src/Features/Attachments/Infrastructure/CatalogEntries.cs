@@ -385,14 +385,7 @@ internal static class CatalogEntries
     private static void FoodRules(string name, ItemDrop.ItemData.SharedData shared, ItemLookups lookups,
         RuleHits found)
     {
-        CastInfo castInfo = null;
-        bool isCast = lookups.CastItems != null && lookups.CastItems.TryGetValue(name, out castInfo);
-        if (isCast)
-        {
-            found.Rules |= castInfo.Category;
-            found.Sources.Add("cast item (" + castInfo.Why + ")");
-        }
-
+        bool isCast = ApplyCast(name, lookups, found);
         bool notFood = (found.Rules & AttachCategory.Trophy) != 0 || isCast;
         if (notFood)
         {
@@ -422,6 +415,23 @@ internal static class CatalogEntries
             ModLog.Every("CatalogEntries.FoodRules", RuleLog.StatusSeconds,
                 $"CatalogEntries.FoodRules: {name} -> {found.Rules} (uncooked base {uncookedBase})");
         }
+    }
+
+    /// <summary>
+    ///     Adds the category of a cast item (armor, weapon, ...) to the hits. Expected outcome: true when cast.
+    /// </summary>
+    private static bool ApplyCast(string name, ItemLookups lookups, RuleHits found)
+    {
+        CastInfo castInfo = null;
+        bool isCast = lookups.CastItems != null && lookups.CastItems.TryGetValue(name, out castInfo);
+        if (isCast)
+        {
+            found.Rules |= castInfo.Category;
+            found.Sources.Add("cast item (" + castInfo.Why + ")");
+        }
+
+        ModLog.Verbose($"CatalogEntries.ApplyCast: returns {isCast} for {name}");
+        return isCast;
     }
 
     /// <summary>Light sources (decor), produce and mob drops.</summary>

@@ -38,46 +38,34 @@ internal sealed class ProduceInfo
                 $"ProduceInfo.IsProduce(prefabName={prefabName}, shared={shared})");
         }
 
-        if (string.IsNullOrEmpty(prefabName))
+        bool listed = !string.IsNullOrEmpty(prefabName) && !NotProduce.Contains(prefabName);
+        bool produce = listed && (IsKnown(prefabName) || IsOtherSeed(prefabName, shared));
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ProduceInfo.IsProduce:31", RuleLog.StatusSeconds,
-                    $"ProduceInfo.IsProduce: returns false (line 31) - inputs (prefabName={prefabName}, " +
-                    $"shared={shared})");
-            }
-
-            return false;
+            ModLog.Every("ProduceInfo.IsProduce:result", RuleLog.StatusSeconds,
+                $"ProduceInfo.IsProduce: returns {produce} - inputs (prefabName={prefabName}, shared={shared})");
         }
 
-        if (NotProduce.Contains(prefabName))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ProduceInfo.IsProduce:32", RuleLog.StatusSeconds,
-                    $"ProduceInfo.IsProduce: returns false (line 32) - inputs (prefabName={prefabName}, " +
-                    $"shared={shared})");
-            }
+        return produce;
+    }
 
-            return false;
-        }
+    /// <summary>True for a produce item or seed found by the catalog scan.</summary>
+    private bool IsKnown(string prefabName)
+    {
+        bool known = Items.Contains(prefabName) || Seeds.Contains(prefabName);
+        ModLog.Verbose($"ProduceInfo.IsKnown: returns {known} for {prefabName}");
+        return known;
+    }
 
-        if (Items.Contains(prefabName) || Seeds.Contains(prefabName))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ProduceInfo.IsProduce:33", RuleLog.StatusSeconds,
-                    $"ProduceInfo.IsProduce: returns true (line 33) - inputs (prefabName={prefabName}, " +
-                    $"shared={shared})");
-            }
-
-            return true;
-        }
-
-        // any other seed the game (or a mod) adds: a plain material whose name says seed. This leaves out things like
-        // the Ancient Seed, which is a boss item, not something that is planted.
-        return shared != null &&
-               shared.m_itemType.ToString() == "Material" &&
-               prefabName.IndexOf("seed", StringComparison.OrdinalIgnoreCase) >= 0;
+    /// <summary>
+    ///     Any other seed the game (or a mod) adds: a plain material whose name says seed. This leaves out things like
+    ///     the Ancient Seed, which is a boss item, not something that is planted.
+    /// </summary>
+    private static bool IsOtherSeed(string prefabName, ItemDrop.ItemData.SharedData shared)
+    {
+        bool seed = shared != null && shared.m_itemType.ToString() == "Material" &&
+                    prefabName.IndexOf("seed", StringComparison.OrdinalIgnoreCase) >= 0;
+        ModLog.Verbose($"ProduceInfo.IsOtherSeed: returns {seed} for {prefabName}");
+        return seed;
     }
 }
