@@ -194,7 +194,7 @@ internal static class AttachPayment
     {
         if (ConsumeM != null)
         {
-            ConsumeM.Invoke(player, BuildArgs(ConsumeM, requirements));
+            ConsumeM.Invoke(player, AttachCostReflection.BuildArgs(ConsumeM, requirements));
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachPayment.TakeRequirements:game", RuleLog.StatusSeconds,
