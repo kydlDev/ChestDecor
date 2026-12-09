@@ -1,4 +1,4 @@
-// ModSync.cs - network compatibility and the server's say over its settings, through KydlCore 1.2.0's KyNetwork ...
+// ModSync.cs - network compatibility and the server's say over its settings, through KydlCore 1.2.3's KyNetwork ...
 
 using BepInEx.Configuration;
 using ChestDecor.Bootstrap;
@@ -8,7 +8,7 @@ using KydlCore.ServerSync;
 namespace ChestDecor.Configuration;
 
 /// <summary>
-///     Network compatibility and the server's say over its settings, through KydlCore 1.2.0's KyNetwork (ServerSync
+///     Network compatibility and the server's say over its settings, through KydlCore 1.2.3's KyNetwork (ServerSync
 ///     inside KydlCore, MIGRATION_PLAN part 0). EveryoneMustHave: every player on a server needs this mod in exactly
 ///     this version (the old
 ///     EveryoneMustHaveMod + Patch);
