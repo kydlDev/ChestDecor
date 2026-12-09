@@ -28,7 +28,7 @@
 
 ### Changed
 - The BepInExPack dependency is now 5.4.2360 (the latest on Hexium), the same as KydlCore.
-- Needs KydlCore 1.2.0 or newer (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
+- Needs KydlCore 1.2.3 or newer (it was 1.2.0; the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
 - Debug log (`[DebugLog] Enable`): much more detailed. Every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
 
 ### Docs
