@@ -31,27 +31,27 @@ internal static class PlacementLimits
     /// <summary>Lowest allowed position (the item's middle) on an axis: 10 cm outside the chest's low side.</summary>
     internal static float Low(Bounds chest, int axis)
     {
-        float returnedAt29 = chest.min[axis] - Margin;
+        float lowResult = chest.min[axis] - Margin;
         if (RuleLog.IsOn())
         {
             ModLog.Every("PlacementLimits.Low:29", RuleLog.StatusSeconds,
-                $"PlacementLimits.Low: returns {returnedAt29}");
+                $"PlacementLimits.Low: returns {lowResult}");
         }
 
-        return returnedAt29;
+        return lowResult;
     }
 
     /// <summary>Highest allowed position (the item's middle) on an axis: 10 cm outside the chest's high side.</summary>
     internal static float High(Bounds chest, int axis)
     {
-        float returnedAt35 = chest.max[axis] + Margin;
+        float highResult = chest.max[axis] + Margin;
         if (RuleLog.IsOn())
         {
             ModLog.Every("PlacementLimits.High:35", RuleLog.StatusSeconds,
-                $"PlacementLimits.High: returns {returnedAt35}");
+                $"PlacementLimits.High: returns {highResult}");
         }
 
-        return returnedAt35;
+        return highResult;
     }
 
     /// <summary>True when the position is deeper than <see cref="Margin" /> inside the chest.</summary>
@@ -118,28 +118,28 @@ internal static class PlacementLimits
         }
 
         {
-            Vector3 returnedAt54 = p;
+            Vector3 clampToRange = p;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PlacementLimits.ClampToRange:54", RuleLog.StatusSeconds,
-                    $"PlacementLimits.ClampToRange: returns {returnedAt54} (line 54)");
+                    $"PlacementLimits.ClampToRange: returns {clampToRange} (line 54)");
             }
 
-            return returnedAt54;
+            return clampToRange;
         }
     }
 
     /// <summary>True when the position breaks neither rule (inside the range, not too deep).</summary>
     internal static bool Allowed(Vector3 p, Bounds chest)
     {
-        bool returnedAt114 = ClampToRange(p, chest) == p && !TooDeep(p, chest);
+        bool clampToRange = ClampToRange(p, chest) == p && !TooDeep(p, chest);
         if (RuleLog.IsOn())
         {
             ModLog.Every("PlacementLimits.Allowed:114", RuleLog.StatusSeconds,
-                $"PlacementLimits.Allowed: returns {returnedAt114}");
+                $"PlacementLimits.Allowed: returns {clampToRange}");
         }
 
-        return returnedAt114;
+        return clampToRange;
     }
 
     /// <summary>
@@ -159,14 +159,14 @@ internal static class PlacementLimits
 
         if (!TooDeep(p, chest))
         {
-            Vector3 returnedAt70 = p;
+            Vector3 clamp = p;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PlacementLimits.Clamp:70", RuleLog.StatusSeconds,
-                    $"PlacementLimits.Clamp: returns {returnedAt70} (line 70)");
+                    $"PlacementLimits.Clamp: returns {clamp} (line 70)");
             }
 
-            return returnedAt70;
+            return clamp;
         }
 
         int a = changedAxis;
@@ -191,14 +191,14 @@ internal static class PlacementLimits
 
         p[a] = target;
         {
-            Vector3 returnedAt83 = p;
+            Vector3 clampResult = p;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PlacementLimits.Clamp:83", RuleLog.StatusSeconds,
-                    $"PlacementLimits.Clamp: returns {returnedAt83} (line 83)");
+                    $"PlacementLimits.Clamp: returns {clampResult} (line 83)");
             }
 
-            return returnedAt83;
+            return clampResult;
         }
     }
 
@@ -218,14 +218,14 @@ internal static class PlacementLimits
 
         if (!TooDeep(p, chest))
         {
-            Vector3 returnedAt92 = p;
+            Vector3 clamp = p;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PlacementLimits.Clamp:92", RuleLog.StatusSeconds,
-                    $"PlacementLimits.Clamp: returns {returnedAt92} (line 92)");
+                    $"PlacementLimits.Clamp: returns {clamp} (line 92)");
             }
 
-            return returnedAt92;
+            return clamp;
         }
 
         int bestAxis = 0;
@@ -257,14 +257,14 @@ internal static class PlacementLimits
 
         p[bestAxis] = bestTarget;
         {
-            Vector3 returnedAt112 = p;
+            Vector3 clampResult = p;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PlacementLimits.Clamp:112", RuleLog.StatusSeconds,
-                    $"PlacementLimits.Clamp: returns {returnedAt112} (line 112)");
+                    $"PlacementLimits.Clamp: returns {clampResult} (line 112)");
             }
 
-            return returnedAt112;
+            return clampResult;
         }
     }
 }

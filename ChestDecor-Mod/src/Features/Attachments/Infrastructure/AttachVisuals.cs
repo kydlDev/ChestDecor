@@ -41,40 +41,40 @@ internal static class AttachVisuals
 
         if (prefab == null)
         {
-            var returnedAt26 = new AttachVisualModel();
+            var getModel = new AttachVisualModel();
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachVisuals.GetModel:26", RuleLog.StatusSeconds,
-                    $"AttachVisuals.GetModel: returns {returnedAt26} (line 26)");
+                    $"AttachVisuals.GetModel: returns {getModel} (line 26)");
             }
 
-            return returnedAt26;
+            return getModel;
         }
 
         string key = prefab.name;
         if (Cache.TryGetValue(key, out AttachVisualModel cached) && IsStillLoaded(cached))
         {
-            AttachVisualModel returnedAt29 = cached;
+            AttachVisualModel getModelResult = cached;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachVisuals.GetModel:29", RuleLog.StatusSeconds,
-                    $"AttachVisuals.GetModel: returns {returnedAt29} (line 29)");
+                    $"AttachVisuals.GetModel: returns {getModelResult} (line 29)");
             }
 
-            return returnedAt29;
+            return getModelResult;
         }
 
         AttachVisualModel model = Create(prefab);
         Cache[key] = model;
         {
-            AttachVisualModel returnedAt33 = model;
+            AttachVisualModel modelResult = model;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachVisuals.GetModel:33", RuleLog.StatusSeconds,
-                    $"AttachVisuals.GetModel: returns {returnedAt33} (line 33)");
+                    $"AttachVisuals.GetModel: returns {modelResult} (line 33)");
             }
 
-            return returnedAt33;
+            return modelResult;
         }
     }
 
@@ -306,14 +306,14 @@ internal static class AttachVisuals
         }
 
         {
-            Transform returnedAt314 = holder.transform;
+            Transform build = holder.transform;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachVisuals.Build:314", RuleLog.StatusSeconds,
-                    $"AttachVisuals.Build: returns {returnedAt314} (line 314)");
+                    $"AttachVisuals.Build: returns {build} (line 314)");
             }
 
-            return returnedAt314;
+            return build;
         }
     }
 }

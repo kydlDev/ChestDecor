@@ -185,14 +185,14 @@ public class ChestDecorator : MonoBehaviour
 
     internal static string ZoneKey(string materialKey, int zone)
     {
-        string returnedAt314 = ChestPartScanner.ZoneKey(materialKey, zone);
+        string zoneKey = ChestPartScanner.ZoneKey(materialKey, zone);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestDecorator.ZoneKey:314", RuleLog.StatusSeconds,
-                $"ChestDecorator.ZoneKey: returns {returnedAt314}");
+                $"ChestDecorator.ZoneKey: returns {zoneKey}");
         }
 
-        return returnedAt314;
+        return zoneKey;
     }
 
 
@@ -322,14 +322,14 @@ public class ChestDecorator : MonoBehaviour
 
     private bool IsAttachment(Transform t)
     {
-        bool returnedAt585 = _view != null && _view.IsAttachment(t);
+        bool isAttachment = _view != null && _view.IsAttachment(t);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestDecorator.IsAttachment:585", RuleLog.StatusSeconds,
-                $"ChestDecorator.IsAttachment: returns {returnedAt585}");
+                $"ChestDecorator.IsAttachment: returns {isAttachment}");
         }
 
-        return returnedAt585;
+        return isAttachment;
     }
 
     /// <summary>
@@ -352,14 +352,14 @@ public class ChestDecorator : MonoBehaviour
     /// </summary>
     internal Bounds ExtentOf(ChestAttachment a)
     {
-        Bounds returnedAt602 = _view.ExtentOf(a);
+        Bounds extentOf = _view.ExtentOf(a);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestDecorator.ExtentOf:602", RuleLog.StatusSeconds,
-                $"ChestDecorator.ExtentOf: returns {returnedAt602}");
+                $"ChestDecorator.ExtentOf: returns {extentOf}");
         }
 
-        return returnedAt602;
+        return extentOf;
     }
 
     /// <summary>
@@ -367,14 +367,14 @@ public class ChestDecorator : MonoBehaviour
     /// </summary>
     internal ChestAttachment CreateDefault(string prefab, int index)
     {
-        ChestAttachment returnedAt610 = _view.CreateDefault(prefab, index);
+        ChestAttachment createDefault = _view.CreateDefault(prefab, index);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestDecorator.CreateDefault:610", RuleLog.StatusSeconds,
-                $"ChestDecorator.CreateDefault: returns {returnedAt610}");
+                $"ChestDecorator.CreateDefault: returns {createDefault}");
         }
 
-        return returnedAt610;
+        return createDefault;
     }
 
     public LockAttempt TryLock(Player player)
@@ -392,38 +392,38 @@ public class ChestDecorator : MonoBehaviour
 
     public bool HoldsLock()
     {
-        bool returnedAt620 = _lock != null && _lock.HoldsLock();
+        bool holdsLock = _lock != null && _lock.HoldsLock();
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestDecorator.HoldsLock:620", RuleLog.StatusSeconds,
-                $"ChestDecorator.HoldsLock: returns {returnedAt620}");
+                $"ChestDecorator.HoldsLock: returns {holdsLock}");
         }
 
-        return returnedAt620;
+        return holdsLock;
     }
 
     public string LockHolderName()
     {
-        string returnedAt625 = _lock != null ? _lock.LockHolderName() : null;
+        string lockHolderName = _lock != null ? _lock.LockHolderName() : null;
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestDecorator.LockHolderName:625", RuleLog.StatusSeconds,
-                $"ChestDecorator.LockHolderName: returns {returnedAt625}");
+                $"ChestDecorator.LockHolderName: returns {lockHolderName}");
         }
 
-        return returnedAt625;
+        return lockHolderName;
     }
 
     public bool Heartbeat()
     {
-        bool returnedAt630 = _lock != null && _lock.Heartbeat();
+        bool heartbeatResult = _lock != null && _lock.Heartbeat();
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestDecorator.Heartbeat:630", RuleLog.StatusSeconds,
-                $"ChestDecorator.Heartbeat: returns {returnedAt630}");
+                $"ChestDecorator.Heartbeat: returns {heartbeatResult}");
         }
 
-        return returnedAt630;
+        return heartbeatResult;
     }
 
     public void Unlock()

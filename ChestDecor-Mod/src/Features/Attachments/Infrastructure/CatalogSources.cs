@@ -232,14 +232,14 @@ internal static class CatalogSources
         var result = new Dictionary<string, Recipe>(StringComparer.OrdinalIgnoreCase);
         if (db.m_recipes == null)
         {
-            Dictionary<string, Recipe> returnedAt128 = result;
+            Dictionary<string, Recipe> collectRecipes = result;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("CatalogSources.CollectRecipes:128", RuleLog.StatusSeconds,
-                    $"CatalogSources.CollectRecipes: returns {returnedAt128} (line 128)");
+                    $"CatalogSources.CollectRecipes: returns {collectRecipes} (line 128)");
             }
 
-            return returnedAt128;
+            return collectRecipes;
         }
 
         foreach (Recipe r in db.m_recipes)

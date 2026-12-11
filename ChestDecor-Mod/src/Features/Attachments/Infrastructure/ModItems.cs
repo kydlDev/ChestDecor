@@ -89,15 +89,15 @@ internal static class ModItems
         }
 
         {
-            bool returnedAt58 = !string.IsNullOrEmpty(guid) &&
+            bool isOwnGuid = !string.IsNullOrEmpty(guid) &&
                                 string.Equals(guid, Plugin.ModGuid, StringComparison.OrdinalIgnoreCase);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Found.IsOwnGuid:58", RuleLog.StatusSeconds,
-                    $"Found.IsOwnGuid: returns {returnedAt58} (line 58)");
+                    $"Found.IsOwnGuid: returns {isOwnGuid} (line 58)");
             }
 
-            return returnedAt58;
+            return isOwnGuid;
         }
     }
 
@@ -111,13 +111,13 @@ internal static class ModItems
         }
 
         {
-            bool returnedAt65 = !IsOwnGuid(guid) && KyItems.IsUserGuid(guid);
+            bool isUserGuid = !IsOwnGuid(guid) && KyItems.IsUserGuid(guid);
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"Found.IsUserGuid: returns {returnedAt65} (line 65)");
+                ModLog.Verbose($"Found.IsUserGuid: returns {isUserGuid} (line 65)");
             }
 
-            return returnedAt65;
+            return isUserGuid;
         }
     }
 

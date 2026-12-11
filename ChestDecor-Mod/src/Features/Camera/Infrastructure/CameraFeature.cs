@@ -18,14 +18,14 @@ internal sealed class CameraFeature : IFeature
 
     public bool IsEnabled()
     {
-        bool returnedAt17 = ModSettings.On && ModSettings.FreeCameraEnabled.Value;
+        bool isEnabled = ModSettings.On && ModSettings.FreeCameraEnabled.Value;
         if (RuleLog.IsOn())
         {
             ModLog.Every("CameraFeature.IsEnabled:17", RuleLog.StatusSeconds,
-                $"CameraFeature.IsEnabled: returns {returnedAt17}");
+                $"CameraFeature.IsEnabled: returns {isEnabled}");
         }
 
-        return returnedAt17;
+        return isEnabled;
     }
 
     public bool Start()

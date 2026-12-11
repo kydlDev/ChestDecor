@@ -16,26 +16,26 @@ internal static class Functions
     /// Expected outcome: true only when both switches are on.
     internal static bool IsOn(bool enableAll, bool own)
     {
-        bool returnedAt17 = enableAll && own;
+        bool isOn = enableAll && own;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Functions.IsOn:17", RuleLog.StatusSeconds, $"Functions.IsOn: returns {returnedAt17}");
+            ModLog.Every("Functions.IsOn:17", RuleLog.StatusSeconds, $"Functions.IsOn: returns {isOn}");
         }
 
-        return returnedAt17;
+        return isOn;
     }
 
     /// Which of the three window pages are shown: Colours, Attach items, Position items (the last two belong to
     /// Attachments).
     internal static bool[] Pages(bool colours, bool attachments)
     {
-        bool[] returnedAt24 = new[] { colours, attachments, attachments };
+        bool[] pagesResult = new[] { colours, attachments, attachments };
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Functions.Pages:24", RuleLog.StatusSeconds, $"Functions.Pages: returns {returnedAt24}");
+            ModLog.Every("Functions.Pages:24", RuleLog.StatusSeconds, $"Functions.Pages: returns {pagesResult}");
         }
 
-        return returnedAt24;
+        return pagesResult;
     }
 
     /// The first page that is shown, or -1 when none is (then the window has nothing to show and is not opened).
@@ -61,14 +61,14 @@ internal static class Functions
         {
             if (pages[i])
             {
-                int returnedAt23 = i;
+                int firstPage = i;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("Functions.FirstPage:23", RuleLog.StatusSeconds,
-                        $"Functions.FirstPage: returns {returnedAt23} (line 23)");
+                        $"Functions.FirstPage: returns {firstPage} (line 23)");
                 }
 
-                return returnedAt23;
+                return firstPage;
             }
         }
 
@@ -86,13 +86,13 @@ internal static class Functions
     /// True when `page` exists and is shown.
     internal static bool PageShown(bool[] pages, int page)
     {
-        bool returnedAt75 = pages != null && page >= 0 && page < pages.Length && pages[page];
+        bool pageShown = pages != null && page >= 0 && page < pages.Length && pages[page];
         if (RuleLog.IsOn())
         {
             ModLog.Every("Functions.PageShown:75", RuleLog.StatusSeconds,
-                $"Functions.PageShown: returns {returnedAt75}");
+                $"Functions.PageShown: returns {pageShown}");
         }
 
-        return returnedAt75;
+        return pageShown;
     }
 }

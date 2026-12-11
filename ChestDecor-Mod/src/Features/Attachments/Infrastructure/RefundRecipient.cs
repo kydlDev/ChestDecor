@@ -49,13 +49,13 @@ internal static class RefundRecipient
         {
             cause = "destroyed by " + player.GetPlayerName();
             {
-                Player returnedAt37 = player;
+                Player fromHit = player;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"RefundRecipient.FromHit: returns {returnedAt37} (line 37)");
+                    ModLog.Verbose($"RefundRecipient.FromHit: returns {fromHit} (line 37)");
                 }
 
-                return returnedAt37;
+                return fromHit;
             }
         }
 
@@ -120,13 +120,13 @@ internal static class RefundRecipient
         }
 
         {
-            Player returnedAt67 = player;
+            Player fromRpcSender = player;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"RefundRecipient.FromRpcSender: returns {returnedAt67} (line 67)");
+                ModLog.Verbose($"RefundRecipient.FromRpcSender: returns {fromRpcSender} (line 67)");
             }
 
-            return returnedAt67;
+            return fromRpcSender;
         }
     }
 
@@ -140,13 +140,13 @@ internal static class RefundRecipient
         try
         {
             {
-                bool returnedAt73 = peerId == ZNet.GetUID();
+                bool isThisMachine = peerId == ZNet.GetUID();
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"RefundRecipient.IsThisMachine: returns {returnedAt73} (line 73)");
+                    ModLog.Verbose($"RefundRecipient.IsThisMachine: returns {isThisMachine} (line 73)");
                 }
 
-                return returnedAt73;
+                return isThisMachine;
             }
         }
         catch (Exception ex)

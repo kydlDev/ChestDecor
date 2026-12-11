@@ -112,14 +112,14 @@ internal static class LightSources
                      piece.GetComponentInChildren<Fireplace>(true) != null ||
                      HasLight(piece);
         {
-            bool returnedAt74 = gives && !IsMachine(piece);
+            bool isLightPiece = gives && !IsMachine(piece);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("LightSources.IsLightPiece:74", RuleLog.StatusSeconds,
-                    $"LightSources.IsLightPiece: returns {returnedAt74} (line 74)");
+                    $"LightSources.IsLightPiece: returns {isLightPiece} (line 74)");
             }
 
-            return returnedAt74;
+            return isLightPiece;
         }
     }
 

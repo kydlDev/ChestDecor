@@ -142,14 +142,14 @@ internal static class AttachCatalog
 
         EnsureBuilt();
         {
-            AttachEntry returnedAt96 = _byName.TryGetValue(prefab, out AttachEntry entry) ? entry : null;
+            AttachEntry find = _byName.TryGetValue(prefab, out AttachEntry entry) ? entry : null;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachCatalog.Find:96", RuleLog.StatusSeconds,
-                    $"AttachCatalog.Find: returns {returnedAt96} (line 96)");
+                    $"AttachCatalog.Find: returns {find} (line 96)");
             }
 
-            return returnedAt96;
+            return find;
         }
     }
 
@@ -176,13 +176,13 @@ internal static class AttachCatalog
         }
 
         {
-            AttachEntry returnedAt118 = _byName.TryGetValue(prefab, out AttachEntry entry) ? entry : null;
+            AttachEntry findIfBuilt = _byName.TryGetValue(prefab, out AttachEntry entry) ? entry : null;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"AttachCatalog.FindIfBuilt: returns {returnedAt118} (line 118)");
+                ModLog.Verbose($"AttachCatalog.FindIfBuilt: returns {findIfBuilt} (line 118)");
             }
 
-            return returnedAt118;
+            return findIfBuilt;
         }
     }
 
@@ -195,15 +195,15 @@ internal static class AttachCatalog
         }
 
         {
-            bool returnedAt176 = !string.IsNullOrEmpty(text) &&
+            bool containsResult = !string.IsNullOrEmpty(text) &&
                                  text.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachCatalog.Contains:176", RuleLog.StatusSeconds,
-                    $"AttachCatalog.Contains: returns {returnedAt176} (line 176)");
+                    $"AttachCatalog.Contains: returns {containsResult} (line 176)");
             }
 
-            return returnedAt176;
+            return containsResult;
         }
     }
 
@@ -309,13 +309,13 @@ internal static class AttachCatalog
 
         ZNetScene scene = ZNetScene.instance;
         {
-            bool returnedAt229 = scene != null && scene == _builtForScene;
+            bool sceneReady = scene != null && scene == _builtForScene;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"AttachCatalog.SceneReady: returns {returnedAt229} (line 229)");
+                ModLog.Verbose($"AttachCatalog.SceneReady: returns {sceneReady} (line 229)");
             }
 
-            return returnedAt229;
+            return sceneReady;
         }
     }
 

@@ -278,14 +278,14 @@ internal sealed class ColorsPage : IColorsActions
         PartColor custom;
         ChestDecorator.Slot slot = Decor.Slots[index];
         {
-            Color returnedAt62 = _working.TryGetValue(slot.Key, out custom) ? custom.Rgb : slot.OriginalColor;
+            Color colorOf = _working.TryGetValue(slot.Key, out custom) ? custom.Rgb : slot.OriginalColor;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ColorsPage.ColorOf:62", RuleLog.StatusSeconds,
-                    $"ColorsPage.ColorOf: returns {returnedAt62} (line 62)");
+                    $"ColorsPage.ColorOf: returns {colorOf} (line 62)");
             }
 
-            return returnedAt62;
+            return colorOf;
         }
     }
 

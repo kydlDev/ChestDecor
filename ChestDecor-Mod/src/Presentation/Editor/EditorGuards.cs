@@ -114,13 +114,13 @@ internal static class EditorGuards
         if (ChestDecorUI.Decor != null && (ChestDecorUI.Decor.HoldsLock() ||
                                            (ChestDecorUI.Decor.Heartbeat() && ChestDecorUI.Decor.HoldsLock())))
         {
-            bool returnedAt224 = ChestDecorUI.Decor.HoldsLock();
+            bool holdsLock = ChestDecorUI.Decor.HoldsLock();
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"EditorGuards.CanWriteToChest: returns {returnedAt224} (line 224)");
+                ModLog.Verbose($"EditorGuards.CanWriteToChest: returns {holdsLock} (line 224)");
             }
 
-            return returnedAt224;
+            return holdsLock;
         }
 
         string holder = ChestDecorUI.Decor != null ? ChestDecorUI.Decor.LockHolderName() : null;
@@ -130,13 +130,13 @@ internal static class EditorGuards
         ModLog.Info("ChestDecorUI: write refused - lock held by " + (holder ?? "nobody"));
         ChestDecorUI.Close();
         {
-            bool returnedAt229 = ChestDecorUI.IsOpen;
+            bool isOpen = ChestDecorUI.IsOpen;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"EditorGuards.CanWriteToChest: returns {returnedAt229} (line 229)");
+                ModLog.Verbose($"EditorGuards.CanWriteToChest: returns {isOpen} (line 229)");
             }
 
-            return returnedAt229;
+            return isOpen;
         }
     }
 
@@ -156,13 +156,13 @@ internal static class EditorGuards
         bool same = ChestAttachment.Same(fresh, mine);
         if (same)
         {
-            bool returnedAt243 = same;
+            bool attachmentsUnchanged = same;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"EditorGuards.AttachmentsUnchanged: returns {returnedAt243} (line 243)");
+                ModLog.Verbose($"EditorGuards.AttachmentsUnchanged: returns {attachmentsUnchanged} (line 243)");
             }
 
-            return returnedAt243;
+            return attachmentsUnchanged;
         }
 
         ModLog.Warn("ChestDecorUI: attachments on the chest changed behind the window (" + mine.Count + " -> " +
@@ -174,27 +174,27 @@ internal static class EditorGuards
         PositionPage.Refresh();
         ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_changed_elsewhere"));
         {
-            bool returnedAt251 = same;
+            bool attachmentsUnchangedResult = same;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"EditorGuards.AttachmentsUnchanged: returns {returnedAt251} (line 251)");
+                ModLog.Verbose($"EditorGuards.AttachmentsUnchanged: returns {attachmentsUnchangedResult} (line 251)");
             }
 
-            return returnedAt251;
+            return attachmentsUnchangedResult;
         }
     }
 
     /// Both checks, for an action that changes the attachments.
     internal static bool CanChangeAttachments()
     {
-        bool returnedAt559 = CanWriteToChest() && AttachmentsUnchanged();
+        bool canWriteToChest = CanWriteToChest() && AttachmentsUnchanged();
         if (RuleLog.IsOn())
         {
             ModLog.Every("EditorGuards.CanChangeAttachments:559", RuleLog.StatusSeconds,
-                $"EditorGuards.CanChangeAttachments: returns {returnedAt559}");
+                $"EditorGuards.CanChangeAttachments: returns {canWriteToChest}");
         }
 
-        return returnedAt559;
+        return canWriteToChest;
     }
 
     internal static string ChestName()
@@ -221,14 +221,14 @@ internal static class EditorGuards
         }
 
         {
-            string returnedAt262 = Localization.instance != null ? Localization.instance.Localize(raw) : raw;
+            string chestName = Localization.instance != null ? Localization.instance.Localize(raw) : raw;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EditorGuards.ChestName:262", RuleLog.StatusSeconds,
-                    $"EditorGuards.ChestName: returns {returnedAt262} (line 262)");
+                    $"EditorGuards.ChestName: returns {chestName} (line 262)");
             }
 
-            return returnedAt262;
+            return chestName;
         }
     }
 }

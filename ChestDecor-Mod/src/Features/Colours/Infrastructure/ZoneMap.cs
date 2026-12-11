@@ -102,13 +102,13 @@ internal sealed class ZoneMap
         }
 
         {
-            ZoneMap returnedAt71 = map != null && map.Zones == ZoneCount ? map : null;
+            ZoneMap tryGetSplit = map != null && map.Zones == ZoneCount ? map : null;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ZoneMap.TryGetSplit: returns {returnedAt71} (line 71)");
+                ModLog.Verbose($"ZoneMap.TryGetSplit: returns {tryGetSplit} (line 71)");
             }
 
-            return returnedAt71;
+            return tryGetSplit;
         }
     }
 
@@ -276,14 +276,14 @@ internal sealed class ZoneMap
 
         if (!has)
         {
-            var returnedAt328 = new Color(src.r * baseMul.r, src.g * baseMul.g, src.b * baseMul.b);
+            var zoneColor = new Color(src.r * baseMul.r, src.g * baseMul.g, src.b * baseMul.b);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ZoneMap.ZoneColor:328", RuleLog.StatusSeconds,
-                    $"ZoneMap.ZoneColor: returns {returnedAt328} (line 328)");
+                    $"ZoneMap.ZoneColor: returns {zoneColor} (line 328)");
             }
 
-            return returnedAt328;
+            return zoneColor;
         }
 
         if (mode == ColorMode.Full)
@@ -291,38 +291,38 @@ internal sealed class ZoneMap
             // brightness detail only, scaled so the zone's average comes out as the picked colour
             float k = _gain[zone] * _curve[zone][luma];
             {
-                var returnedAt333 = new Color(rgb.r * k, rgb.g * k, rgb.b * k);
+                var zoneColorResult = new Color(rgb.r * k, rgb.g * k, rgb.b * k);
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ZoneMap.ZoneColor:333", RuleLog.StatusSeconds,
-                        $"ZoneMap.ZoneColor: returns {returnedAt333} (line 333)");
+                        $"ZoneMap.ZoneColor: returns {zoneColorResult} (line 333)");
                 }
 
-                return returnedAt333;
+                return zoneColorResult;
             }
         }
 
         {
-            var returnedAt335 = new Color(src.r * rgb.r, src.g * rgb.g, src.b * rgb.b);
+            var zoneColorValue = new Color(src.r * rgb.r, src.g * rgb.g, src.b * rgb.b);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ZoneMap.ZoneColor:335", RuleLog.StatusSeconds,
-                    $"ZoneMap.ZoneColor: returns {returnedAt335} (line 335)");
+                    $"ZoneMap.ZoneColor: returns {zoneColorValue} (line 335)");
             }
 
-            return returnedAt335;
+            return zoneColorValue;
         }
     }
 
     private static byte ToByte(float v)
     {
-        byte returnedAt524 = (byte)(Mathf.Clamp01(v) * ByteMax + HalfStep);
+        byte toByte = (byte)(Mathf.Clamp01(v) * ByteMax + HalfStep);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZoneMap.ToByte:524", RuleLog.StatusSeconds, $"ZoneMap.ToByte: returns {returnedAt524}");
+            ModLog.Every("ZoneMap.ToByte:524", RuleLog.StatusSeconds, $"ZoneMap.ToByte: returns {toByte}");
         }
 
-        return returnedAt524;
+        return toByte;
     }
 
     // ------------------------------------------------------------------------------------------------ Debug dump

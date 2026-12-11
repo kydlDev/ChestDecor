@@ -116,16 +116,16 @@ internal static class CameraPlacement
         }
 
         {
-            bool returnedAt207 = !Mathf.Approximately(yaw, FreeCamera.ViewYaw) ||
+            bool movedResult = !Mathf.Approximately(yaw, FreeCamera.ViewYaw) ||
                                  !Mathf.Approximately(pitch, FreeCamera.ViewPitch) ||
                                  !Mathf.Approximately(zoom, FreeCamera.ViewZoom);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("CameraPlacement.Moved:207", RuleLog.StatusSeconds,
-                    $"CameraPlacement.Moved: returns {returnedAt207} (line 207)");
+                    $"CameraPlacement.Moved: returns {movedResult} (line 207)");
             }
 
-            return returnedAt207;
+            return movedResult;
         }
     }
 

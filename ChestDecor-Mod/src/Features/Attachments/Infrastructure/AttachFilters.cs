@@ -36,15 +36,15 @@ internal static class AttachFilters
         }
 
         {
-            bool returnedAt130 = AttachCatalog.Contains(entry.Prefab, "test") ||
+            bool contains = AttachCatalog.Contains(entry.Prefab, "test") ||
                                  AttachCatalog.Contains(entry.DisplayName, "test");
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachFilters.IsTestEntry:130", RuleLog.StatusSeconds,
-                    $"AttachFilters.IsTestEntry: returns {returnedAt130} (line 130)");
+                    $"AttachFilters.IsTestEntry: returns {contains} (line 130)");
             }
 
-            return returnedAt130;
+            return contains;
         }
     }
 

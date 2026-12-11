@@ -89,14 +89,14 @@ internal static class ContainerHoverPatch
         float now = Time.unscaledTime;
         if (id == _containerId && now < _validUntil)
         {
-            bool returnedAt45 = _show;
+            bool showFor = _show;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ContainerHoverPatch.ShowFor:45", RuleLog.StatusSeconds,
-                    $"ContainerHoverPatch.ShowFor: returns {returnedAt45} (line 45)");
+                    $"ContainerHoverPatch.ShowFor: returns {showFor} (line 45)");
             }
 
-            return returnedAt45;
+            return showFor;
         }
 
         ChestDecorator decorator = container.GetComponent<ChestDecorator>();
@@ -106,14 +106,14 @@ internal static class ContainerHoverPatch
         _validUntil = now + CacheSeconds;
         _show = show;
         {
-            bool returnedAt53 = show;
+            bool showForResult = show;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ContainerHoverPatch.ShowFor:53", RuleLog.StatusSeconds,
-                    $"ContainerHoverPatch.ShowFor: returns {returnedAt53} (line 53)");
+                    $"ContainerHoverPatch.ShowFor: returns {showForResult} (line 53)");
             }
 
-            return returnedAt53;
+            return showForResult;
         }
     }
 
@@ -148,14 +148,14 @@ internal static class ContainerHoverPatch
         }
 
         {
-            string returnedAt65 = _hint;
+            string hintResult = _hint;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ContainerHoverPatch.Hint:65", RuleLog.StatusSeconds,
-                    $"ContainerHoverPatch.Hint: returns {returnedAt65} (line 65)");
+                    $"ContainerHoverPatch.Hint: returns {hintResult} (line 65)");
             }
 
-            return returnedAt65;
+            return hintResult;
         }
     }
 }
