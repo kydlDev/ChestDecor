@@ -179,14 +179,14 @@ internal static class AttachCostChecks
         try
         {
             {
-                bool returnedAt218 = (bool)AttachCost.RecipeKnownM.Invoke(player, new object[] { sharedName });
+                bool isRecipeKnown = (bool)AttachCost.RecipeKnownM.Invoke(player, new object[] { sharedName });
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AttachCostChecks.IsRecipeKnown:218", RuleLog.StatusSeconds,
-                        $"AttachCostChecks.IsRecipeKnown: returns {returnedAt218} (line 218)");
+                        $"AttachCostChecks.IsRecipeKnown: returns {isRecipeKnown} (line 218)");
                 }
 
-                return returnedAt218;
+                return isRecipeKnown;
             }
         }
         catch (Exception e)
@@ -227,15 +227,15 @@ internal static class AttachCostChecks
             try
             {
                 {
-                    bool returnedAt239 = (bool)AttachCost.HaveRecipeItemsM.Invoke(player,
+                    bool haveRecipeItems = (bool)AttachCost.HaveRecipeItemsM.Invoke(player,
                         AttachCostReflection.BuildArgs(AttachCost.HaveRecipeItemsM, recipe));
                     if (RuleLog.IsOn())
                     {
                         ModLog.Every("AttachCostChecks.HaveRecipeItems:239", RuleLog.StatusSeconds,
-                            $"AttachCostChecks.HaveRecipeItems: returns {returnedAt239} (line 239)");
+                            $"AttachCostChecks.HaveRecipeItems: returns {haveRecipeItems} (line 239)");
                     }
 
-                    return returnedAt239;
+                    return haveRecipeItems;
                 }
             }
             catch (Exception e)
@@ -249,14 +249,14 @@ internal static class AttachCostChecks
         }
 
         {
-            bool returnedAt243 = HaveByHand(player, recipe.m_resources, skipIgnored);
+            bool haveByHand = HaveByHand(player, recipe.m_resources, skipIgnored);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachCostChecks.HaveRecipeItems:243", RuleLog.StatusSeconds,
-                    $"AttachCostChecks.HaveRecipeItems: returns {returnedAt243} (line 243)");
+                    $"AttachCostChecks.HaveRecipeItems: returns {haveByHand} (line 243)");
             }
 
-            return returnedAt243;
+            return haveByHand;
         }
     }
 

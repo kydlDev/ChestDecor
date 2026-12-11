@@ -32,26 +32,26 @@ internal static class AttachHandOut
 
         if (attachment == null)
         {
-            var returnedAt254 = new List<PaidMaterial>();
+            var refund = new List<PaidMaterial>();
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachHandOut.Refund:254", RuleLog.StatusSeconds,
-                    $"AttachHandOut.Refund: returns {returnedAt254} (line 254)");
+                    $"AttachHandOut.Refund: returns {refund} (line 254)");
             }
 
-            return returnedAt254;
+            return refund;
         }
 
         {
-            List<PaidMaterial> returnedAt255 = Give(attachment.Prefab, AttachCostRecord.OwedMaterials(attachment),
+            List<PaidMaterial> give = Give(attachment.Prefab, AttachCostRecord.OwedMaterials(attachment),
                 player, position);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachHandOut.Refund:255", RuleLog.StatusSeconds,
-                    $"AttachHandOut.Refund: returns {returnedAt255} (line 255)");
+                    $"AttachHandOut.Refund: returns {give} (line 255)");
             }
 
-            return returnedAt255;
+            return give;
         }
     }
 
@@ -76,14 +76,14 @@ internal static class AttachHandOut
         }
 
         {
-            List<PaidMaterial> returnedAt270 = outstanding;
+            List<PaidMaterial> give = outstanding;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachHandOut.Give:270", RuleLog.StatusSeconds,
-                    $"AttachHandOut.Give: returns {returnedAt270} (line 270)");
+                    $"AttachHandOut.Give: returns {give} (line 270)");
             }
 
-            return returnedAt270;
+            return give;
         }
     }
 
@@ -93,14 +93,14 @@ internal static class AttachHandOut
         var outstanding = new List<PaidMaterial>();
         if (materials == null)
         {
-            List<PaidMaterial> returnedAt276 = outstanding;
+            List<PaidMaterial> outstandingResult = outstanding;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachHandOut.HandOut:276", RuleLog.StatusSeconds,
-                    $"AttachHandOut.HandOut: returns {returnedAt276} (line 276)");
+                    $"AttachHandOut.HandOut: returns {outstandingResult} (line 276)");
             }
 
-            return returnedAt276;
+            return outstandingResult;
         }
 
         foreach (PaidMaterial material in materials)
@@ -139,14 +139,14 @@ internal static class AttachHandOut
         }
 
         {
-            List<PaidMaterial> returnedAt303 = outstanding;
+            List<PaidMaterial> outstandingValue = outstanding;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachHandOut.HandOut:303", RuleLog.StatusSeconds,
-                    $"AttachHandOut.HandOut: returns {returnedAt303} (line 303)");
+                    $"AttachHandOut.HandOut: returns {outstandingValue} (line 303)");
             }
 
-            return returnedAt303;
+            return outstandingValue;
         }
     }
 
@@ -168,14 +168,14 @@ internal static class AttachHandOut
         }
 
         {
-            GameObject returnedAt312 = prefab != null && prefab.GetComponent<ItemDrop>() != null ? prefab : null;
+            GameObject resolveItemPrefab = prefab != null && prefab.GetComponent<ItemDrop>() != null ? prefab : null;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachHandOut.ResolveItemPrefab:312", RuleLog.StatusSeconds,
-                    $"AttachHandOut.ResolveItemPrefab: returns {returnedAt312} (line 312)");
+                    $"AttachHandOut.ResolveItemPrefab: returns {resolveItemPrefab} (line 312)");
             }
 
-            return returnedAt312;
+            return resolveItemPrefab;
         }
     }
 
@@ -257,14 +257,14 @@ internal static class AttachHandOut
         }
 
         {
-            int returnedAt354 = spawned;
+            int spawnDrop = spawned;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachHandOut.SpawnDrop:354", RuleLog.StatusSeconds,
-                    $"AttachHandOut.SpawnDrop: returns {returnedAt354} (line 354)");
+                    $"AttachHandOut.SpawnDrop: returns {spawnDrop} (line 354)");
             }
 
-            return returnedAt354;
+            return spawnDrop;
         }
     }
 }

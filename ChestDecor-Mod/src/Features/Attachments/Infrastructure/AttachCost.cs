@@ -252,14 +252,14 @@ internal static class AttachCost
         try
         {
             {
-                bool returnedAt353 = (bool)NoCostM.Invoke(player, null);
+                bool isFree = (bool)NoCostM.Invoke(player, null);
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AttachCost.IsFree:353", RuleLog.StatusSeconds,
-                        $"AttachCost.IsFree: returns {returnedAt353} (line 353)");
+                        $"AttachCost.IsFree: returns {isFree} (line 353)");
                 }
 
-                return returnedAt353;
+                return isFree;
             }
         }
         catch (Exception ex)
@@ -300,14 +300,14 @@ internal static class AttachCost
 
         Inventory inventory = player.GetInventory();
         {
-            int returnedAt362 = inventory != null ? inventory.CountItems(sharedName) : 0;
+            int countResult = inventory != null ? inventory.CountItems(sharedName) : 0;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachCost.Count:362", RuleLog.StatusSeconds,
-                    $"AttachCost.Count: returns {returnedAt362} (line 362)");
+                    $"AttachCost.Count: returns {countResult} (line 362)");
             }
 
-            return returnedAt362;
+            return countResult;
         }
     }
 
@@ -324,14 +324,14 @@ internal static class AttachCost
         {
             case CostKind.Coins:
             {
-                const string returnedAt102 = CoinsName;
+                const string coinsName = CoinsName;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AttachCost.LooseName:102", RuleLog.StatusSeconds,
-                        $"AttachCost.LooseName: returns {returnedAt102} (line 102)");
+                        $"AttachCost.LooseName: returns {coinsName} (line 102)");
                 }
 
-                return returnedAt102;
+                return coinsName;
             }
             case CostKind.Material:
                 ItemDrop drop = entry.CostItem != null ? entry.CostItem.GetComponent<ItemDrop>() : null;
@@ -340,14 +340,14 @@ internal static class AttachCost
                     : null;
             default:
             {
-                string returnedAt108 = entry.SharedName;
+                string looseName = entry.SharedName;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AttachCost.LooseName:108", RuleLog.StatusSeconds,
-                        $"AttachCost.LooseName: returns {returnedAt108} (line 108)");
+                        $"AttachCost.LooseName: returns {looseName} (line 108)");
                 }
 
-                return returnedAt108;
+                return looseName;
             }
         }
     }
@@ -364,25 +364,25 @@ internal static class AttachCost
         {
             case CostKind.Coins:
             {
-                int returnedAt118 = entry.CoinPrice;
+                int coinPrice = entry.CoinPrice;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AttachCost.LooseAmount:118", RuleLog.StatusSeconds,
-                        $"AttachCost.LooseAmount: returns {returnedAt118} (line 118)");
+                        $"AttachCost.LooseAmount: returns {coinPrice} (line 118)");
                 }
 
-                return returnedAt118;
+                return coinPrice;
             }
             case CostKind.Material:
             {
-                int returnedAt119 = entry.CostAmount;
+                int costAmount = entry.CostAmount;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AttachCost.LooseAmount:119", RuleLog.StatusSeconds,
-                        $"AttachCost.LooseAmount: returns {returnedAt119} (line 119)");
+                        $"AttachCost.LooseAmount: returns {costAmount} (line 119)");
                 }
 
-                return returnedAt119;
+                return costAmount;
             }
             default:
             {

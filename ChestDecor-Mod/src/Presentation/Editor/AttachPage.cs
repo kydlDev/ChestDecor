@@ -268,26 +268,26 @@ internal sealed class AttachPage : IAttachActions
 
         if (id == KyFilterId)
         {
-            const AttachCategory returnedAt61 = AttachCategory.KyItems;
+            const AttachCategory kyItems = AttachCategory.KyItems;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachPage.CategoryOf:61", RuleLog.StatusSeconds,
-                    $"AttachPage.CategoryOf: returns {returnedAt61} (line 61)");
+                    $"AttachPage.CategoryOf: returns {kyItems} (line 61)");
             }
 
-            return returnedAt61;
+            return kyItems;
         }
 
         int i = Array.IndexOf(FilterIds, id);
         {
-            AttachCategory returnedAt63 = i >= 0 ? FilterValues[i] : AttachCategory.None;
+            AttachCategory categoryOf = i >= 0 ? FilterValues[i] : AttachCategory.None;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachPage.CategoryOf:63", RuleLog.StatusSeconds,
-                    $"AttachPage.CategoryOf: returns {returnedAt63} (line 63)");
+                    $"AttachPage.CategoryOf: returns {categoryOf} (line 63)");
             }
 
-            return returnedAt63;
+            return categoryOf;
         }
     }
 
@@ -333,14 +333,14 @@ internal sealed class AttachPage : IAttachActions
                        (ky ? " (KY-Items button shown, " + AttachCatalog.KyListed + " item(s))" : ""));
         RefreshRows();
         {
-            int returnedAt96 = p._filtered.Count;
+            int count = p._filtered.Count;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachPage.RefreshList:96", RuleLog.StatusSeconds,
-                    $"AttachPage.RefreshList: returns {returnedAt96} (line 96)");
+                    $"AttachPage.RefreshList: returns {count} (line 96)");
             }
 
-            return returnedAt96;
+            return count;
         }
     }
 
@@ -446,14 +446,14 @@ internal sealed class AttachPage : IAttachActions
         int shown = p._view.ShowRows(rows, PerPage);
         p._view.ShowCount(ChestDecorUI.SavedAtt.Count, max);
         {
-            int returnedAt127 = shown;
+            int refreshRows = shown;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachPage.RefreshRows:127", RuleLog.StatusSeconds,
-                    $"AttachPage.RefreshRows: returns {returnedAt127} (line 127)");
+                    $"AttachPage.RefreshRows: returns {refreshRows} (line 127)");
             }
 
-            return returnedAt127;
+            return refreshRows;
         }
     }
 }

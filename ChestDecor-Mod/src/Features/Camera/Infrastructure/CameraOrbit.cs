@@ -51,14 +51,14 @@ internal static class CameraOrbit
 
         float y = yaw * Mathf.Deg2Rad, p = pitch * Mathf.Deg2Rad, cp = Mathf.Cos(p);
         {
-            var returnedAt29 = new Vector3(-Mathf.Sin(y) * cp, Mathf.Sin(p), -Mathf.Cos(y) * cp);
+            var offsetResult = new Vector3(-Mathf.Sin(y) * cp, Mathf.Sin(p), -Mathf.Cos(y) * cp);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("CameraOrbit.Offset:29", RuleLog.StatusSeconds,
-                    $"CameraOrbit.Offset: returns {returnedAt29} (line 29)");
+                    $"CameraOrbit.Offset: returns {offsetResult} (line 29)");
             }
 
-            return returnedAt29;
+            return offsetResult;
         }
     }
 
@@ -68,13 +68,13 @@ internal static class CameraOrbit
     /// </summary>
     internal static float YawOf(Vector3 offset)
     {
-        float returnedAt62 = Mathf.Atan2(-offset.x, -offset.z) * Mathf.Rad2Deg;
+        float yawOf = Mathf.Atan2(-offset.x, -offset.z) * Mathf.Rad2Deg;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("CameraOrbit.YawOf:62", RuleLog.StatusSeconds, $"CameraOrbit.YawOf: returns {returnedAt62}");
+            ModLog.Every("CameraOrbit.YawOf:62", RuleLog.StatusSeconds, $"CameraOrbit.YawOf: returns {yawOf}");
         }
 
-        return returnedAt62;
+        return yawOf;
     }
 
     /// <summary>
@@ -90,29 +90,29 @@ internal static class CameraOrbit
         float len = offset.magnitude;
         // Stryker disable once Equality : < vs <= differ only at a length of exactly 1e-5 (both give 0 there)
         {
-            float returnedAt41 = len < 1e-5f
+            float pitchOf = len < 1e-5f
                 ? 0f
                 : ClampPitch(Mathf.Asin(Mathf.Clamp(offset.y / len, -1f, 1f)) * Mathf.Rad2Deg);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("CameraOrbit.PitchOf:41", RuleLog.StatusSeconds,
-                    $"CameraOrbit.PitchOf: returns {returnedAt41} (line 41)");
+                    $"CameraOrbit.PitchOf: returns {pitchOf} (line 41)");
             }
 
-            return returnedAt41;
+            return pitchOf;
         }
     }
 
     internal static float ClampPitch(float pitch)
     {
-        float returnedAt92 = Mathf.Clamp(pitch, MinPitch, MaxPitch);
+        float clamp = Mathf.Clamp(pitch, MinPitch, MaxPitch);
         if (RuleLog.IsOn())
         {
             ModLog.Every("CameraOrbit.ClampPitch:92", RuleLog.StatusSeconds,
-                $"CameraOrbit.ClampPitch: returns {returnedAt92}");
+                $"CameraOrbit.ClampPitch: returns {clamp}");
         }
 
-        return returnedAt92;
+        return clamp;
     }
 
     /// <summary>
@@ -120,14 +120,14 @@ internal static class CameraOrbit
     /// </summary>
     internal static float ClampDistance(float distance, float max)
     {
-        float returnedAt100 = Mathf.Clamp(distance, MinDistance, Mathf.Max(MinDistance, max));
+        float clamp = Mathf.Clamp(distance, MinDistance, Mathf.Max(MinDistance, max));
         if (RuleLog.IsOn())
         {
             ModLog.Every("CameraOrbit.ClampDistance:100", RuleLog.StatusSeconds,
-                $"CameraOrbit.ClampDistance: returns {returnedAt100}");
+                $"CameraOrbit.ClampDistance: returns {clamp}");
         }
 
-        return returnedAt100;
+        return clamp;
     }
 
     /// <summary>Distance from a point to a box (0 inside it): to its nearest side, edge or corner.</summary>
@@ -147,14 +147,14 @@ internal static class CameraOrbit
         }
 
         {
-            float returnedAt59 = Mathf.Sqrt(sum);
+            float sqrt = Mathf.Sqrt(sum);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("CameraOrbit.BoxDistance:59", RuleLog.StatusSeconds,
-                    $"CameraOrbit.BoxDistance: returns {returnedAt59} (line 59)");
+                    $"CameraOrbit.BoxDistance: returns {sqrt} (line 59)");
             }
 
-            return returnedAt59;
+            return sqrt;
         }
     }
 
@@ -189,14 +189,14 @@ internal static class CameraOrbit
         }
 
         {
-            float returnedAt78 = hi;
+            float reachFor = hi;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("CameraOrbit.ReachFor:78", RuleLog.StatusSeconds,
-                    $"CameraOrbit.ReachFor: returns {returnedAt78} (line 78)");
+                    $"CameraOrbit.ReachFor: returns {reachFor} (line 78)");
             }
 
-            return returnedAt78;
+            return reachFor;
         }
     }
 }

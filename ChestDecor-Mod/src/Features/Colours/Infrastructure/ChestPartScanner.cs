@@ -217,13 +217,13 @@ internal static class ChestPartScanner
 
         if (t == root)
         {
-            string returnedAt125 = t.name;
+            string pathOf = t.name;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ChestPartScanner.PathOf: returns {returnedAt125} (line 125)");
+                ModLog.Verbose($"ChestPartScanner.PathOf: returns {pathOf} (line 125)");
             }
 
-            return returnedAt125;
+            return pathOf;
         }
 
         string path = t.name;
@@ -233,13 +233,13 @@ internal static class ChestPartScanner
         }
 
         {
-            string returnedAt129 = path;
+            string pathOfResult = path;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ChestPartScanner.PathOf: returns {returnedAt129} (line 129)");
+                ModLog.Verbose($"ChestPartScanner.PathOf: returns {pathOfResult} (line 129)");
             }
 
-            return returnedAt129;
+            return pathOfResult;
         }
     }
 
@@ -266,26 +266,26 @@ internal static class ChestPartScanner
         }
 
         {
-            string returnedAt143 = mesh != null ? mesh.name : "?";
+            string meshNameOf = mesh != null ? mesh.name : "?";
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ChestPartScanner.MeshNameOf: returns {returnedAt143} (line 143)");
+                ModLog.Verbose($"ChestPartScanner.MeshNameOf: returns {meshNameOf} (line 143)");
             }
 
-            return returnedAt143;
+            return meshNameOf;
         }
     }
 
     internal static string ShaderNameOf(Material m)
     {
-        string returnedAt218 = m.shader != null ? m.shader.name : "?";
+        string shaderNameOf = m.shader != null ? m.shader.name : "?";
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestPartScanner.ShaderNameOf:218", RuleLog.StatusSeconds,
-                $"ChestPartScanner.ShaderNameOf: returns {returnedAt218}");
+                $"ChestPartScanner.ShaderNameOf: returns {shaderNameOf}");
         }
 
-        return returnedAt218;
+        return shaderNameOf;
     }
 
     internal static string DescribeMainTex(Material m)
@@ -308,13 +308,14 @@ internal static class ChestPartScanner
 
         Texture tex = m.GetTexture(ChestDecorator.MainTexProperty);
         {
-            string returnedAt153 = tex != null ? $"_MainTex '{tex.name}' {tex.width}x{tex.height}" : "(_MainTex empty)";
+            string describeMainTex =
+                tex != null ? $"_MainTex '{tex.name}' {tex.width}x{tex.height}" : "(_MainTex empty)";
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ChestPartScanner.DescribeMainTex: returns {returnedAt153} (line 153)");
+                ModLog.Verbose($"ChestPartScanner.DescribeMainTex: returns {describeMainTex} (line 153)");
             }
 
-            return returnedAt153;
+            return describeMainTex;
         }
     }
 
@@ -332,14 +333,14 @@ internal static class ChestPartScanner
 
     internal static string ZoneKey(string materialKey, int zone)
     {
-        string returnedAt253 = materialKey + "#" + zone;
+        string zoneKey = materialKey + "#" + zone;
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestPartScanner.ZoneKey:253", RuleLog.StatusSeconds,
-                $"ChestPartScanner.ZoneKey: returns {returnedAt253}");
+                $"ChestPartScanner.ZoneKey: returns {zoneKey}");
         }
 
-        return returnedAt253;
+        return zoneKey;
     }
 
     internal static string StripInstance(string name)
@@ -356,13 +357,13 @@ internal static class ChestPartScanner
         }
 
         {
-            string returnedAt164 = name.Trim();
+            string stripInstance = name.Trim();
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ChestPartScanner.StripInstance: returns {returnedAt164} (line 164)");
+                ModLog.Verbose($"ChestPartScanner.StripInstance: returns {stripInstance} (line 164)");
             }
 
-            return returnedAt164;
+            return stripInstance;
         }
     }
 
@@ -406,13 +407,13 @@ internal static class ChestPartScanner
         }
 
         {
-            string returnedAt180 = char.ToUpperInvariant(n[0]) + n.Substring(1);
+            string toUpperInvariant = char.ToUpperInvariant(n[0]) + n.Substring(1);
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ChestPartScanner.PrettyName: returns {returnedAt180} (line 180)");
+                ModLog.Verbose($"ChestPartScanner.PrettyName: returns {toUpperInvariant} (line 180)");
             }
 
-            return returnedAt180;
+            return toUpperInvariant;
         }
     }
 

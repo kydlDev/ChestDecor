@@ -29,14 +29,14 @@ internal static class AttachCostRecord
         var result = new List<PaidMaterial>();
         if (entry == null)
         {
-            List<PaidMaterial> returnedAt166 = result;
+            List<PaidMaterial> costOf = result;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachCostRecord.CostOf:166", RuleLog.StatusSeconds,
-                    $"AttachCostRecord.CostOf: returns {returnedAt166} (line 166)");
+                    $"AttachCostRecord.CostOf: returns {costOf} (line 166)");
             }
 
-            return returnedAt166;
+            return costOf;
         }
 
         if (entry.Cost is CostKind.Piece or CostKind.Recipe)
@@ -184,26 +184,26 @@ internal static class AttachCostRecord
     {
         if (attachment == null || !attachment.Paid)
         {
-            var returnedAt232 = new List<PaidMaterial>();
+            var owedMaterials = new List<PaidMaterial>();
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachCostRecord.OwedMaterials:232", RuleLog.StatusSeconds,
-                    $"AttachCostRecord.OwedMaterials: returns {returnedAt232} (line 232)");
+                    $"AttachCostRecord.OwedMaterials: returns {owedMaterials} (line 232)");
             }
 
-            return returnedAt232;
+            return owedMaterials;
         }
 
         if (attachment.Cost != null)
         {
-            var returnedAt233 = new List<PaidMaterial>(attachment.Cost);
+            var owedMaterialsResult = new List<PaidMaterial>(attachment.Cost);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachCostRecord.OwedMaterials:233", RuleLog.StatusSeconds,
-                    $"AttachCostRecord.OwedMaterials: returns {returnedAt233} (line 233)");
+                    $"AttachCostRecord.OwedMaterials: returns {owedMaterialsResult} (line 233)");
             }
 
-            return returnedAt233;
+            return owedMaterialsResult;
         }
 
         AttachEntry entry = AttachCatalog.Find(attachment.Prefab);
@@ -213,26 +213,26 @@ internal static class AttachCostRecord
                 $"Could not refund attachment '{attachment.Prefab}': its cost was not stored (older save) and it is " +
                 $"no longer in the catalog.");
             {
-                var returnedAt240 = new List<PaidMaterial>();
+                var owedMaterialsValue = new List<PaidMaterial>();
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AttachCostRecord.OwedMaterials:240", RuleLog.StatusSeconds,
-                        $"AttachCostRecord.OwedMaterials: returns {returnedAt240} (line 240)");
+                        $"AttachCostRecord.OwedMaterials: returns {owedMaterialsValue} (line 240)");
                 }
 
-                return returnedAt240;
+                return owedMaterialsValue;
             }
         }
 
         {
-            List<PaidMaterial> returnedAt242 = CostOf(entry);
+            List<PaidMaterial> costOf = CostOf(entry);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachCostRecord.OwedMaterials:242", RuleLog.StatusSeconds,
-                    $"AttachCostRecord.OwedMaterials: returns {returnedAt242} (line 242)");
+                    $"AttachCostRecord.OwedMaterials: returns {costOf} (line 242)");
             }
 
-            return returnedAt242;
+            return costOf;
         }
     }
 }

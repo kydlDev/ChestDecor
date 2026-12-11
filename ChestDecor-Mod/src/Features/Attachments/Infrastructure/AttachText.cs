@@ -23,28 +23,28 @@ internal static class AttachText
 
         if (string.IsNullOrEmpty(key))
         {
-            string returnedAt412 = fallback;
+            string localize = fallback;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachText.Localize:412", RuleLog.StatusSeconds,
-                    $"AttachText.Localize: returns {returnedAt412} (line 412)");
+                    $"AttachText.Localize: returns {localize} (line 412)");
             }
 
-            return returnedAt412;
+            return localize;
         }
 
         try
         {
             string text = Localization.instance.Localize(key);
             {
-                string returnedAt416 = string.IsNullOrEmpty(text) ? fallback : text;
+                string localizeResult = string.IsNullOrEmpty(text) ? fallback : text;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AttachText.Localize:416", RuleLog.StatusSeconds,
-                        $"AttachText.Localize: returns {returnedAt416} (line 416)");
+                        $"AttachText.Localize: returns {localizeResult} (line 416)");
                 }
 
-                return returnedAt416;
+                return localizeResult;
             }
         }
         catch (Exception ex)
@@ -53,14 +53,14 @@ internal static class AttachText
                 $"AttachText.Localize: {ex.GetType().FullName}: {ex.Message} while localising {key} - using the " +
                 $"fallback text");
             {
-                string returnedAt418 = fallback;
+                string fallbackResult = fallback;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AttachText.Localize:418", RuleLog.StatusSeconds,
-                        $"AttachText.Localize: returns {returnedAt418} (line 418)");
+                        $"AttachText.Localize: returns {fallbackResult} (line 418)");
                 }
 
-                return returnedAt418;
+                return fallbackResult;
             }
         }
     }
@@ -95,14 +95,14 @@ internal static class AttachText
         }
 
         {
-            string returnedAt437 = sb.ToString();
+            string toString = sb.ToString();
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachText.RowSignature:437", RuleLog.StatusSeconds,
-                    $"AttachText.RowSignature: returns {returnedAt437} (line 437)");
+                    $"AttachText.RowSignature: returns {toString} (line 437)");
             }
 
-            return returnedAt437;
+            return toString;
         }
     }
 
@@ -134,14 +134,14 @@ internal static class AttachText
         }
 
         {
-            string returnedAt448 = sb.ToString();
+            string toString = sb.ToString();
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachText.Normalize:448", RuleLog.StatusSeconds,
-                    $"AttachText.Normalize: returns {returnedAt448} (line 448)");
+                    $"AttachText.Normalize: returns {toString} (line 448)");
             }
 
-            return returnedAt448;
+            return toString;
         }
     }
 
@@ -155,25 +155,25 @@ internal static class AttachText
 
         if (names.Count <= max)
         {
-            string returnedAt454 = string.Join(", ", names);
+            string join = string.Join(", ", names);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachText.Shorten:454", RuleLog.StatusSeconds,
-                    $"AttachText.Shorten: returns {returnedAt454} (line 454)");
+                    $"AttachText.Shorten: returns {join} (line 454)");
             }
 
-            return returnedAt454;
+            return join;
         }
 
         {
-            string returnedAt455 = string.Join(", ", names.GetRange(0, max)) + $" +{names.Count - max} more";
+            string shorten = string.Join(", ", names.GetRange(0, max)) + $" +{names.Count - max} more";
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachText.Shorten:455", RuleLog.StatusSeconds,
-                    $"AttachText.Shorten: returns {returnedAt455} (line 455)");
+                    $"AttachText.Shorten: returns {shorten} (line 455)");
             }
 
-            return returnedAt455;
+            return shorten;
         }
     }
 }

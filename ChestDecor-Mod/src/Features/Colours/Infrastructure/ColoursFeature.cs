@@ -18,14 +18,14 @@ internal sealed class ColoursFeature : IFeature
 
     public bool IsEnabled()
     {
-        bool returnedAt17 = ModSettings.On && ModSettings.ColoursEnable.Value;
+        bool isEnabled = ModSettings.On && ModSettings.ColoursEnable.Value;
         if (RuleLog.IsOn())
         {
             ModLog.Every("ColoursFeature.IsEnabled:17", RuleLog.StatusSeconds,
-                $"ColoursFeature.IsEnabled: returns {returnedAt17}");
+                $"ColoursFeature.IsEnabled: returns {isEnabled}");
         }
 
-        return returnedAt17;
+        return isEnabled;
     }
 
     public bool Start()

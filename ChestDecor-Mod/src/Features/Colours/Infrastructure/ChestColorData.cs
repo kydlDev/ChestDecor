@@ -61,14 +61,14 @@ internal static class ChestColorData
         }
 
         {
-            string returnedAt38 = sb.ToString();
+            string toString = sb.ToString();
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestColorData.Serialize:38", RuleLog.StatusSeconds,
-                    $"ChestColorData.Serialize: returns {returnedAt38} (line 38)");
+                    $"ChestColorData.Serialize: returns {toString} (line 38)");
             }
 
-            return returnedAt38;
+            return toString;
         }
     }
 
@@ -82,14 +82,14 @@ internal static class ChestColorData
         var result = new Dictionary<string, PartColor>();
         if (string.IsNullOrEmpty(data))
         {
-            Dictionary<string, PartColor> returnedAt45 = result;
+            Dictionary<string, PartColor> parse = result;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestColorData.Parse:45", RuleLog.StatusSeconds,
-                    $"ChestColorData.Parse: returns {returnedAt45} (line 45)");
+                    $"ChestColorData.Parse: returns {parse} (line 45)");
             }
 
-            return returnedAt45;
+            return parse;
         }
 
         foreach (string entry in data.Split(';'))
@@ -122,14 +122,14 @@ internal static class ChestColorData
         }
 
         {
-            Dictionary<string, PartColor> returnedAt67 = result;
+            Dictionary<string, PartColor> parseResult = result;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestColorData.Parse:67", RuleLog.StatusSeconds,
-                    $"ChestColorData.Parse: returns {returnedAt67} (line 67)");
+                    $"ChestColorData.Parse: returns {parseResult} (line 67)");
             }
 
-            return returnedAt67;
+            return parseResult;
         }
     }
 
@@ -142,14 +142,14 @@ internal static class ChestColorData
         }
 
         {
-            bool returnedAt73 = string.Equals(Serialize(a), Serialize(b), StringComparison.Ordinal);
+            bool equals = string.Equals(Serialize(a), Serialize(b), StringComparison.Ordinal);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestColorData.SameColors:73", RuleLog.StatusSeconds,
-                    $"ChestColorData.SameColors: returns {returnedAt73} (line 73)");
+                    $"ChestColorData.SameColors: returns {equals} (line 73)");
             }
 
-            return returnedAt73;
+            return equals;
         }
     }
 
@@ -161,16 +161,16 @@ internal static class ChestColorData
         }
 
         {
-            Dictionary<string, PartColor> returnedAt79 = source == null
+            Dictionary<string, PartColor> clone = source == null
                 ? new Dictionary<string, PartColor>()
                 : new Dictionary<string, PartColor>(source);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestColorData.Clone:79", RuleLog.StatusSeconds,
-                    $"ChestColorData.Clone: returns {returnedAt79} (line 79)");
+                    $"ChestColorData.Clone: returns {clone} (line 79)");
             }
 
-            return returnedAt79;
+            return clone;
         }
     }
 }

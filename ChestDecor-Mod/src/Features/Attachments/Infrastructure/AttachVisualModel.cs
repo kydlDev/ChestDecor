@@ -39,15 +39,15 @@ internal sealed class AttachVisualModel
         }
 
         {
-            bool returnedAt34 = Mathf.Approximately(a.x, b.x) && Mathf.Approximately(a.y, b.y) &&
+            bool approximately = Mathf.Approximately(a.x, b.x) && Mathf.Approximately(a.y, b.y) &&
                                 Mathf.Approximately(a.z, b.z) && Mathf.Approximately(a.w, b.w);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachVisualModel.SameTurn:34", RuleLog.StatusSeconds,
-                    $"AttachVisualModel.SameTurn: returns {returnedAt34} (line 34)");
+                    $"AttachVisualModel.SameTurn: returns {approximately} (line 34)");
             }
 
-            return returnedAt34;
+            return approximately;
         }
     }
 
@@ -68,27 +68,27 @@ internal sealed class AttachVisualModel
         Vector3[] points = _outline ??= BuildOutline();
         if (points.Length == 0)
         {
-            var returnedAt47 = new Bounds(Vector3.zero, Vector3.zero);
+            var extentAround = new Bounds(Vector3.zero, Vector3.zero);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachVisualModel.ExtentAround:47", RuleLog.StatusSeconds,
-                    $"AttachVisualModel.ExtentAround: returns {returnedAt47} (line 47)");
+                    $"AttachVisualModel.ExtentAround: returns {extentAround} (line 47)");
             }
 
-            return returnedAt47;
+            return extentAround;
         }
 
         // (nearly) exact comparison on purpose: a visibly different turn would move an edge by a few millimetres
         if (IsCached(rotation, scale))
         {
-            Bounds returnedAt51 = _extent;
+            Bounds extentAroundResult = _extent;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachVisualModel.ExtentAround:51", RuleLog.StatusSeconds,
-                    $"AttachVisualModel.ExtentAround: returns {returnedAt51} (line 51)");
+                    $"AttachVisualModel.ExtentAround: returns {extentAroundResult} (line 51)");
             }
 
-            return returnedAt51;
+            return extentAroundResult;
         }
 
         var m = Matrix4x4.Rotate(rotation);
@@ -113,14 +113,14 @@ internal sealed class AttachVisualModel
         _extent = result;
         _hasExtent = true;
         {
-            Bounds returnedAt79 = result;
+            Bounds resultResult = result;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachVisualModel.ExtentAround:79", RuleLog.StatusSeconds,
-                    $"AttachVisualModel.ExtentAround: returns {returnedAt79} (line 79)");
+                    $"AttachVisualModel.ExtentAround: returns {resultResult} (line 79)");
             }
 
-            return returnedAt79;
+            return resultResult;
         }
     }
 
@@ -159,14 +159,14 @@ internal sealed class AttachVisualModel
         }
 
         {
-            Vector3[] returnedAt126 = list.ToArray();
+            Vector3[] toArray = list.ToArray();
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachVisualModel.BuildOutline:126", RuleLog.StatusSeconds,
-                    $"AttachVisualModel.BuildOutline: returns {returnedAt126} (line 126)");
+                    $"AttachVisualModel.BuildOutline: returns {toArray} (line 126)");
             }
 
-            return returnedAt126;
+            return toArray;
         }
     }
 

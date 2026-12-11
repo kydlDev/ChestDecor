@@ -59,14 +59,14 @@ internal sealed class ChestEditLock
 
         double seconds = ZNet.instance != null ? ZNet.instance.GetTimeSeconds() : Time.realtimeSinceStartup;
         {
-            long returnedAt43 = (long)(seconds * 1000.0);
+            long nowMs = (long)(seconds * 1000.0);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestEditLock.NowMs:43", RuleLog.StatusSeconds,
-                    $"ChestEditLock.NowMs: returns {returnedAt43} (line 43)");
+                    $"ChestEditLock.NowMs: returns {nowMs} (line 43)");
             }
 
-            return returnedAt43;
+            return nowMs;
         }
     }
 
@@ -207,15 +207,15 @@ internal sealed class ChestEditLock
         }
 
         {
-            bool returnedAt100 =
+            bool holdsLock =
                 _lockId != 0L && _owner.ValidZdo && _owner.NView.GetZDO().GetLong(LockIdKey) == _lockId;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestEditLock.HoldsLock:100", RuleLog.StatusSeconds,
-                    $"ChestEditLock.HoldsLock: returns {returnedAt100} (line 100)");
+                    $"ChestEditLock.HoldsLock: returns {holdsLock} (line 100)");
             }
 
-            return returnedAt100;
+            return holdsLock;
         }
     }
 
@@ -241,14 +241,14 @@ internal sealed class ChestEditLock
         }
 
         {
-            string returnedAt108 = HeldByOther(_owner.NView.GetZDO(), _lockId, out string holder) ? holder : null;
+            string lockHolderName = HeldByOther(_owner.NView.GetZDO(), _lockId, out string holder) ? holder : null;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestEditLock.LockHolderName:108", RuleLog.StatusSeconds,
-                    $"ChestEditLock.LockHolderName: returns {returnedAt108} (line 108)");
+                    $"ChestEditLock.LockHolderName: returns {lockHolderName} (line 108)");
             }
 
-            return returnedAt108;
+            return lockHolderName;
         }
     }
 

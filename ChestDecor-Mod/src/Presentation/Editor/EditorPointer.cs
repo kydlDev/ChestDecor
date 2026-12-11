@@ -21,14 +21,14 @@ internal static class EditorPointer
 
         Vector3 m = Input.mousePosition;
         {
-            Vector2 returnedAt50 = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(m.x, Screen.height - m.y));
+            Vector2 screenToPanel = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(m.x, Screen.height - m.y));
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EditorPointer.PanelPoint:50", RuleLog.StatusSeconds,
-                    $"EditorPointer.PanelPoint: returns {returnedAt50} (line 50)");
+                    $"EditorPointer.PanelPoint: returns {screenToPanel} (line 50)");
             }
 
-            return returnedAt50;
+            return screenToPanel;
         } // screen y is up, panel y is down
     }
 
@@ -58,14 +58,14 @@ internal static class EditorPointer
 
         Vector2 p = PanelPoint(ChestDecorUI.WindowView.Window.panel);
         {
-            bool returnedAt59 = ChestDecorUI.WindowView.Window.worldBound.Contains(p);
+            bool contains = ChestDecorUI.WindowView.Window.worldBound.Contains(p);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EditorPointer.PointerOverWindow:59", RuleLog.StatusSeconds,
-                    $"EditorPointer.PointerOverWindow: returns {returnedAt59} (line 59)");
+                    $"EditorPointer.PointerOverWindow: returns {contains} (line 59)");
             }
 
-            return returnedAt59;
+            return contains;
         }
     }
 
@@ -79,16 +79,16 @@ internal static class EditorPointer
 
         IPanel panel = ChestDecorUI.WindowView != null ? ChestDecorUI.WindowView.Window.panel : null;
         {
-            VisualElement returnedAt66 = panel != null && panel.focusController != null
+            VisualElement focused = panel != null && panel.focusController != null
                 ? panel.focusController.focusedElement as VisualElement
                 : null;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EditorPointer.Focused:66", RuleLog.StatusSeconds,
-                    $"EditorPointer.Focused: returns {returnedAt66} (line 66)");
+                    $"EditorPointer.Focused: returns {focused} (line 66)");
             }
 
-            return returnedAt66;
+            return focused;
         }
     }
 

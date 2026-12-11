@@ -70,14 +70,14 @@ internal sealed class ChestAttachment
         }
 
         {
-            ChestAttachment returnedAt49 = copy;
+            ChestAttachment clone = copy;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachment.Clone:49", RuleLog.StatusSeconds,
-                    $"ChestAttachment.Clone: returns {returnedAt49} (line 49)");
+                    $"ChestAttachment.Clone: returns {clone} (line 49)");
             }
 
-            return returnedAt49;
+            return clone;
         }
     }
 
@@ -116,14 +116,14 @@ internal sealed class ChestAttachment
         var result = new List<ChestAttachment>();
         if (source == null)
         {
-            List<ChestAttachment> returnedAt65 = result;
+            List<ChestAttachment> cloneList = result;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachment.CloneList:65", RuleLog.StatusSeconds,
-                    $"ChestAttachment.CloneList: returns {returnedAt65} (line 65)");
+                    $"ChestAttachment.CloneList: returns {cloneList} (line 65)");
             }
 
-            return returnedAt65;
+            return cloneList;
         }
 
         foreach (ChestAttachment item in source)
@@ -132,14 +132,14 @@ internal sealed class ChestAttachment
         }
 
         {
-            List<ChestAttachment> returnedAt67 = result;
+            List<ChestAttachment> cloneListResult = result;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachment.CloneList:67", RuleLog.StatusSeconds,
-                    $"ChestAttachment.CloneList: returns {returnedAt67} (line 67)");
+                    $"ChestAttachment.CloneList: returns {cloneListResult} (line 67)");
             }
 
-            return returnedAt67;
+            return cloneListResult;
         }
     }
 
@@ -175,14 +175,14 @@ internal sealed class ChestAttachment
         }
 
         {
-            string returnedAt94 = sb.ToString();
+            string toString = sb.ToString();
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachment.Serialize:94", RuleLog.StatusSeconds,
-                    $"ChestAttachment.Serialize: returns {returnedAt94} (line 94)");
+                    $"ChestAttachment.Serialize: returns {toString} (line 94)");
             }
 
-            return returnedAt94;
+            return toString;
         }
     }
 
@@ -252,14 +252,14 @@ internal sealed class ChestAttachment
         }
 
         {
-            string returnedAt109 = sb.ToString();
+            string toString = sb.ToString();
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachment.SerializeCost:109", RuleLog.StatusSeconds,
-                    $"ChestAttachment.SerializeCost: returns {returnedAt109} (line 109)");
+                    $"ChestAttachment.SerializeCost: returns {toString} (line 109)");
             }
 
-            return returnedAt109;
+            return toString;
         }
     }
 
@@ -273,14 +273,14 @@ internal sealed class ChestAttachment
         var result = new List<PaidMaterial>();
         if (string.IsNullOrEmpty(text))
         {
-            List<PaidMaterial> returnedAt116 = result;
+            List<PaidMaterial> parseCost = result;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachment.ParseCost:116", RuleLog.StatusSeconds,
-                    $"ChestAttachment.ParseCost: returns {returnedAt116} (line 116)");
+                    $"ChestAttachment.ParseCost: returns {parseCost} (line 116)");
             }
 
-            return returnedAt116;
+            return parseCost;
         }
 
         foreach (string part in text.Split(','))
@@ -309,14 +309,14 @@ internal sealed class ChestAttachment
         }
 
         {
-            List<PaidMaterial> returnedAt133 = result;
+            List<PaidMaterial> parseCostResult = result;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachment.ParseCost:133", RuleLog.StatusSeconds,
-                    $"ChestAttachment.ParseCost: returns {returnedAt133} (line 133)");
+                    $"ChestAttachment.ParseCost: returns {parseCostResult} (line 133)");
             }
 
-            return returnedAt133;
+            return parseCostResult;
         }
     }
 
@@ -344,14 +344,14 @@ internal sealed class ChestAttachment
         var result = new List<ChestAttachment>();
         if (string.IsNullOrEmpty(data))
         {
-            List<ChestAttachment> returnedAt145 = result;
+            List<ChestAttachment> parseResult = result;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachment.Parse:145", RuleLog.StatusSeconds,
-                    $"ChestAttachment.Parse: returns {returnedAt145} (line 145)");
+                    $"ChestAttachment.Parse: returns {parseResult} (line 145)");
             }
 
-            return returnedAt145;
+            return parseResult;
         }
 
         foreach (string entry in data.Split(';'))
@@ -371,14 +371,14 @@ internal sealed class ChestAttachment
         }
 
         {
-            List<ChestAttachment> returnedAt172 = result;
+            List<ChestAttachment> resultResult = result;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachment.Parse:172", RuleLog.StatusSeconds,
-                    $"ChestAttachment.Parse: returns {returnedAt172} (line 172)");
+                    $"ChestAttachment.Parse: returns {resultResult} (line 172)");
             }
 
-            return returnedAt172;
+            return resultResult;
         }
     }
 
@@ -470,13 +470,13 @@ internal sealed class ChestAttachment
         }
 
         {
-            bool returnedAt188 = string.Equals(Serialize(a), Serialize(b), StringComparison.Ordinal);
+            bool equals = string.Equals(Serialize(a), Serialize(b), StringComparison.Ordinal);
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ChestAttachment.Same: returns {returnedAt188} (line 188)");
+                ModLog.Verbose($"ChestAttachment.Same: returns {equals} (line 188)");
             }
 
-            return returnedAt188;
+            return equals;
         }
     }
 }

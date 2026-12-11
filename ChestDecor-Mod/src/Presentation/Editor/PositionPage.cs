@@ -250,14 +250,14 @@ internal sealed class PositionPage : IPositionActions
 
         if (_page == null || Decor == null)
         {
-            bool returnedAt40 = HasSelection && _page != null;
+            bool refresh = HasSelection && _page != null;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PositionPage.Refresh:40", RuleLog.StatusSeconds,
-                    $"PositionPage.Refresh: returns {returnedAt40} (line 40)");
+                    $"PositionPage.Refresh: returns {refresh} (line 40)");
             }
 
-            return returnedAt40;
+            return refresh;
         }
 
         SelectedIndex = ChestDecorUI.WorkAtt.Count == 0
@@ -267,14 +267,14 @@ internal sealed class PositionPage : IPositionActions
         _page.RefreshSliders();
         _page.ShowStatus();
         {
-            bool returnedAt45 = HasSelection;
+            bool hasSelection = HasSelection;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PositionPage.Refresh:45", RuleLog.StatusSeconds,
-                    $"PositionPage.Refresh: returns {returnedAt45} (line 45)");
+                    $"PositionPage.Refresh: returns {hasSelection} (line 45)");
             }
 
-            return returnedAt45;
+            return hasSelection;
         }
     }
 
@@ -314,15 +314,15 @@ internal sealed class PositionPage : IPositionActions
 
         AttachEntry entry = AttachCatalog.Find(prefab);
         {
-            string returnedAt62 =
+            string nameOf =
                 entry != null && !string.IsNullOrEmpty(entry.DisplayName) ? entry.DisplayName : prefab;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PositionPage.NameOf:62", RuleLog.StatusSeconds,
-                    $"PositionPage.NameOf: returns {returnedAt62} (line 62)");
+                    $"PositionPage.NameOf: returns {nameOf} (line 62)");
             }
 
-            return returnedAt62;
+            return nameOf;
         }
     }
 
@@ -373,15 +373,15 @@ internal sealed class PositionPage : IPositionActions
 
     private static string Range(Bounds b, int k)
     {
-        string returnedAt319 = PlacementLimits.Low(b, k).ToString("0.00") + ".." +
+        string low = PlacementLimits.Low(b, k).ToString("0.00") + ".." +
                                PlacementLimits.High(b, k).ToString("0.00");
         if (RuleLog.IsOn())
         {
             ModLog.Every("PositionPage.Range:319", RuleLog.StatusSeconds,
-                $"PositionPage.Range: returns {returnedAt319}");
+                $"PositionPage.Range: returns {low}");
         }
 
-        return returnedAt319;
+        return low;
     }
 
     /// <summary>
@@ -408,14 +408,14 @@ internal sealed class PositionPage : IPositionActions
                        " -> " + a.Position.ToString("F3"));
         Decor.ShowAttachments(ChestDecorUI.WorkAtt);
         {
-            bool returnedAt99 = PlacementLimits.Allowed(a.Position, chest);
+            bool keepInsideLimits = PlacementLimits.Allowed(a.Position, chest);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PositionPage.KeepInsideLimits:99", RuleLog.StatusSeconds,
-                    $"PositionPage.KeepInsideLimits: returns {returnedAt99} (line 99)");
+                    $"PositionPage.KeepInsideLimits: returns {keepInsideLimits} (line 99)");
             }
 
-            return returnedAt99;
+            return keepInsideLimits;
         }
     }
 
@@ -447,13 +447,13 @@ internal sealed class PositionPage : IPositionActions
     private static float Wrap360(float degrees)
     {
         float d = degrees % FullTurn;
-        float returnedAt449 = d < 0f ? d + FullTurn : d;
+        float wrap360 = d < 0f ? d + FullTurn : d;
         if (RuleLog.IsOn())
         {
             ModLog.Every("PositionPage.Wrap360:449", RuleLog.StatusSeconds,
-                $"PositionPage.Wrap360: returns {returnedAt449}");
+                $"PositionPage.Wrap360: returns {wrap360}");
         }
 
-        return returnedAt449;
+        return wrap360;
     }
 }

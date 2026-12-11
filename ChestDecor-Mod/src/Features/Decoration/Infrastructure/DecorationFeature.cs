@@ -18,14 +18,14 @@ internal sealed class DecorationFeature : IFeature
 
     public bool IsEnabled()
     {
-        bool returnedAt17 = ModSettings.On;
+        bool isEnabled = ModSettings.On;
         if (RuleLog.IsOn())
         {
             ModLog.Every("DecorationFeature.IsEnabled:17", RuleLog.StatusSeconds,
-                $"DecorationFeature.IsEnabled: returns {returnedAt17}");
+                $"DecorationFeature.IsEnabled: returns {isEnabled}");
         }
 
-        return returnedAt17;
+        return isEnabled;
     }
 
     public bool Start()

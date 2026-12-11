@@ -220,14 +220,14 @@ internal static class DecorOpener
         ModLog.Verbose("DecorOpener: not opened - " + why);
         ChestDecorUI.Toast(toast);
         {
-            bool returnedAt73 = ChestDecorUI.IsOpen;
+            bool isOpen = ChestDecorUI.IsOpen;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DecorOpener.Refuse:73", RuleLog.StatusSeconds,
-                    $"DecorOpener.Refuse: returns {returnedAt73} (line 73)");
+                    $"DecorOpener.Refuse: returns {isOpen} (line 73)");
             }
 
-            return returnedAt73;
+            return isOpen;
         }
     }
 
@@ -357,13 +357,13 @@ internal static class DecorOpener
 
         ChestDecorUI.Close();
         {
-            bool returnedAt125 = _pending == null && !ChestDecorUI.IsOpen;
+            bool shutdown = _pending == null && !ChestDecorUI.IsOpen;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"DecorOpener.Shutdown: returns {returnedAt125} (line 125)");
+                ModLog.Verbose($"DecorOpener.Shutdown: returns {shutdown} (line 125)");
             }
 
-            return returnedAt125;
+            return shutdown;
         }
     }
 
@@ -374,14 +374,14 @@ internal static class DecorOpener
             try
             {
                 {
-                    bool returnedAt132 = (bool)TakeInputMethod.Invoke(player, null);
+                    bool playerCanAct = (bool)TakeInputMethod.Invoke(player, null);
                     if (RuleLog.IsOn())
                     {
                         ModLog.Every("DecorOpener.PlayerCanAct:132", RuleLog.StatusSeconds,
-                            $"DecorOpener.PlayerCanAct: returns {returnedAt132} (line 132)");
+                            $"DecorOpener.PlayerCanAct: returns {playerCanAct} (line 132)");
                     }
 
-                    return returnedAt132;
+                    return playerCanAct;
                 }
             }
             catch (TargetInvocationException e)
@@ -392,14 +392,14 @@ internal static class DecorOpener
 
         // fallback if the game's method can't be called
         {
-            bool returnedAt136 = !(Chat.instance != null && Chat.instance.HasFocus());
+            bool playerCanActResult = !(Chat.instance != null && Chat.instance.HasFocus());
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DecorOpener.PlayerCanAct:136", RuleLog.StatusSeconds,
-                    $"DecorOpener.PlayerCanAct: returns {returnedAt136} (line 136)");
+                    $"DecorOpener.PlayerCanAct: returns {playerCanActResult} (line 136)");
             }
 
-            return returnedAt136;
+            return playerCanActResult;
         }
     }
 
@@ -413,14 +413,14 @@ internal static class DecorOpener
 
         GameObject hovered = player.GetHoverObject();
         {
-            Container returnedAt143 = hovered != null ? hovered.GetComponentInParent<Container>() : null;
+            Container getLookedAtContainer = hovered != null ? hovered.GetComponentInParent<Container>() : null;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DecorOpener.GetLookedAtContainer:143", RuleLog.StatusSeconds,
-                    $"DecorOpener.GetLookedAtContainer: returns {returnedAt143} (line 143)");
+                    $"DecorOpener.GetLookedAtContainer: returns {getLookedAtContainer} (line 143)");
             }
 
-            return returnedAt143;
+            return getLookedAtContainer;
         }
     }
 
@@ -429,14 +429,14 @@ internal static class DecorOpener
     {
         if (!ModSettings.RequireAccess.Value)
         {
-            bool returnedAt149 = container != null;
+            bool canCustomize = container != null;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DecorOpener.CanCustomize:149", RuleLog.StatusSeconds,
-                    $"DecorOpener.CanCustomize: returns {returnedAt149} (line 149)");
+                    $"DecorOpener.CanCustomize: returns {canCustomize} (line 149)");
             }
 
-            return returnedAt149;
+            return canCustomize;
         }
 
         bool? access = ContainerAccess(container, player);

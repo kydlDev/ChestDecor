@@ -19,14 +19,14 @@ internal sealed class AttachmentsFeature : IFeature
 
     public bool IsEnabled()
     {
-        bool returnedAt18 = ModSettings.On && ModSettings.AttachmentsEnable.Value;
+        bool isEnabled = ModSettings.On && ModSettings.AttachmentsEnable.Value;
         if (RuleLog.IsOn())
         {
             ModLog.Every("AttachmentsFeature.IsEnabled:18", RuleLog.StatusSeconds,
-                $"AttachmentsFeature.IsEnabled: returns {returnedAt18}");
+                $"AttachmentsFeature.IsEnabled: returns {isEnabled}");
         }
 
-        return returnedAt18;
+        return isEnabled;
     }
 
     public bool Start()

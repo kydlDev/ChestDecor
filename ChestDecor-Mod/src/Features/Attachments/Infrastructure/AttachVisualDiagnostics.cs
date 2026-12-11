@@ -133,14 +133,14 @@ internal static class AttachVisualDiagnostics
 
         parts.Reverse();
         {
-            string returnedAt181 = string.Join("/", parts);
+            string join = string.Join("/", parts);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachVisualDiagnostics.GetTransformPath:181", RuleLog.StatusSeconds,
-                    $"AttachVisualDiagnostics.GetTransformPath: returns {returnedAt181} (line 181)");
+                    $"AttachVisualDiagnostics.GetTransformPath: returns {join} (line 181)");
             }
 
-            return returnedAt181;
+            return join;
         }
     }
 }

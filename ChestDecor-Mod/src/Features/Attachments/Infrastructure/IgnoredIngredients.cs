@@ -106,15 +106,15 @@ internal static class IgnoredIngredients
 
         string text = key.TrimStart('$');
         {
-            string returnedAt65 =
+            string stripKey =
                 text.StartsWith("item_", StringComparison.OrdinalIgnoreCase) ? text.Substring(5) : text;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("IgnoredIngredients.StripKey:65", RuleLog.StatusSeconds,
-                    $"IgnoredIngredients.StripKey: returns {returnedAt65} (line 65)");
+                    $"IgnoredIngredients.StripKey: returns {stripKey} (line 65)");
             }
 
-            return returnedAt65;
+            return stripKey;
         }
     }
 

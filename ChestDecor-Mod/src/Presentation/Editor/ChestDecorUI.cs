@@ -77,13 +77,13 @@ internal static class ChestDecorUI
     /// Localized text of a key (the pages and views use it).
     internal static string T(string key)
     {
-        string returnedAt69 = Loc.T(key);
+        string tResult = Loc.T(key);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChestDecorUI.T:69", RuleLog.StatusSeconds, $"ChestDecorUI.T: returns {returnedAt69}");
+            ModLog.Every("ChestDecorUI.T:69", RuleLog.StatusSeconds, $"ChestDecorUI.T: returns {tResult}");
         }
 
-        return returnedAt69;
+        return tResult;
     }
 
     // --- pointer / keyboard (the free camera asks)

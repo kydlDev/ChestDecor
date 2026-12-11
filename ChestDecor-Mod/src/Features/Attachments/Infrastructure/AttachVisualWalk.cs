@@ -173,13 +173,13 @@ internal static class AttachVisualWalk
         }
 
         {
-            Matrix4x4 returnedAt248 = m;
+            Matrix4x4 relativeMatrix = m;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"AttachVisualWalk.RelativeMatrix: returns {returnedAt248} (line 248)");
+                ModLog.Verbose($"AttachVisualWalk.RelativeMatrix: returns {relativeMatrix} (line 248)");
             }
 
-            return returnedAt248;
+            return relativeMatrix;
         }
     }
 

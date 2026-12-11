@@ -226,14 +226,14 @@ internal static class AttachPayment
         var needed = new Dictionary<string, int>();
         if (requirements == null)
         {
-            Dictionary<string, int> returnedAt85 = needed;
+            Dictionary<string, int> neededResult = needed;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachPayment.Needed:85", RuleLog.StatusSeconds,
-                    $"AttachPayment.Needed: returns {returnedAt85} (line 85)");
+                    $"AttachPayment.Needed: returns {neededResult} (line 85)");
             }
 
-            return returnedAt85;
+            return neededResult;
         }
 
         foreach (Piece.Requirement req in requirements)
@@ -249,14 +249,14 @@ internal static class AttachPayment
         }
 
         {
-            Dictionary<string, int> returnedAt95 = needed;
+            Dictionary<string, int> neededValue = needed;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachPayment.Needed:95", RuleLog.StatusSeconds,
-                    $"AttachPayment.Needed: returns {returnedAt95} (line 95)");
+                    $"AttachPayment.Needed: returns {neededValue} (line 95)");
             }
 
-            return returnedAt95;
+            return neededValue;
         }
     }
 

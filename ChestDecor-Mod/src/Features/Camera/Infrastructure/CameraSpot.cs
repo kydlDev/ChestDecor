@@ -64,14 +64,14 @@ internal sealed class CameraSpot
 
         why = Blocker(Centre, pos) ?? Blocker(pos, Centre) ?? Crowded(pos);
         {
-            bool returnedAt303 = why == null;
+            bool tryPlace = why == null;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Spot.TryPlace:303", RuleLog.StatusSeconds,
-                    $"Spot.TryPlace: returns {returnedAt303} (line 303)");
+                    $"Spot.TryPlace: returns {tryPlace} (line 303)");
             }
 
-            return returnedAt303;
+            return tryPlace;
         }
     }
 
@@ -104,14 +104,14 @@ internal sealed class CameraSpot
         {
             if (Counts(Hits[i].collider))
             {
-                string returnedAt315 = Describe(Hits[i].collider) + " between the camera and the chest";
+                string blocker = Describe(Hits[i].collider) + " between the camera and the chest";
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("Spot.Blocker:315", RuleLog.StatusSeconds,
-                        $"Spot.Blocker: returns {returnedAt315} (line 315)");
+                        $"Spot.Blocker: returns {blocker} (line 315)");
                 }
 
-                return returnedAt315;
+                return blocker;
             }
         }
 
@@ -142,15 +142,15 @@ internal sealed class CameraSpot
         {
             if (Counts(Overlaps[i]))
             {
-                string returnedAt325 = Describe(Overlaps[i]) + " closer than " +
+                string crowded = Describe(Overlaps[i]) + " closer than " +
                                        (CameraOrbit.Clearance * 100f).ToString("0") + " cm to the camera";
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("Spot.Crowded:325", RuleLog.StatusSeconds,
-                        $"Spot.Crowded: returns {returnedAt325} (line 325)");
+                        $"Spot.Crowded: returns {crowded} (line 325)");
                 }
 
-                return returnedAt325;
+                return crowded;
             }
         }
 
@@ -167,13 +167,13 @@ internal sealed class CameraSpot
 
     private bool Counts(Collider c)
     {
-        bool returnedAt710 = c != null && !c.transform.IsChildOf(Root) && !c.transform.IsChildOf(Player);
+        bool counts = c != null && !c.transform.IsChildOf(Root) && !c.transform.IsChildOf(Player);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Spot.Counts:710", RuleLog.StatusSeconds, $"Spot.Counts: returns {returnedAt710}");
+            ModLog.Every("Spot.Counts:710", RuleLog.StatusSeconds, $"Spot.Counts: returns {counts}");
         }
 
-        return returnedAt710;
+        return counts;
     }
 
     private static int Mask()
@@ -189,13 +189,13 @@ internal sealed class CameraSpot
         }
 
         {
-            int returnedAt336 = _blockMask;
+            int maskResult = _blockMask;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Spot.Mask:336", RuleLog.StatusSeconds, $"Spot.Mask: returns {returnedAt336} (line 336)");
+                ModLog.Every("Spot.Mask:336", RuleLog.StatusSeconds, $"Spot.Mask: returns {maskResult} (line 336)");
             }
 
-            return returnedAt336;
+            return maskResult;
         }
     }
 
@@ -210,15 +210,15 @@ internal sealed class CameraSpot
         Piece piece = c.GetComponentInParent<Piece>();
         string name = piece != null ? piece.name : c.transform.root.name;
         {
-            string returnedAt345 = "'" + name.Replace("(Clone)", "") + "' (layer " +
+            string describe = "'" + name.Replace("(Clone)", "") + "' (layer " +
                                    LayerMask.LayerToName(c.gameObject.layer) + ")";
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Spot.Describe:345", RuleLog.StatusSeconds,
-                    $"Spot.Describe: returns {returnedAt345} (line 345)");
+                    $"Spot.Describe: returns {describe} (line 345)");
             }
 
-            return returnedAt345;
+            return describe;
         }
     }
 }

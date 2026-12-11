@@ -100,14 +100,14 @@ internal sealed class ChestAttachmentView
     /// </summary>
     internal bool IsAttachment(Transform t)
     {
-        bool returnedAt95 = _attachRoot != null && t != null && t.IsChildOf(_attachRoot);
+        bool isAttachment = _attachRoot != null && t != null && t.IsChildOf(_attachRoot);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestAttachmentView.IsAttachment:95", RuleLog.StatusSeconds,
-                $"ChestAttachmentView.IsAttachment: returns {returnedAt95}");
+                $"ChestAttachmentView.IsAttachment: returns {isAttachment}");
         }
 
-        return returnedAt95;
+        return isAttachment;
     }
 
     /// <summary>
@@ -316,53 +316,53 @@ internal sealed class ChestAttachmentView
 
         if (a == null)
         {
-            var returnedAt171 = new Bounds(Vector3.zero, Vector3.zero);
+            var extentOf = new Bounds(Vector3.zero, Vector3.zero);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachmentView.ExtentOf:171", RuleLog.StatusSeconds,
-                    $"ChestAttachmentView.ExtentOf: returns {returnedAt171} (line 171)");
+                    $"ChestAttachmentView.ExtentOf: returns {extentOf} (line 171)");
             }
 
-            return returnedAt171;
+            return extentOf;
         }
 
         GameObject prefab = AttachCatalog.ResolvePrefab(a.Prefab);
         if (prefab == null)
         {
-            var returnedAt174 = new Bounds(Vector3.zero, Vector3.zero);
+            var extentOfResult = new Bounds(Vector3.zero, Vector3.zero);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachmentView.ExtentOf:174", RuleLog.StatusSeconds,
-                    $"ChestAttachmentView.ExtentOf: returns {returnedAt174} (line 174)");
+                    $"ChestAttachmentView.ExtentOf: returns {extentOfResult} (line 174)");
             }
 
-            return returnedAt174;
+            return extentOfResult;
         }
 
         AttachVisualModel model = AttachVisuals.GetModel(prefab);
         if (!model.Valid)
         {
-            var returnedAt177 = new Bounds(Vector3.zero, Vector3.zero);
+            var extentOfValue = new Bounds(Vector3.zero, Vector3.zero);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachmentView.ExtentOf:177", RuleLog.StatusSeconds,
-                    $"ChestAttachmentView.ExtentOf: returns {returnedAt177} (line 177)");
+                    $"ChestAttachmentView.ExtentOf: returns {extentOfValue} (line 177)");
             }
 
-            return returnedAt177;
+            return extentOfValue;
         }
 
         // the same rotation and size PlaceHolder gives the visible copy
         float scale = Mathf.Clamp(a.Scale, ChestAttachment.MinScale, ChestAttachment.MaxScale);
         {
-            Bounds returnedAt181 = model.ExtentAround(Quaternion.Euler(a.Euler), scale);
+            Bounds extentAround = model.ExtentAround(Quaternion.Euler(a.Euler), scale);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachmentView.ExtentOf:181", RuleLog.StatusSeconds,
-                    $"ChestAttachmentView.ExtentOf: returns {returnedAt181} (line 181)");
+                    $"ChestAttachmentView.ExtentOf: returns {extentAround} (line 181)");
             }
 
-            return returnedAt181;
+            return extentAround;
         }
     }
 
@@ -407,14 +407,14 @@ internal sealed class ChestAttachmentView
                            ? ""
                            : " (lowered from " + resting.ToString("F3") + " by the placement limit)"));
         {
-            ChestAttachment returnedAt217 = attachment;
+            ChestAttachment createDefault = attachment;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ChestAttachmentView.CreateDefault:217", RuleLog.StatusSeconds,
-                    $"ChestAttachmentView.CreateDefault: returns {returnedAt217} (line 217)");
+                    $"ChestAttachmentView.CreateDefault: returns {createDefault} (line 217)");
             }
 
-            return returnedAt217;
+            return createDefault;
         }
     }
 }
