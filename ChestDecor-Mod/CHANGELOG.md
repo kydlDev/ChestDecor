@@ -8,6 +8,14 @@
 - The customize key (K) is now tagged "looking at a chest", so KydlCore's key-conflict window only warns about mods that use the same key in the same situation.
 - Internal clean-up: no code-analysis suppressions are left.
 
+### Testing
+- Unit tests: 132 passed.
+- Integration tests: 89 passed.
+- Mutation testing (Stryker): 92.3% of the mutants are caught by the tests.
+- Static analysis (SonarQube): no Medium or High issues.
+- TestLab tests (in game with DrakesTestLab): the full suite of 14 tests per run, run 3 times in a row on the release build, all green (the release requirement).
+- Visual tests: the F6 page photographed (f6-shots test).
+
 ## 2.0.3
 
 ### New
