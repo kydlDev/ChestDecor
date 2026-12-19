@@ -161,9 +161,7 @@ internal static class AttachCostChecks
 
         if (AttachCost.RecipeKnownM == null)
         {
-#pragma warning disable S4055 // D-030: a log text, not a UI string
             WarnOnce("Player.IsRecipeKnown was not found, so 'Require Known Recipe' treats every recipe as unknown.");
-#pragma warning restore S4055
             {
                 if (RuleLog.IsOn())
                 {
@@ -205,11 +203,11 @@ internal static class AttachCostChecks
         }
     }
 
-    internal static void WarnOnce(string message)
+    internal static void WarnOnce(string entry)
     {
-        if (AttachCost.Warned.Add(message))
+        if (AttachCost.Warned.Add(entry))
         {
-            ModLog.Warn(message);
+            ModLog.Warn(entry);
         }
     }
 
@@ -281,9 +279,7 @@ internal static class AttachCostChecks
             if (!canBuildMode)
             {
                 WarnOnce(
-#pragma warning disable S4055 // D-030: a log text, not a UI string
                     "Player.HaveRequirements was not found, so 'Require Known Recipe' treats every piece as unknown.");
-#pragma warning restore S4055
             }
 
             have = canBuildMode && HaveByHand(player, piece.m_resources);

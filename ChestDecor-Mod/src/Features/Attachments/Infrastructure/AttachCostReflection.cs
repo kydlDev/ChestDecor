@@ -3,6 +3,7 @@
 
 using System;
 using System.Reflection;
+using HarmonyLib;
 using KydlCore.Common;
 
 namespace ChestDecor.Features.Attachments.Infrastructure;
@@ -16,14 +17,15 @@ internal static class AttachCostReflection
     internal static MethodInfo Find(Type type, string name, Type firstParam)
     {
         MethodInfo found = null;
-#pragma warning disable S3011 // D-030: game recipe fields are private
-        foreach (MethodInfo m in type.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
-#pragma warning restore S3011
+        for (Type owner = type; owner != null && found == null; owner = owner.BaseType)
         {
-            if (m.Name == name && FirstParamMatches(m.GetParameters(), firstParam))
+            foreach (MethodInfo m in AccessTools.GetDeclaredMethods(owner))
             {
-                found = m;
-                break;
+                if (!m.IsStatic && m.Name == name && FirstParamMatches(m.GetParameters(), firstParam))
+                {
+                    found = m;
+                    break;
+                }
             }
         }
 

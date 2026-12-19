@@ -9,6 +9,7 @@ using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Infrastructure;
 using ChestDecor.Features.Colours.Infrastructure;
 using ChestDecor.Presentation.Editor;
+using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -125,10 +126,7 @@ internal static class ModSettings
             ModLog.Verbose($"ModSettings.OldFloat(c={c}, section={section}, key={key}, fallback={fallback})");
         }
 
-#pragma warning disable S3011 // D-030: OrphanedEntries has no public accessor
-        PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-#pragma warning restore S3011
+        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
         var def = new ConfigDefinition(section, key);
         float v;
@@ -168,10 +166,7 @@ internal static class ModSettings
 
         // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
         // way)
-#pragma warning disable S3011 // D-030: OrphanedEntries has no public accessor
-        PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-#pragma warning restore S3011
+        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
         for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += PairLength)
         {
@@ -214,6 +209,8 @@ internal static class ModSettings
                 "chests keep their look."));
         Hotkey = c.Bind("General", "Customize Hotkey", new KeyboardShortcut(KeyCode.K),
             "Look at a chest and press this key to open the decorate window (colours, attachments, positions).");
+        // the key-conflict window only counts clashes in this situation
+        KyKey.DeclareContext(Hotkey, "looking at a chest");
         DecorPad = KyPadCombo.Bind(c, "General", "Customize Pad", "JoyLTrigger+JoyLBumper+JoyButtonY",
             "Gamepad combo (hold LT + LB, press Y): look at a chest and open the decorate window (same as the " +
             "Customize Hotkey).");

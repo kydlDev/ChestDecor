@@ -36,13 +36,15 @@ internal static class InGameTests
 
     /// KydlCore (hard dependency, 2.0.0) is loaded: it owns the KY hub (F6) with this mod's settings page, the one UI
     /// root and the input lock.
+    private const string CoreGuid = "com.kydldev.KydlCore"; // KydlCore's own guid constant is internal since 1.3.0
+
     internal static string Startup_CoreLoaded()
     {
-        bool loaded = Chainloader.PluginInfos.ContainsKey(Plugin.ModGuid);
+        bool loaded = Chainloader.PluginInfos.ContainsKey(CoreGuid);
         ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
         return loaded
-            ? "PASS: " + Plugin.ModGuid + " is loaded"
-            : "FAIL: " + Plugin.ModGuid + " is not loaded (this mod requires it)";
+            ? "PASS: " + CoreGuid + " is loaded"
+            : "FAIL: " + CoreGuid + " is not loaded (this mod requires it)";
     }
 
     /// The UI Toolkit panel of Core's UI root can be made (the decorate window is opened on it through KyUi).

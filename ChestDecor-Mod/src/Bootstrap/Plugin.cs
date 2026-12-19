@@ -21,7 +21,7 @@ namespace ChestDecor.Bootstrap;
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
 // the UI (hub, windows, input lock) and the KY-Items registry (manifest: KydlDev-KydlCore, same version)
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.3")]
+[BepInDependency("com.kydldev.KydlCore", "1.3.0")]
 // Purely cosmetic: players without the mod can still join (they see the normal chest); when both sides have it the
 // version must match. Network check: ModSync.cs (KydlCore 1.2.3 KyNetwork, ClientOnly - MIGRATION_PLAN part 0).
 public sealed class Plugin : BaseUnityPlugin, IDisposable
@@ -30,7 +30,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     // ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).
     internal const string ModGuid = "com.kydldev.chestdecor";
     internal const string ModName = "ChestDecor";
-    internal const string ModVersion = "2.0.3";
+    internal const string ModVersion = "2.0.4";
 
     private ConfigReloader _cfgWatcher;
     private Harmony _harmony;
@@ -55,6 +55,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
 
         _installer = new ModInstaller(Config);
         bool installed = _installer.Install();
+        KyConfigText.Register(Config); // after the last Bind: F6 / F1 texts come from English.json (1.3.0)
         Config.SettingChanged += (s, e) =>
         {
             if (_installer != null)

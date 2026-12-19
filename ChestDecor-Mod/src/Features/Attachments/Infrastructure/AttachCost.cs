@@ -311,7 +311,6 @@ internal static class AttachCost
         }
     }
 
-#pragma warning disable S4055 // D-030: log texts inside this method, not UI strings
     /// <summary>The shared name of the one item a coins / item / material cost takes.</summary>
     internal static string LooseName(AttachEntry entry)
     {
@@ -396,5 +395,4 @@ internal static class AttachCost
             }
         }
     }
-#pragma warning restore S4055
 }

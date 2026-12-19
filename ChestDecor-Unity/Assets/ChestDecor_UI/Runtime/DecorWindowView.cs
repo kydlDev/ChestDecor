@@ -73,9 +73,8 @@ internal sealed class DecorWindowView
             first = 0;
         }
 
-        Window = UiKit.Window(text("chestdecor_title"),
-            text(cameraOn ? "chestdecor_footer" : "chestdecor_footer_nocam"), onClose,
-            out Body); // no camera hint while the camera is off
+        (Window, Body) = UiKit.Window(text("chestdecor_title"),
+            text(cameraOn ? "chestdecor_footer" : "chestdecor_footer_nocam"), onClose); // no camera hint while off
         Window.name = "chestdecor-window";
 
         var top = new VisualElement();
