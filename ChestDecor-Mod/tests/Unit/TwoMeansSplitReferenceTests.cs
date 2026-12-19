@@ -49,6 +49,28 @@ public class TwoMeansSplitReferenceTests
         return found;
     }
 
+    private static double CountShares(float[] fx, float[] fy, int[] s, Ref r)
+    {
+        double within = 0;
+        foreach (int i in s)
+        {
+            float da = D2(fx[i] - r.Ax, fy[i] - r.Ay);
+            float db = D2(fx[i] - r.Bx, fy[i] - r.By);
+            if (da <= db)
+            {
+                r.CountA++;
+                within += da;
+            }
+            else
+            {
+                r.CountB++;
+                within += db;
+            }
+        }
+
+        return within;
+    }
+
     private static Ref Reference(float[] fx, float[] fy, bool[] isSolid)
     {
         int[] s = Enumerable.Range(0, fx.Length).Where(i => isSolid[i]).ToArray();
@@ -98,24 +120,7 @@ public class TwoMeansSplitReferenceTests
             }
         }
 
-        double within = 0;
-        foreach (int i in s)
-        {
-            float da = D2(fx[i] - r.Ax, fy[i] - r.Ay);
-            float db = D2(fx[i] - r.Bx, fy[i] - r.By);
-            if (da <= db)
-            {
-                r.CountA++;
-                within += da;
-            }
-            else
-            {
-                r.CountB++;
-                within += db;
-            }
-        }
-
-        within = Math.Sqrt(within / s.Length);
+        double within = Math.Sqrt(CountShares(fx, fy, s, r) / s.Length);
         r.Separation = (float)Math.Sqrt(D2(r.Bx - r.Ax, r.By - r.Ay));
         r.Ratio = (float)(r.Separation / Math.Max(within, 1e-4));
         r.MinShare = Math.Min(r.CountA, r.CountB) / (float)s.Length;

@@ -40,7 +40,7 @@ internal sealed class AttachVisualModel
 
         {
             bool approximately = Mathf.Approximately(a.x, b.x) && Mathf.Approximately(a.y, b.y) &&
-                                Mathf.Approximately(a.z, b.z) && Mathf.Approximately(a.w, b.w);
+                                 Mathf.Approximately(a.z, b.z) && Mathf.Approximately(a.w, b.w);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachVisualModel.SameTurn:34", RuleLog.StatusSeconds,

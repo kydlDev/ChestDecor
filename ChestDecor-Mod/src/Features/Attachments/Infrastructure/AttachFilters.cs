@@ -37,7 +37,7 @@ internal static class AttachFilters
 
         {
             bool contains = AttachCatalog.Contains(entry.Prefab, "test") ||
-                                 AttachCatalog.Contains(entry.DisplayName, "test");
+                            AttachCatalog.Contains(entry.DisplayName, "test");
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachFilters.IsTestEntry:130", RuleLog.StatusSeconds,

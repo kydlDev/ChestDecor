@@ -374,7 +374,7 @@ internal sealed class PositionPage : IPositionActions
     private static string Range(Bounds b, int k)
     {
         string low = PlacementLimits.Low(b, k).ToString("0.00") + ".." +
-                               PlacementLimits.High(b, k).ToString("0.00");
+                     PlacementLimits.High(b, k).ToString("0.00");
         if (RuleLog.IsOn())
         {
             ModLog.Every("PositionPage.Range:319", RuleLog.StatusSeconds,

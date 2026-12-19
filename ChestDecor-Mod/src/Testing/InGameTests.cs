@@ -5,7 +5,6 @@ using BepInEx.Bootstrap;
 using ChestDecor.Configuration;
 using ChestDecor.Features.Attachments.Domain;
 using ChestDecor.Features.Attachments.Infrastructure;
-using KydlCore.Bootstrap;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 
@@ -20,6 +19,10 @@ namespace ChestDecor.Testing;
 /// </summary>
 internal static class InGameTests
 {
+    /// KydlCore (hard dependency, 2.0.0) is loaded: it owns the KY hub (F6) with this mod's settings page, the one UI
+    /// root and the input lock.
+    private const string CoreGuid = "com.kydldev.KydlCore"; // KydlCore's own guid constant is internal since 1.3.0
+
     /// The player config is bound and the mod is switched on.
     internal static string Startup_ConfigBound()
     {
@@ -33,10 +36,6 @@ internal static class InGameTests
               ModSettings.MaxAttachments.Value
             : "SKIP: EnableMod is off in the config";
     }
-
-    /// KydlCore (hard dependency, 2.0.0) is loaded: it owns the KY hub (F6) with this mod's settings page, the one UI
-    /// root and the input lock.
-    private const string CoreGuid = "com.kydldev.KydlCore"; // KydlCore's own guid constant is internal since 1.3.0
 
     internal static string Startup_CoreLoaded()
     {

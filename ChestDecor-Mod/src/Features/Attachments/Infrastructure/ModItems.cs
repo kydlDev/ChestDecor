@@ -90,7 +90,7 @@ internal static class ModItems
 
         {
             bool isOwnGuid = !string.IsNullOrEmpty(guid) &&
-                                string.Equals(guid, Plugin.ModGuid, StringComparison.OrdinalIgnoreCase);
+                             string.Equals(guid, Plugin.ModGuid, StringComparison.OrdinalIgnoreCase);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Found.IsOwnGuid:58", RuleLog.StatusSeconds,

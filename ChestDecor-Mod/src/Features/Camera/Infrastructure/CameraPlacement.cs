@@ -117,8 +117,8 @@ internal static class CameraPlacement
 
         {
             bool movedResult = !Mathf.Approximately(yaw, FreeCamera.ViewYaw) ||
-                                 !Mathf.Approximately(pitch, FreeCamera.ViewPitch) ||
-                                 !Mathf.Approximately(zoom, FreeCamera.ViewZoom);
+                               !Mathf.Approximately(pitch, FreeCamera.ViewPitch) ||
+                               !Mathf.Approximately(zoom, FreeCamera.ViewZoom);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("CameraPlacement.Moved:207", RuleLog.StatusSeconds,

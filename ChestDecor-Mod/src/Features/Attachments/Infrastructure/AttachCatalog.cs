@@ -196,7 +196,7 @@ internal static class AttachCatalog
 
         {
             bool containsResult = !string.IsNullOrEmpty(text) &&
-                                 text.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0;
+                                  text.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttachCatalog.Contains:176", RuleLog.StatusSeconds,

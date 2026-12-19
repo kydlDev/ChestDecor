@@ -143,7 +143,7 @@ internal sealed class CameraSpot
             if (Counts(Overlaps[i]))
             {
                 string crowded = Describe(Overlaps[i]) + " closer than " +
-                                       (CameraOrbit.Clearance * 100f).ToString("0") + " cm to the camera";
+                                 (CameraOrbit.Clearance * 100f).ToString("0") + " cm to the camera";
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("Spot.Crowded:325", RuleLog.StatusSeconds,
@@ -211,7 +211,7 @@ internal sealed class CameraSpot
         string name = piece != null ? piece.name : c.transform.root.name;
         {
             string describe = "'" + name.Replace("(Clone)", "") + "' (layer " +
-                                   LayerMask.LayerToName(c.gameObject.layer) + ")";
+                              LayerMask.LayerToName(c.gameObject.layer) + ")";
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Spot.Describe:345", RuleLog.StatusSeconds,
