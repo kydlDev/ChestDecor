@@ -154,6 +154,7 @@
         "chest-gets-decorator",
         "colours-save-and-read",
         "attachments-save-and-read",
+    "large-storage",
         "edit-lock",
         "decoration-survives-relog",
         "other-player-takes-ownership",

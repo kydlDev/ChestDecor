@@ -1,0 +1,114 @@
+{
+  "name": "large-storage",
+  "description": "A storage room of 200 chests, first plain, then every chest coloured and with three items on it: what does a frame cost?",
+  "timeout": 240,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "chestdecor.arena",
+      "contains": "arena at"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    },
+    {
+      "do": "hook",
+      "name": "chestdecor.largeBuild",
+      "args": {
+        "prefab": "piece_chest_wood",
+        "count": 200
+      },
+      "expect": "built 200"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "chestdecor.largeWatch",
+      "args": {
+        "seconds": 8
+      },
+      "expect": "watching"
+    },
+    {
+      "do": "wait",
+      "seconds": 9
+    },
+    {
+      "do": "hook",
+      "name": "chestdecor.largeFrame",
+      "args": {
+        "phase": "plain chests"
+      },
+      "contains": "ms per frame",
+      "label": "plain chests"
+    },
+    {
+      "do": "hook",
+      "name": "chestdecor.largeDecorate",
+      "args": {
+        "prefab": "TrophyDeer",
+        "items": 3
+      },
+      "expect": "decorated 200"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "hook",
+      "name": "chestdecor.largeItems",
+      "expect": 600
+    },
+    {
+      "do": "hook",
+      "name": "chestdecor.largeWatch",
+      "args": {
+        "seconds": 8
+      },
+      "expect": "watching"
+    },
+    {
+      "do": "wait",
+      "seconds": 9
+    },
+    {
+      "do": "hook",
+      "name": "chestdecor.largeFrame",
+      "args": {
+        "phase": "decorated chests"
+      },
+      "contains": "ms per frame",
+      "label": "decorated chests"
+    },
+    {
+      "do": "hook",
+      "name": "chestdecor.largeClear",
+      "expect": "cleared 200",
+      "label": "the chests are gone again"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "ChestDecor"
+    }
+  ]
+}
