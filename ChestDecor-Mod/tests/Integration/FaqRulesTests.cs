@@ -29,11 +29,6 @@ public class FaqRulesTests
     [Test]
     public void Faq_HasAtLeastTenFiles()
     {
-        if ("ChestDecor" == "KydlTools")
-        {
-            Assert.Ignore("KydlTools is never released: no FAQ minimum");
-        }
-
         int n = Files().Length;
         Assert.That(n, Is.GreaterThanOrEqualTo(Minimum),
             "faq\\ holds " + n + " .md file(s), the rule asks for at least " + Minimum +
