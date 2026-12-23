@@ -40,7 +40,7 @@ internal static class LargeStorageTestHooks
     {
         int done = 0;
         var watch = Stopwatch.StartNew();
-        foreach (ChestDecorator chest in Crowd.Built.Select(go => go.GetComponentInChildren<ChestDecorator>())
+        foreach (ChestDecorator chest in Crowd.Built().Select(go => go.GetComponentInChildren<ChestDecorator>())
                      .Where(chest => chest != null))
         {
             bool painted = chest.Save(chest.Slots.ToDictionary(s => s.Key,
@@ -64,9 +64,10 @@ internal static class LargeStorageTestHooks
     [TestHook("chestdecor.largeItems")]
     private static int Items()
     {
-        int items = Crowd.Built.Select(go => go.GetComponentInChildren<ChestDecorator>()).Where(chest => chest != null)
+        int items = Crowd.Built().Select(go => go.GetComponentInChildren<ChestDecorator>()).Where(chest =>
+            chest != null)
             .Sum(chest => chest.LoadSavedAttachments().Count);
-        ModLog.Info($"LargeStorage: {items} item(s) saved on {Crowd.Built.Count} chest(s)");
+        ModLog.Info($"LargeStorage: {items} item(s) saved on {Crowd.Built().Count} chest(s)");
         return items;
     }
 
