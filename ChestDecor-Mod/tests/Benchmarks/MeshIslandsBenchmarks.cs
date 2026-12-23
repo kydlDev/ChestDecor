@@ -12,6 +12,7 @@ namespace ChestDecor.Tests.Benchmarks;
 ///     big body (a grid of quads) and five small cubes (like the four corner skulls and the lid skull). Triangle
 ///     counts: a simple chest and a detailed one. Comparison axis: builds (before / after a change of the search).
 /// </summary>
+// Runs: key press
 [MemoryDiagnoser]
 public class MeshIslandsBenchmarks
 {

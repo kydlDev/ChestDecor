@@ -10,6 +10,7 @@ namespace ChestDecor.Tests.Benchmarks;
 ///     attachment removal. The mod's real per-frame cost (hover, camera patch) needs the running game and is measured
 ///     with ModLog.Every timings in a TestLab run (PROJECT_RULES 30).
 /// </summary>
+// Runs: key press
 [MemoryDiagnoser]
 public class ChestDecorBenchmarks
 {

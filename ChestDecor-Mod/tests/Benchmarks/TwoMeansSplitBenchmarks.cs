@@ -11,6 +11,7 @@ namespace ChestDecor.Tests.Benchmarks;
 ///     clusters of texel features, a few transparent texels. Texel counts: a 128 x 128 texture and the largest one
 ///     ZoneMap reads (512 x 512, ZoneMap.MaxSize). Comparison axis: builds (before / after a change of the split).
 /// </summary>
+// Runs: key press
 [MemoryDiagnoser]
 public class TwoMeansSplitBenchmarks
 {
