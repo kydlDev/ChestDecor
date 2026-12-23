@@ -1,7 +1,6 @@
 // PartColor.cs - how a chosen colour is applied to a part of the chest
 
 using System;
-using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 

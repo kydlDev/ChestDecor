@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Domain;
 using KydlCore.Common;
 using UnityEngine;

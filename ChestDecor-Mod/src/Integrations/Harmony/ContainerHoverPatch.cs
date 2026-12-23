@@ -2,7 +2,6 @@
 
 using BepInEx.Configuration;
 using ChestDecor.Configuration;
-using ChestDecor.Core;
 using ChestDecor.Features.Decoration.Infrastructure;
 using ChestDecor.Presentation.Editor;
 using HarmonyLib;

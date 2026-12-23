@@ -1,6 +1,5 @@
 // CameraSpot.cs - one frame's chest and the checks for a camera spot around it
 
-using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 

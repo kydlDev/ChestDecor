@@ -1,7 +1,6 @@
 // ChestEditLock.cs - the chest's editor lock (split from ChestDecorator, class-size rule): only one player at a ...
 
 using System;
-using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 

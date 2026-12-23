@@ -1,6 +1,5 @@
 // PlacementLimits.cs - where an attached item may be, in the chest's local space
 
-using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 

@@ -1,7 +1,6 @@
 // CatalogEntries.cs - part of the attachment catalog: turns a prefab into an AttachEntry (inclusion rules, entries).
 
 using System.Collections.Generic;
-using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Domain;
 using KydlCore.Common;
 using UnityEngine;

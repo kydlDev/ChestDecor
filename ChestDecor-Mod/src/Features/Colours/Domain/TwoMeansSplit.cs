@@ -1,7 +1,6 @@
 // TwoMeansSplit.cs - 2-means clustering of texel features (brightness, colourfulness) for the chest part split
 
 using System;
-using ChestDecor.Core;
 
 namespace ChestDecor.Features.Colours.Domain;
 

@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
-using ChestDecor.Core;
 using ChestDecor.Presentation.Editor;
 using HarmonyLib;
 using KydlCore.Common;

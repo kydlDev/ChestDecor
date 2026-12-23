@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using ChestDecor.Core;
 
 namespace ChestDecor.Features.Colours.Domain;
 

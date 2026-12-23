@@ -4,7 +4,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
-using ChestDecor.Core;
 using ChestDecor.Features.Colours.Domain;
 
 namespace ChestDecor.Tests.Unit;

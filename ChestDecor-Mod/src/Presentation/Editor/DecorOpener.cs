@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using ChestDecor.Configuration;
-using ChestDecor.Core;
 using ChestDecor.Features.Colours.Infrastructure;
 using ChestDecor.Features.Decoration.Infrastructure;
 using HarmonyLib;

@@ -1,7 +1,6 @@
 // AttachVisualDiagnostics.cs - Logs why a prefab model has no (or few) meshes: rejected renderers and their paths.
 
 using System.Collections.Generic;
-using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Rendering;

@@ -1,7 +1,6 @@
 // ProduceWild.cs - Wild and bush plants found as prefabs: which are worth listing and how they are described.
 // kydl:read-only-observer - Character is only checked to skip creature prefabs; nothing is moved.
 
-using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 

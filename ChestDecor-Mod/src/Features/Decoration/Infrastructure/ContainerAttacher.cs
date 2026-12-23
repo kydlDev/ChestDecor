@@ -1,7 +1,6 @@
 // ContainerAttacher.cs - decides which game containers are chests and gives them a ChestDecorator
 
 using System;
-using ChestDecor.Core;
 using KydlCore.Common;
 
 namespace ChestDecor.Features.Decoration.Infrastructure;

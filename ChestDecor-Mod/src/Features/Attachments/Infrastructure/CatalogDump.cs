@@ -6,7 +6,6 @@ using System.IO;
 using System.Text;
 using BepInEx;
 using ChestDecor.Configuration;
-using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Domain;
 using KydlCore.Common;
 using static ChestDecor.Features.Attachments.Infrastructure.AttachCatalog;

@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using ChestDecor.Bootstrap;
-using ChestDecor.Core;
 using KydlCore.Common;
 using KydlCore.Features.Items.Contracts;
 using UnityEngine;

@@ -1,7 +1,6 @@
 // CameraPlacement.cs - Where the orbit camera goes: takes the wanted view only where it is free, else part of it, else
 // stays.
 
-using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 

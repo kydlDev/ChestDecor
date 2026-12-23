@@ -5,7 +5,6 @@ using System.Globalization;
 using System.Reflection;
 using BepInEx.Configuration;
 using ChestDecor.Bootstrap;
-using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Infrastructure;
 using ChestDecor.Features.Colours.Infrastructure;
 using ChestDecor.Presentation.Editor;
@@ -25,7 +24,6 @@ namespace ChestDecor.Configuration;
 /// </summary>
 internal static class ModSettings
 {
-    private const int PairLength = 2; // (section, key)
     private const int DefaultMaxAttachments = 5;
     private const float DefaultCameraDistance = 5f;
     private const float DefaultCameraSpeed = 3f;
@@ -116,77 +114,6 @@ internal static class ModSettings
     /// The window has something to show (colours or attachments).
     internal static bool AnyEditorPage => ColoursOn || AttachmentsOn;
 
-    /// The float the player had in one entry that was renamed (still in the file as an orphan before DropRemoved
-    /// deletes it); the default when there is none.
-    private static float OldFloat(ConfigFile c, string section, string key, float fallback)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.OldFloat(c={c}, section={section}, key={key}, fallback={fallback})");
-        }
-
-        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
-        IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        var def = new ConfigDefinition(section, key);
-        float v;
-        if (dict != null && dict.Contains(def) && float.TryParse((dict[def] as string ?? "").Trim(), NumberStyles.Float,
-                CultureInfo.InvariantCulture, out v))
-        {
-            float oldFloat = v;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModSettings.OldFloat: returns {oldFloat} (line 83)");
-            }
-
-            return oldFloat;
-        }
-
-        float oldFloatResult = fallback;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.OldFloat: returns {oldFloatResult} (line 86)");
-        }
-
-        return oldFloatResult;
-    }
-
-    /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it):
-    /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
-    private static bool Old(ConfigFile c, params string[] sectionAndKey)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.Old(c={c})");
-        }
-
-        // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
-        // way)
-        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
-        IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += PairLength)
-        {
-            var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
-            bool b;
-            if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
-            {
-                bool oldResult = b;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"ModSettings.Old: returns {oldResult} (line 103)");
-                }
-
-                return oldResult;
-            }
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.Old: returns true (line 107) - inputs (c={c})");
-        }
-
-        return true;
-    }
-
     /// Expected outcome: every player entry is bound (returns that check).
     internal static bool Bind(ConfigFile c)
     {
@@ -194,7 +121,8 @@ internal static class ModSettings
             savedLines =
                 ConfigTools.Capture(c); // before the first Bind: every Bind saves the file with what BepInEx parsed
 
-        EnableMod = c.Bind("General", "Enable Mod", Old(c, "General", "Enable mod", "General", "EnableAll"),
+        EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
+            "EnableAll"),
             ConfigOrder.First(
                 "Switches Chest Decor on / off while playing. Off: no hotkey, no hover hint and no window; decorated " +
                 "chests keep their look."));
@@ -219,10 +147,10 @@ internal static class ModSettings
 
         ConfigTools.ApplyCommaFix(c, savedLines); // after every Bind: "3,5" typed by hand means 3.5, not 35
         // settings are grouped by functionality now: the player's values of the old places are kept
-        ConfigMigration.Move(c, "General", "Live Preview", LivePreview);
-        ConfigMigration.Move(c, "General", "Default Colour Mode", DefaultMode);
-        ConfigMigration.Move(c, "General", "Split Texture Into Parts", SplitParts);
-        ConfigMigration.Move(c, "Camera", "Free Camera", FreeCameraEnabled);
+        KyMovedSettings.Move(c, "General", "Live Preview", LivePreview);
+        KyMovedSettings.Move(c, "General", "Default Colour Mode", DefaultMode);
+        KyMovedSettings.Move(c, "General", "Split Texture Into Parts", SplitParts);
+        KyMovedSettings.Move(c, "Camera", "Free Camera", FreeCameraEnabled);
         // the 1.0.0 [Debug] entries are Tunables now, the moved entries are gone from the file
         ConfigTools.DropRemoved(c);
         HookChanges();
@@ -238,7 +166,7 @@ internal static class ModSettings
 
     private static void BindColours(ConfigFile c)
     {
-        ColoursEnable = c.Bind("General", "Enable Colours", Old(c, "Colours", "Enable"),
+        ColoursEnable = c.Bind("General", "Enable Colours", KyMovedSettings.Old(c, true, "Colours", "Enable"),
             "The Colours page of the decorate window (colour the parts of a chest). Off: the page is hidden. Needs " +
             "EnableMod to be on as well.");
         LivePreview = c.Bind("Colours", "Live Preview", false,
@@ -258,7 +186,8 @@ internal static class ModSettings
 
     private static void BindAttachments(ConfigFile c)
     {
-        AttachmentsEnable = c.Bind("General", "Enable Attachments", Old(c, "Attachments", "Enable"),
+        AttachmentsEnable = c.Bind("General", "Enable Attachments", KyMovedSettings.Old(c, true, "Attachments",
+            "Enable"),
             "The Attach items and Position items pages of the decorate window (attach decorations to a chest). Off: " +
             "the pages are hidden; attachments already on chests stay visible. Needs EnableMod to be on as well.");
         MaxAttachments = c.Bind("Attachments", "Max Attachments Per Chest", DefaultMaxAttachments,
@@ -291,7 +220,7 @@ internal static class ModSettings
 
     private static void BindCamera(ConfigFile c)
     {
-        FreeCameraEnabled = c.Bind("General", "Enable Camera", Old(c, "Camera", "Enable"),
+        FreeCameraEnabled = c.Bind("General", "Enable Camera", KyMovedSettings.Old(c, true, "Camera", "Enable"),
             "While the decorate window is open, let the camera circle the chest (WASD / arrows or hold right mouse " +
             "to circle, mouse wheel or E / Q to zoom, F to go back to the normal camera). Needs no admin rights.");
         FreeCameraMaxDistance = c.Bind("Camera", "Camera Max Distance", DefaultCameraDistance,
@@ -303,7 +232,7 @@ internal static class ModSettings
                 "How fast the keys circle (x 30 degrees per second) and zoom (metres per second); hold Shift for 3x.",
                 new AcceptableValueRange<float>(0.5f, 20f)));
         FreeCameraLookSpeed = c.Bind("Camera", "Camera Turn Sensitivity",
-            OldFloat(c, "Camera", "Camera Look Sensitivity", DefaultLookSensitivity),
+            KyMovedSettings.Old(c, DefaultLookSensitivity, "Camera", "Camera Look Sensitivity"),
             new ConfigDescription(
                 "How far the camera circles per pixel of mouse movement (right mouse drag), in degrees.",
                 new AcceptableValueRange<float>(0.02f, 1f)));

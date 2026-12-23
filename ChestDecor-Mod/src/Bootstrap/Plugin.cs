@@ -4,7 +4,6 @@ using System;
 using System.IO;
 using BepInEx;
 using ChestDecor.Configuration;
-using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Infrastructure;
 using ChestDecor.Features.Colours.Infrastructure;
 using ChestDecor.Integrations.Harmony;
@@ -49,7 +48,8 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         // nothing is set up here.
         ModSettings.Bind(Config);
         int adminShared =
-            ModSync.ShareAdminOnly(Config); // network check + server-decided settings (KydlCore KyNetwork)
+            KyNetwork.ShareAdminOnly(ModSync.Sync,
+                Config); // network check + server-decided settings (KydlCore KyNetwork)
         _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En);
 

@@ -1,6 +1,5 @@
 // CameraInput.cs - one frame's camera input and the key axes
 
-using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 

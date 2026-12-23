@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ChestDecor.Configuration;
-using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 

@@ -1,6 +1,5 @@
 // LockAttempt.cs - the answer of one try to take a chest's editor lock: the result and who holds it
 
-using ChestDecor.Core;
 using KydlCore.Common;
 
 namespace ChestDecor.Features.Decoration.Infrastructure;

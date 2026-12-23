@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Domain;
 using HarmonyLib;
 using KydlCore.Common;

@@ -2,7 +2,6 @@
 
 using System;
 using System.Text;
-using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Domain;
 using ChestDecor.Presentation.Editor;
 using KydlCore.Common;

@@ -1,7 +1,6 @@
 // PaidMaterial.cs - one material that was really paid for an attachment: the item prefab and how many of it
 
 using System;
-using ChestDecor.Core;
 
 namespace ChestDecor.Features.Attachments.Domain;
 

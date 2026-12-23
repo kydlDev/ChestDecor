@@ -1,6 +1,5 @@
 // EditorPointer.cs - Where the pointer is and whether a text field has focus, for the decorate window.
 
-using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.UIElements;

@@ -1,6 +1,5 @@
 // CameraOrbit.cs - the maths of the orbit camera (user, 2026-10-26: "make the directional keys always rotate ...
 
-using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 

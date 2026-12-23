@@ -1,94 +1,40 @@
-// ModInstaller.cs - composition root: the mod's KY hub page (title + settings tab) and its features in the ...
+// ModInstaller.cs - The start and the end of the mod: its page in the F6 menu and its features.
 
+using System.Collections.Generic;
 using BepInEx.Configuration;
-using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Infrastructure;
 using ChestDecor.Features.Camera.Infrastructure;
 using ChestDecor.Features.Colours.Infrastructure;
 using ChestDecor.Features.Decoration.Infrastructure;
-using ChestDecor.Presentation.Hub.Registration;
 using KydlCore.Common;
 using KydlCore.Core;
+using KydlCore.Features.Hub.Contracts;
 
 namespace ChestDecor.Bootstrap;
 
 /// <summary>
-///     Composition root: the mod's KY hub page (title + settings tab) and its features in the FeatureRegistry
-///     (MIGRATION_DECISIONS A4).
+///     Starts and stops the mod: its page in the F6 menu and its features (through KydlCore's KyModInstaller).
 /// </summary>
-internal sealed class ModInstaller
+internal sealed class ModInstaller : KyModInstaller
 {
-    private readonly ConfigFile _config;
-
-    internal ModInstaller(ConfigFile config)
+    internal ModInstaller(ConfigFile config) : base(Plugin.ModGuid, "Chest Decor", config)
     {
-        _config = config;
-        Features = new FeatureRegistry(line => ModLog.Verbose(line));
+        ModLog.Verbose($"ModInstaller: made for {Title}");
     }
 
-    internal static ModInstaller Current { get; private set; }
-    internal FeatureRegistry Features { get; }
+    internal static ModInstaller Current => Find<ModInstaller>();
 
-    internal bool Install()
+    /// <inheritdoc />
+    protected override IEnumerable<IFeature> CreateFeatures()
     {
-        Current = this;
-        bool page = HubTabs.RegisterModPage(_config);
-        bool added = true;
-        foreach (IFeature feature in new IFeature[]
-                     { new DecorationFeature(), new ColoursFeature(), new AttachmentsFeature(), new CameraFeature() })
+        IFeature[] features = new IFeature[]
         {
-            OperationResponse<int> add = Features.Add(feature);
-            if (!add.IsSuccess)
-            {
-                added = false;
-                ModLog.Error("ModInstaller: " + add.Reason);
-            }
-        }
-
-        bool install = page && added && Refresh();
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModInstaller.Install: returns {install} (line 31)");
-        }
-
-        return install;
-    }
-
-    internal bool Refresh()
-    {
-        OperationResponse<int> r = Features.Refresh();
-        if (r.Status == ResponseStatus.Failed)
-        {
-            ModLog.Warn("ModInstaller: " + r.Reason);
-        }
-        else
-        {
-            ModLog.Verbose("ModInstaller: refresh - " + r);
-        }
-
-        return r.IsSuccess;
-    }
-
-    internal bool Uninstall()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModInstaller.Uninstall: this is the current installer={Current == this}");
-        }
-
-        OperationResponse<int> r = Features.StopAll();
-        bool gone = HubTabs.UnregisterModPage();
-        if (Current == this)
-        {
-            Current = null;
-        }
-
-        bool uninstall = r.IsSuccess && gone;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall} (line 47)");
-        }
-
-        return uninstall;
+            new DecorationFeature(),
+            new ColoursFeature(),
+            new AttachmentsFeature(),
+            new CameraFeature()
+        };
+        ModLog.Verbose($"ModInstaller.CreateFeatures: returns {features.Length} feature(s)");
+        return features;
     }
 }

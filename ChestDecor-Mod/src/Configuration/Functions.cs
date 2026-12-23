@@ -1,6 +1,5 @@
 // Functions.cs - which functionalities of Chest Decor are on (PROJECT_RULES 11, user 2026-10-30)
 
-using ChestDecor.Core;
 using KydlCore.Common;
 
 namespace ChestDecor.Configuration;

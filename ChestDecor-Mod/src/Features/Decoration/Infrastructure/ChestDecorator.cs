@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using ChestDecor.Configuration;
-using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Infrastructure;
 using ChestDecor.Features.Colours.Infrastructure;
 using KydlCore.Common;

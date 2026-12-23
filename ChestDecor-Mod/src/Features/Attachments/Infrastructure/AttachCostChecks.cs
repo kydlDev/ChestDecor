@@ -3,7 +3,6 @@
 
 using System;
 using ChestDecor.Configuration;
-using ChestDecor.Core;
 using KydlCore.Common;
 
 namespace ChestDecor.Features.Attachments.Infrastructure;

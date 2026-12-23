@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;

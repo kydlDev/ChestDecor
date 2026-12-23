@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using ChestDecor.Bootstrap;
 using ChestDecor.Configuration;
-using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Infrastructure;
 using ChestDecor.Features.Camera.Infrastructure;
 using ChestDecor.Features.Decoration.Infrastructure;

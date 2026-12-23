@@ -1,7 +1,6 @@
 // AttachFilters.cs - Which catalog entries are tests or hidden from players.
 
 using System.Linq;
-using ChestDecor.Core;
 using KydlCore.Common;
 
 namespace ChestDecor.Features.Attachments.Infrastructure;

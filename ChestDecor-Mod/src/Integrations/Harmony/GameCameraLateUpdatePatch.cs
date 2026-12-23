@@ -1,7 +1,6 @@
 // GameCameraLateUpdatePatch.cs - runs after the game has placed its camera for the frame (it rebuilds the pose ...
 
 using System;
-using ChestDecor.Core;
 using ChestDecor.Features.Camera.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;

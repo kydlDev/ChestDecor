@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using ChestDecor.Configuration;
-using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Domain;
 using KydlCore.Common;
 using UnityEngine;

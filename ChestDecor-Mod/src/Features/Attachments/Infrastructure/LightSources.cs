@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ChestDecor.Core;
 using KydlCore.Common;
 using UnityEngine;
 

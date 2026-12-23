@@ -1,7 +1,6 @@
 // SplitResult.cs - the two cluster centres of a texture part split and the numbers that judge it
 
 using System.Globalization;
-using ChestDecor.Core;
 
 namespace ChestDecor.Features.Colours.Domain;
 

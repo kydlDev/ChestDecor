@@ -20,31 +20,11 @@ namespace ChestDecor.Testing;
 internal static class InGameTests
 {
     /// KydlCore (hard dependency, 2.0.0) is loaded: it owns the KY hub (F6) with this mod's settings page, the one UI
-    /// root and the input lock.
-    private const string CoreGuid = "com.kydldev.KydlCore"; // KydlCore's own guid constant is internal since 1.3.0
+    /// root and the input lock. The player config is bound and the mod is switched on.
+    internal static string Startup_ConfigBound() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
+        ModSettings.DebugLog);
 
-    /// The player config is bound and the mod is switched on.
-    internal static string Startup_ConfigBound()
-    {
-        if (ModSettings.EnableMod == null)
-        {
-            return "FAIL: ModSettings.Bind did not run (EnableMod is null)";
-        }
-
-        return ModSettings.On
-            ? "PASS: EnableMod on, customize hotkey " + ModSettings.Hotkey.Value + ", max attachments " +
-              ModSettings.MaxAttachments.Value
-            : "SKIP: EnableMod is off in the config";
-    }
-
-    internal static string Startup_CoreLoaded()
-    {
-        bool loaded = Chainloader.PluginInfos.ContainsKey(CoreGuid);
-        ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
-        return loaded
-            ? "PASS: " + CoreGuid + " is loaded"
-            : "FAIL: " + CoreGuid + " is not loaded (this mod requires it)";
-    }
+    internal static string Startup_CoreLoaded() => TestLabSupport.PluginLoaded("com.kydldev.KydlCore");
 
     /// The UI Toolkit panel of Core's UI root can be made (the decorate window is opened on it through KyUi).
     internal static string Startup_UiPanel()

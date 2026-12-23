@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.IO;
 using BepInEx;
 using ChestDecor.Configuration;
-using ChestDecor.Core;
 using ChestDecor.Features.Colours.Domain;
 using KydlCore.Common;
 using UnityEngine;

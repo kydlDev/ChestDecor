@@ -1,7 +1,6 @@
 // PositionPage.cs - the "Position items" tab, game side: the attached items, the seven sliders (their ranges ...
 
 using System.Collections.Generic;
-using ChestDecor.Core;
 using ChestDecor.Features.Attachments.Infrastructure;
 using ChestDecor.Features.Decoration.Infrastructure;
 using ChestDecor.Ui;
