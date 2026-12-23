@@ -124,7 +124,7 @@ internal static class ModSettings
                 "Switches Chest Decor on / off while playing. Off: no hotkey, no hover hint and no window; decorated " +
                 "chests keep their look."));
         Hotkey = KyKey.Bind(c, "General", "Customize Hotkey", new KeyboardShortcut(KeyCode.K),
-            "Look at a chest and press this key to open the decorate window (colours, attachments, positions)")
+                "Look at a chest and press this key to open the decorate window (colours, attachments, positions)")
             .Context("looking at a chest");
         DecorPad = KyPadCombo.Bind(c, "General", "Customize Pad", "JoyLTrigger+JoyLBumper+JoyButtonY",
             "Opens the decorate window of the chest you look at (same as the Customize Hotkey)");

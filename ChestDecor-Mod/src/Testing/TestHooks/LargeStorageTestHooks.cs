@@ -65,7 +65,7 @@ internal static class LargeStorageTestHooks
     private static int Items()
     {
         int items = Crowd.Built().Select(go => go.GetComponentInChildren<ChestDecorator>()).Where(chest =>
-            chest != null)
+                chest != null)
             .Sum(chest => chest.LoadSavedAttachments().Count);
         ModLog.Info($"LargeStorage: {items} item(s) saved on {Crowd.Built().Count} chest(s)");
         return items;
