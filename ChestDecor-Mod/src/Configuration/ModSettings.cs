@@ -6,6 +6,7 @@ using ChestDecor.Features.Attachments.Infrastructure;
 using ChestDecor.Features.Colours.Infrastructure;
 using ChestDecor.Presentation.Editor;
 using KydlCore.Common;
+using KydlCore.Core;
 using UnityEngine;
 
 namespace ChestDecor.Configuration;
@@ -102,10 +103,10 @@ internal static class ModSettings
 
     /// Each functionality works only when EnableMod AND its own Enable are on (PROJECT_RULES 11); off = does nothing,
     /// its UI is hidden.
-    internal static bool ColoursOn => Functions.IsOn(On, ColoursEnable == null || ColoursEnable.Value);
+    internal static bool ColoursOn => FeatureRules.IsOn(On, ColoursEnable == null || ColoursEnable.Value);
 
-    internal static bool AttachmentsOn => Functions.IsOn(On, AttachmentsEnable == null || AttachmentsEnable.Value);
-    internal static bool CameraOn => Functions.IsOn(On, FreeCameraEnabled == null || FreeCameraEnabled.Value);
+    internal static bool AttachmentsOn => FeatureRules.IsOn(On, AttachmentsEnable == null || AttachmentsEnable.Value);
+    internal static bool CameraOn => FeatureRules.IsOn(On, FreeCameraEnabled == null || FreeCameraEnabled.Value);
 
     /// The window has something to show (colours or attachments).
     internal static bool AnyEditorPage => ColoursOn || AttachmentsOn;

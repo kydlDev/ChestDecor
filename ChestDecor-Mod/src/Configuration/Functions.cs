@@ -12,18 +12,6 @@ namespace ChestDecor.Configuration;
 /// </summary>
 internal static class Functions
 {
-    /// Expected outcome: true only when both switches are on.
-    internal static bool IsOn(bool enableAll, bool own)
-    {
-        bool isOn = enableAll && own;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Functions.IsOn:17", RuleLog.StatusSeconds, $"Functions.IsOn: returns {isOn}");
-        }
-
-        return isOn;
-    }
-
     /// Which of the three window pages are shown: Colours, Attach items, Position items (the last two belong to
     /// Attachments).
     internal static bool[] Pages(bool colours, bool attachments)

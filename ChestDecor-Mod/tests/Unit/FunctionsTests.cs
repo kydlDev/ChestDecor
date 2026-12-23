@@ -13,15 +13,6 @@ public class FunctionsTests
 {
     private const string Type = "ChestDecor.Configuration.Functions";
 
-    [TestCase(true, true, true)]
-    [TestCase(true, false, false)]
-    [TestCase(false, true, false)]
-    [TestCase(false, false, false)]
-    public void IsOn_NeedsEnableAllAndOwnEnable(bool all, bool own, bool expected)
-    {
-        Assert.That((bool)ModAssembly.Call(Type, "IsOn", all, own), Is.EqualTo(expected));
-    }
-
     [TestCase(true, true, new[] { true, true, true })]
     [TestCase(true, false, new[] { true, false, false })]
     [TestCase(false, true, new[] { false, true, true })]
