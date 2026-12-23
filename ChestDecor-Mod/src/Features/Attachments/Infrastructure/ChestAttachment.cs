@@ -69,16 +69,14 @@ internal sealed class ChestAttachment
             copy.Cost = new List<PaidMaterial>(Cost); // the list must not be shared
         }
 
+        ChestAttachment clone = copy;
+        if (RuleLog.IsOn())
         {
-            ChestAttachment clone = copy;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestAttachment.Clone:49", RuleLog.StatusSeconds,
-                    $"ChestAttachment.Clone: returns {clone} (line 49)");
-            }
-
-            return clone;
+            ModLog.Every("ChestAttachment.Clone:49", RuleLog.StatusSeconds,
+                $"ChestAttachment.Clone: returns {clone} (line 49)");
         }
+
+        return clone;
     }
 
     /// <summary>
@@ -131,16 +129,14 @@ internal sealed class ChestAttachment
             result.Add(item.Clone());
         }
 
+        List<ChestAttachment> cloneListResult = result;
+        if (RuleLog.IsOn())
         {
-            List<ChestAttachment> cloneListResult = result;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestAttachment.CloneList:67", RuleLog.StatusSeconds,
-                    $"ChestAttachment.CloneList: returns {cloneListResult} (line 67)");
-            }
-
-            return cloneListResult;
+            ModLog.Every("ChestAttachment.CloneList:67", RuleLog.StatusSeconds,
+                $"ChestAttachment.CloneList: returns {cloneListResult} (line 67)");
         }
+
+        return cloneListResult;
     }
 
     // ------------------------------------------------------------------------------------------------ Serialisation:
@@ -174,16 +170,14 @@ internal sealed class ChestAttachment
             AppendEntry(sb, a);
         }
 
+        string toString = sb.ToString();
+        if (RuleLog.IsOn())
         {
-            string toString = sb.ToString();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestAttachment.Serialize:94", RuleLog.StatusSeconds,
-                    $"ChestAttachment.Serialize: returns {toString} (line 94)");
-            }
-
-            return toString;
+            ModLog.Every("ChestAttachment.Serialize:94", RuleLog.StatusSeconds,
+                $"ChestAttachment.Serialize: returns {toString} (line 94)");
         }
+
+        return toString;
     }
 
     /// <summary>
@@ -251,16 +245,14 @@ internal sealed class ChestAttachment
                 .Append(Mathf.Min(m.Amount, MaxPaidAmount).ToString(CultureInfo.InvariantCulture));
         }
 
+        string toString = sb.ToString();
+        if (RuleLog.IsOn())
         {
-            string toString = sb.ToString();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestAttachment.SerializeCost:109", RuleLog.StatusSeconds,
-                    $"ChestAttachment.SerializeCost: returns {toString} (line 109)");
-            }
-
-            return toString;
+            ModLog.Every("ChestAttachment.SerializeCost:109", RuleLog.StatusSeconds,
+                $"ChestAttachment.SerializeCost: returns {toString} (line 109)");
         }
+
+        return toString;
     }
 
     private static List<PaidMaterial> ParseCost(string text)
@@ -308,16 +300,14 @@ internal sealed class ChestAttachment
             result.Add(new PaidMaterial(name, Mathf.Min(amount, MaxPaidAmount)));
         }
 
+        List<PaidMaterial> parseCostResult = result;
+        if (RuleLog.IsOn())
         {
-            List<PaidMaterial> parseCostResult = result;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestAttachment.ParseCost:133", RuleLog.StatusSeconds,
-                    $"ChestAttachment.ParseCost: returns {parseCostResult} (line 133)");
-            }
-
-            return parseCostResult;
+            ModLog.Every("ChestAttachment.ParseCost:133", RuleLog.StatusSeconds,
+                $"ChestAttachment.ParseCost: returns {parseCostResult} (line 133)");
         }
+
+        return parseCostResult;
     }
 
     private static void Append(StringBuilder sb, float value)
@@ -370,16 +360,14 @@ internal sealed class ChestAttachment
             }
         }
 
+        List<ChestAttachment> resultResult = result;
+        if (RuleLog.IsOn())
         {
-            List<ChestAttachment> resultResult = result;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestAttachment.Parse:172", RuleLog.StatusSeconds,
-                    $"ChestAttachment.Parse: returns {resultResult} (line 172)");
-            }
-
-            return resultResult;
+            ModLog.Every("ChestAttachment.Parse:172", RuleLog.StatusSeconds,
+                $"ChestAttachment.Parse: returns {resultResult} (line 172)");
         }
+
+        return resultResult;
     }
 
     /// <summary>
@@ -469,14 +457,12 @@ internal sealed class ChestAttachment
             ModLog.Verbose($"ChestAttachment.Same(a={a}, b={b})");
         }
 
+        bool equals = string.Equals(Serialize(a), Serialize(b), StringComparison.Ordinal);
+        if (RuleLog.IsOn())
         {
-            bool equals = string.Equals(Serialize(a), Serialize(b), StringComparison.Ordinal);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ChestAttachment.Same: returns {equals} (line 188)");
-            }
-
-            return equals;
+            ModLog.Verbose($"ChestAttachment.Same: returns {equals} (line 188)");
         }
+
+        return equals;
     }
 }

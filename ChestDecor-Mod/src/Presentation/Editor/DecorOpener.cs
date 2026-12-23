@@ -219,16 +219,14 @@ internal static class DecorOpener
     {
         ModLog.Verbose("DecorOpener: not opened - " + why);
         ChestDecorUI.Toast(toast);
+        bool isOpen = ChestDecorUI.IsOpen;
+        if (RuleLog.IsOn())
         {
-            bool isOpen = ChestDecorUI.IsOpen;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DecorOpener.Refuse:73", RuleLog.StatusSeconds,
-                    $"DecorOpener.Refuse: returns {isOpen} (line 73)");
-            }
-
-            return isOpen;
+            ModLog.Every("DecorOpener.Refuse:73", RuleLog.StatusSeconds,
+                $"DecorOpener.Refuse: returns {isOpen} (line 73)");
         }
+
+        return isOpen;
     }
 
     /// True in a world nobody else is connected to, where nobody can be racing for the lock.
@@ -270,15 +268,13 @@ internal static class DecorOpener
             decorator.Unlock();
             Refuse((holder ?? "Another player") + " is already editing this chest.",
                 "lost the lock race to " + (holder ?? "?"));
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DecorOpener.FinishOpen:95", RuleLog.StatusSeconds,
-                        $"DecorOpener.FinishOpen: returns (line 95) - lock held by {holder ?? "nobody"}");
-                }
-
-                return;
+                ModLog.Every("DecorOpener.FinishOpen:95", RuleLog.StatusSeconds,
+                    $"DecorOpener.FinishOpen: returns (line 95) - lock held by {holder ?? "nobody"}");
             }
+
+            return;
         }
 
         ChestDecorUI.Open(decorator);
@@ -356,15 +352,13 @@ internal static class DecorOpener
         }
 
         ChestDecorUI.Close();
+        bool shutdown = _pending == null && !ChestDecorUI.IsOpen;
+        if (RuleLog.IsOn())
         {
-            bool shutdown = _pending == null && !ChestDecorUI.IsOpen;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"DecorOpener.Shutdown: returns {shutdown} (line 125)");
-            }
-
-            return shutdown;
+            ModLog.Verbose($"DecorOpener.Shutdown: returns {shutdown} (line 125)");
         }
+
+        return shutdown;
     }
 
     private static bool PlayerCanAct(Player player)
@@ -373,16 +367,14 @@ internal static class DecorOpener
         {
             try
             {
+                bool playerCanAct = (bool)TakeInputMethod.Invoke(player, null);
+                if (RuleLog.IsOn())
                 {
-                    bool playerCanAct = (bool)TakeInputMethod.Invoke(player, null);
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DecorOpener.PlayerCanAct:132", RuleLog.StatusSeconds,
-                            $"DecorOpener.PlayerCanAct: returns {playerCanAct} (line 132)");
-                    }
-
-                    return playerCanAct;
+                    ModLog.Every("DecorOpener.PlayerCanAct:132", RuleLog.StatusSeconds,
+                        $"DecorOpener.PlayerCanAct: returns {playerCanAct} (line 132)");
                 }
+
+                return playerCanAct;
             }
             catch (TargetInvocationException e)
             {
@@ -412,16 +404,14 @@ internal static class DecorOpener
         }
 
         GameObject hovered = player.GetHoverObject();
+        Container getLookedAtContainer = hovered != null ? hovered.GetComponentInParent<Container>() : null;
+        if (RuleLog.IsOn())
         {
-            Container getLookedAtContainer = hovered != null ? hovered.GetComponentInParent<Container>() : null;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DecorOpener.GetLookedAtContainer:143", RuleLog.StatusSeconds,
-                    $"DecorOpener.GetLookedAtContainer: returns {getLookedAtContainer} (line 143)");
-            }
-
-            return getLookedAtContainer;
+            ModLog.Every("DecorOpener.GetLookedAtContainer:143", RuleLog.StatusSeconds,
+                $"DecorOpener.GetLookedAtContainer: returns {getLookedAtContainer} (line 143)");
         }
+
+        return getLookedAtContainer;
     }
 
     /// Same rules as opening the chest: privacy setting plus any ward on the spot.

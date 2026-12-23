@@ -41,35 +41,61 @@ public struct PartColor : IEquatable<PartColor>
     public bool Equals(PartColor other)
     {
         bool same = (Rgb, Mode).Equals((other.Rgb, other.Mode));
-        ModLog.Every("PartColor.Equals", RuleLog.StatusSeconds, $"PartColor.Equals: returns {same}");
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PartColor.Equals", RuleLog.StatusSeconds, $"PartColor.Equals: returns {same}");
+        }
+
         return same;
     }
 
     public override bool Equals(object obj)
     {
         bool same = obj is PartColor other && Equals(other);
-        ModLog.Every("PartColor.Equals(object)", RuleLog.StatusSeconds, $"PartColor.Equals(object): returns {same}");
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PartColor.Equals(object)", RuleLog.StatusSeconds,
+                $"PartColor.Equals(object): returns {same}");
+        }
+
         return same;
     }
 
     public override int GetHashCode()
     {
         int hash = (Rgb, Mode).GetHashCode();
-        ModLog.Every("PartColor.GetHashCode", RuleLog.StatusSeconds, $"PartColor.GetHashCode: returns {hash}");
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PartColor.GetHashCode", RuleLog.StatusSeconds, $"PartColor.GetHashCode: returns {hash}");
+        }
+
         return hash;
     }
 
     public static bool operator ==(PartColor left, PartColor right)
     {
         bool same = left.Equals(right);
-        ModLog.Every("PartColor.operator==", RuleLog.StatusSeconds, $"PartColor.operator==: returns {same}");
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PartColor.operator==", RuleLog.StatusSeconds, $"PartColor.operator==: returns {same}");
+        }
+
         return same;
     }
 
     public static bool operator !=(PartColor left, PartColor right)
     {
         bool differ = !left.Equals(right);
-        ModLog.Every("PartColor.operator!=", RuleLog.StatusSeconds, $"PartColor.operator!=: returns {differ}");
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PartColor.operator!=", RuleLog.StatusSeconds, $"PartColor.operator!=: returns {differ}");
+        }
+
         return differ;
     }
 }

@@ -251,31 +251,27 @@ internal static class AttachCost
 
         try
         {
+            bool isFree = (bool)NoCostM.Invoke(player, null);
+            if (RuleLog.IsOn())
             {
-                bool isFree = (bool)NoCostM.Invoke(player, null);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.IsFree:353", RuleLog.StatusSeconds,
-                        $"AttachCost.IsFree: returns {isFree} (line 353)");
-                }
-
-                return isFree;
+                ModLog.Every("AttachCost.IsFree:353", RuleLog.StatusSeconds,
+                    $"AttachCost.IsFree: returns {isFree} (line 353)");
             }
+
+            return isFree;
         }
         catch (Exception ex)
         {
             ModLog.Verbose(
                 $"AttachCost.IsFree: {ex.GetType().FullName}: {ex.Message} while asking the player about free " +
                 $"crafting - treating as not free");
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCost.IsFree:354", RuleLog.StatusSeconds,
-                        $"AttachCost.IsFree: returns false (line 354) - inputs (player={player})");
-                }
-
-                return false;
+                ModLog.Every("AttachCost.IsFree:354", RuleLog.StatusSeconds,
+                    $"AttachCost.IsFree: returns false (line 354) - inputs (player={player})");
             }
+
+            return false;
         }
     }
 
@@ -299,16 +295,14 @@ internal static class AttachCost
         }
 
         Inventory inventory = player.GetInventory();
+        int countResult = inventory != null ? inventory.CountItems(sharedName) : 0;
+        if (RuleLog.IsOn())
         {
-            int countResult = inventory != null ? inventory.CountItems(sharedName) : 0;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCost.Count:362", RuleLog.StatusSeconds,
-                    $"AttachCost.Count: returns {countResult} (line 362)");
-            }
-
-            return countResult;
+            ModLog.Every("AttachCost.Count:362", RuleLog.StatusSeconds,
+                $"AttachCost.Count: returns {countResult} (line 362)");
         }
+
+        return countResult;
     }
 
     /// <summary>The shared name of the one item a coins / item / material cost takes.</summary>

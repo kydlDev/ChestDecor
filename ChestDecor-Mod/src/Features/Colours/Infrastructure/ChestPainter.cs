@@ -181,16 +181,14 @@ internal sealed class ChestPainter
 
         Material clone = GetClone(original);
         ConfigureClone(clone, original, part);
+        Material buildReplacement = clone;
+        if (RuleLog.IsOn())
         {
-            Material buildReplacement = clone;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestPainter.BuildReplacement:108", RuleLog.StatusSeconds,
-                    $"ChestPainter.BuildReplacement: returns {buildReplacement} (line 108)");
-            }
-
-            return buildReplacement;
+            ModLog.Every("ChestPainter.BuildReplacement:108", RuleLog.StatusSeconds,
+                $"ChestPainter.BuildReplacement: returns {buildReplacement} (line 108)");
         }
+
+        return buildReplacement;
     }
 
     /// <summary>
@@ -348,16 +346,14 @@ internal sealed class ChestPainter
             _clones[original] = clone;
         }
 
+        Material getClone = clone;
+        if (RuleLog.IsOn())
         {
-            Material getClone = clone;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestPainter.GetClone:183", RuleLog.StatusSeconds,
-                    $"ChestPainter.GetClone: returns {getClone} (line 183)");
-            }
-
-            return getClone;
+            ModLog.Every("ChestPainter.GetClone:183", RuleLog.StatusSeconds,
+                $"ChestPainter.GetClone: returns {getClone} (line 183)");
         }
+
+        return getClone;
     }
 
     internal void DestroyClones()

@@ -50,16 +50,14 @@ internal static class CameraOrbit
         }
 
         float y = yaw * Mathf.Deg2Rad, p = pitch * Mathf.Deg2Rad, cp = Mathf.Cos(p);
+        var offsetResult = new Vector3(-Mathf.Sin(y) * cp, Mathf.Sin(p), -Mathf.Cos(y) * cp);
+        if (RuleLog.IsOn())
         {
-            var offsetResult = new Vector3(-Mathf.Sin(y) * cp, Mathf.Sin(p), -Mathf.Cos(y) * cp);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("CameraOrbit.Offset:29", RuleLog.StatusSeconds,
-                    $"CameraOrbit.Offset: returns {offsetResult} (line 29)");
-            }
-
-            return offsetResult;
+            ModLog.Every("CameraOrbit.Offset:29", RuleLog.StatusSeconds,
+                $"CameraOrbit.Offset: returns {offsetResult} (line 29)");
         }
+
+        return offsetResult;
     }
 
     /// <summary>
@@ -146,16 +144,14 @@ internal static class CameraOrbit
             sum += d * d;
         }
 
+        float sqrt = Mathf.Sqrt(sum);
+        if (RuleLog.IsOn())
         {
-            float sqrt = Mathf.Sqrt(sum);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("CameraOrbit.BoxDistance:59", RuleLog.StatusSeconds,
-                    $"CameraOrbit.BoxDistance: returns {sqrt} (line 59)");
-            }
-
-            return sqrt;
+            ModLog.Every("CameraOrbit.BoxDistance:59", RuleLog.StatusSeconds,
+                $"CameraOrbit.BoxDistance: returns {sqrt} (line 59)");
         }
+
+        return sqrt;
     }
 
     /// <summary>
@@ -188,15 +184,13 @@ internal static class CameraOrbit
             }
         }
 
+        float reachFor = hi;
+        if (RuleLog.IsOn())
         {
-            float reachFor = hi;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("CameraOrbit.ReachFor:78", RuleLog.StatusSeconds,
-                    $"CameraOrbit.ReachFor: returns {reachFor} (line 78)");
-            }
-
-            return reachFor;
+            ModLog.Every("CameraOrbit.ReachFor:78", RuleLog.StatusSeconds,
+                $"CameraOrbit.ReachFor: returns {reachFor} (line 78)");
         }
+
+        return reachFor;
     }
 }

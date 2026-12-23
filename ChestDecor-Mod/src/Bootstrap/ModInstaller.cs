@@ -45,15 +45,13 @@ internal sealed class ModInstaller
             }
         }
 
+        bool install = page && added && Refresh();
+        if (RuleLog.IsOn())
         {
-            bool install = page && added && Refresh();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModInstaller.Install: returns {install} (line 31)");
-            }
-
-            return install;
+            ModLog.Verbose($"ModInstaller.Install: returns {install} (line 31)");
         }
+
+        return install;
     }
 
     internal bool Refresh()
@@ -85,14 +83,12 @@ internal sealed class ModInstaller
             Current = null;
         }
 
+        bool uninstall = r.IsSuccess && gone;
+        if (RuleLog.IsOn())
         {
-            bool uninstall = r.IsSuccess && gone;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall} (line 47)");
-            }
-
-            return uninstall;
+            ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall} (line 47)");
         }
+
+        return uninstall;
     }
 }

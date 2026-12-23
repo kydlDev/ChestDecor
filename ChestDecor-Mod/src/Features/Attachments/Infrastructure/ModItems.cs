@@ -88,17 +88,15 @@ internal static class ModItems
             ModLog.Every("Found.IsOwnGuid", RuleLog.StatusSeconds, $"Found.IsOwnGuid(guid={guid})");
         }
 
+        bool isOwnGuid = !string.IsNullOrEmpty(guid) &&
+                         string.Equals(guid, Plugin.ModGuid, StringComparison.OrdinalIgnoreCase);
+        if (RuleLog.IsOn())
         {
-            bool isOwnGuid = !string.IsNullOrEmpty(guid) &&
-                             string.Equals(guid, Plugin.ModGuid, StringComparison.OrdinalIgnoreCase);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Found.IsOwnGuid:58", RuleLog.StatusSeconds,
-                    $"Found.IsOwnGuid: returns {isOwnGuid} (line 58)");
-            }
-
-            return isOwnGuid;
+            ModLog.Every("Found.IsOwnGuid:58", RuleLog.StatusSeconds,
+                $"Found.IsOwnGuid: returns {isOwnGuid} (line 58)");
         }
+
+        return isOwnGuid;
     }
 
     /// A mod of the user (KydlCore's rule: "com.kydldev.*" ignoring case, a name after the prefix) other than
@@ -110,15 +108,13 @@ internal static class ModItems
             ModLog.Verbose($"Found.IsUserGuid(guid={guid})");
         }
 
+        bool isUserGuid = !IsOwnGuid(guid) && KyItems.IsUserGuid(guid);
+        if (RuleLog.IsOn())
         {
-            bool isUserGuid = !IsOwnGuid(guid) && KyItems.IsUserGuid(guid);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"Found.IsUserGuid: returns {isUserGuid} (line 65)");
-            }
-
-            return isUserGuid;
+            ModLog.Verbose($"Found.IsUserGuid: returns {isUserGuid} (line 65)");
         }
+
+        return isUserGuid;
     }
 
     /// One of the user's prefabs and the mod it comes from (for the log and the catalog dump).

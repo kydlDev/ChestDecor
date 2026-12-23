@@ -101,15 +101,13 @@ internal sealed class ZoneMap
             Cache[id] = map; // also remembers failures so we don't retry every time
         }
 
+        ZoneMap tryGetSplit = map != null && map.Zones == ZoneCount ? map : null;
+        if (RuleLog.IsOn())
         {
-            ZoneMap tryGetSplit = map != null && map.Zones == ZoneCount ? map : null;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ZoneMap.TryGetSplit: returns {tryGetSplit} (line 71)");
-            }
-
-            return tryGetSplit;
+            ModLog.Verbose($"ZoneMap.TryGetSplit: returns {tryGetSplit} (line 71)");
         }
+
+        return tryGetSplit;
     }
 
     // ------------------------------------------------------------------------------------------------ Analysis
@@ -290,28 +288,24 @@ internal sealed class ZoneMap
         {
             // brightness detail only, scaled so the zone's average comes out as the picked colour
             float k = _gain[zone] * _curve[zone][luma];
-            {
-                var zoneColorResult = new Color(rgb.r * k, rgb.g * k, rgb.b * k);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ZoneMap.ZoneColor:333", RuleLog.StatusSeconds,
-                        $"ZoneMap.ZoneColor: returns {zoneColorResult} (line 333)");
-                }
-
-                return zoneColorResult;
-            }
-        }
-
-        {
-            var zoneColorValue = new Color(src.r * rgb.r, src.g * rgb.g, src.b * rgb.b);
+            var zoneColorResult = new Color(rgb.r * k, rgb.g * k, rgb.b * k);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ZoneMap.ZoneColor:335", RuleLog.StatusSeconds,
-                    $"ZoneMap.ZoneColor: returns {zoneColorValue} (line 335)");
+                ModLog.Every("ZoneMap.ZoneColor:333", RuleLog.StatusSeconds,
+                    $"ZoneMap.ZoneColor: returns {zoneColorResult} (line 333)");
             }
 
-            return zoneColorValue;
+            return zoneColorResult;
         }
+
+        var zoneColorValue = new Color(src.r * rgb.r, src.g * rgb.g, src.b * rgb.b);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ZoneMap.ZoneColor:335", RuleLog.StatusSeconds,
+                $"ZoneMap.ZoneColor: returns {zoneColorValue} (line 335)");
+        }
+
+        return zoneColorValue;
     }
 
     private static byte ToByte(float v)

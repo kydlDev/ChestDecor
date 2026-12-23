@@ -279,16 +279,14 @@ internal sealed class AttachPage : IAttachActions
         }
 
         int i = Array.IndexOf(FilterIds, id);
+        AttachCategory categoryOf = i >= 0 ? FilterValues[i] : AttachCategory.None;
+        if (RuleLog.IsOn())
         {
-            AttachCategory categoryOf = i >= 0 ? FilterValues[i] : AttachCategory.None;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachPage.CategoryOf:63", RuleLog.StatusSeconds,
-                    $"AttachPage.CategoryOf: returns {categoryOf} (line 63)");
-            }
-
-            return categoryOf;
+            ModLog.Every("AttachPage.CategoryOf:63", RuleLog.StatusSeconds,
+                $"AttachPage.CategoryOf: returns {categoryOf} (line 63)");
         }
+
+        return categoryOf;
     }
 
     /// Filters, search and the page; then the rows. Expected outcome: returns the number of entries that pass the
@@ -332,16 +330,14 @@ internal sealed class AttachPage : IAttachActions
                        " entr(ies), page " + (p._pageIndex + 1) + " / " + pages +
                        (ky ? " (KY-Items button shown, " + AttachCatalog.KyListed + " item(s))" : ""));
         RefreshRows();
+        int count = p._filtered.Count;
+        if (RuleLog.IsOn())
         {
-            int count = p._filtered.Count;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachPage.RefreshList:96", RuleLog.StatusSeconds,
-                    $"AttachPage.RefreshList: returns {count} (line 96)");
-            }
-
-            return count;
+            ModLog.Every("AttachPage.RefreshList:96", RuleLog.StatusSeconds,
+                $"AttachPage.RefreshList: returns {count} (line 96)");
         }
+
+        return count;
     }
 
     /// <summary>The filter buttons: the fixed ones, plus KY-Items when any is listed.</summary>
@@ -445,15 +441,13 @@ internal sealed class AttachPage : IAttachActions
 
         int shown = p._view.ShowRows(rows, PerPage);
         p._view.ShowCount(ChestDecorUI.SavedAtt.Count, max);
+        int refreshRows = shown;
+        if (RuleLog.IsOn())
         {
-            int refreshRows = shown;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachPage.RefreshRows:127", RuleLog.StatusSeconds,
-                    $"AttachPage.RefreshRows: returns {refreshRows} (line 127)");
-            }
-
-            return refreshRows;
+            ModLog.Every("AttachPage.RefreshRows:127", RuleLog.StatusSeconds,
+                $"AttachPage.RefreshRows: returns {refreshRows} (line 127)");
         }
+
+        return refreshRows;
     }
 }

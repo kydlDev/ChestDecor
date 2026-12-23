@@ -105,16 +105,14 @@ internal static class ContainerHoverPatch
         _containerId = id;
         _validUntil = now + CacheSeconds;
         _show = show;
+        bool showForResult = show;
+        if (RuleLog.IsOn())
         {
-            bool showForResult = show;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ContainerHoverPatch.ShowFor:53", RuleLog.StatusSeconds,
-                    $"ContainerHoverPatch.ShowFor: returns {showForResult} (line 53)");
-            }
-
-            return showForResult;
+            ModLog.Every("ContainerHoverPatch.ShowFor:53", RuleLog.StatusSeconds,
+                $"ContainerHoverPatch.ShowFor: returns {showForResult} (line 53)");
         }
+
+        return showForResult;
     }
 
     private static string Hint()
@@ -128,16 +126,14 @@ internal static class ContainerHoverPatch
         if (ZInput.IsGamepadActive())
         {
             string glyphs = ModSettings.DecorPad.Glyphs();
+            string padHint = $"\n[<color=yellow><b>{glyphs}</b></color>] Decorate chest";
+            if (RuleLog.IsOn())
             {
-                string padHint = $"\n[<color=yellow><b>{glyphs}</b></color>] Decorate chest";
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ContainerHoverPatch.Hint:pad", RuleLog.StatusSeconds,
-                        $"ContainerHoverPatch.Hint: returns {padHint} (gamepad)");
-                }
-
-                return padHint;
+                ModLog.Every("ContainerHoverPatch.Hint:pad", RuleLog.StatusSeconds,
+                    $"ContainerHoverPatch.Hint: returns {padHint} (gamepad)");
             }
+
+            return padHint;
         }
 
         KeyboardShortcut key = ModSettings.Hotkey.Value;
@@ -147,15 +143,13 @@ internal static class ContainerHoverPatch
             _hint = $"\n[<color=yellow><b>{key}</b></color>] Decorate chest";
         }
 
+        string hintResult = _hint;
+        if (RuleLog.IsOn())
         {
-            string hintResult = _hint;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ContainerHoverPatch.Hint:65", RuleLog.StatusSeconds,
-                    $"ContainerHoverPatch.Hint: returns {hintResult} (line 65)");
-            }
-
-            return hintResult;
+            ModLog.Every("ContainerHoverPatch.Hint:65", RuleLog.StatusSeconds,
+                $"ContainerHoverPatch.Hint: returns {hintResult} (line 65)");
         }
+
+        return hintResult;
     }
 }

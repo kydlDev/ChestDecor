@@ -129,15 +129,13 @@ internal static class EditorGuards
             : "You are no longer editing this chest.");
         ModLog.Info("ChestDecorUI: write refused - lock held by " + (holder ?? "nobody"));
         ChestDecorUI.Close();
+        bool isOpen = ChestDecorUI.IsOpen;
+        if (RuleLog.IsOn())
         {
-            bool isOpen = ChestDecorUI.IsOpen;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"EditorGuards.CanWriteToChest: returns {isOpen} (line 229)");
-            }
-
-            return isOpen;
+            ModLog.Verbose($"EditorGuards.CanWriteToChest: returns {isOpen} (line 229)");
         }
+
+        return isOpen;
     }
 
     /// <summary>
@@ -173,15 +171,13 @@ internal static class EditorGuards
         AttachPage.RefreshRows();
         PositionPage.Refresh();
         ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_changed_elsewhere"));
+        bool attachmentsUnchangedResult = same;
+        if (RuleLog.IsOn())
         {
-            bool attachmentsUnchangedResult = same;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"EditorGuards.AttachmentsUnchanged: returns {attachmentsUnchangedResult} (line 251)");
-            }
-
-            return attachmentsUnchangedResult;
+            ModLog.Verbose($"EditorGuards.AttachmentsUnchanged: returns {attachmentsUnchangedResult} (line 251)");
         }
+
+        return attachmentsUnchangedResult;
     }
 
     /// Both checks, for an action that changes the attachments.
@@ -220,15 +216,13 @@ internal static class EditorGuards
             return "Chest";
         }
 
+        string chestName = Localization.instance != null ? Localization.instance.Localize(raw) : raw;
+        if (RuleLog.IsOn())
         {
-            string chestName = Localization.instance != null ? Localization.instance.Localize(raw) : raw;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("EditorGuards.ChestName:262", RuleLog.StatusSeconds,
-                    $"EditorGuards.ChestName: returns {chestName} (line 262)");
-            }
-
-            return chestName;
+            ModLog.Every("EditorGuards.ChestName:262", RuleLog.StatusSeconds,
+                $"EditorGuards.ChestName: returns {chestName} (line 262)");
         }
+
+        return chestName;
     }
 }

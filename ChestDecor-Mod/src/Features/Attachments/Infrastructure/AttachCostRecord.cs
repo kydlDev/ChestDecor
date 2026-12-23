@@ -155,16 +155,14 @@ internal static class AttachCostRecord
             }
 
             list[i] = new PaidMaterial(list[i].Prefab, list[i].Amount + amount);
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCostRecord.AddMaterial:215", RuleLog.StatusSeconds,
-                        $"AttachCostRecord.AddMaterial: returns (line 215) - inputs (list={list}, prefab={prefab}, " +
-                        $"amount={amount})");
-                }
-
-                return;
+                ModLog.Every("AttachCostRecord.AddMaterial:215", RuleLog.StatusSeconds,
+                    $"AttachCostRecord.AddMaterial: returns (line 215) - inputs (list={list}, prefab={prefab}, " +
+                    $"amount={amount})");
             }
+
+            return;
         }
 
         list.Add(new PaidMaterial(prefab, amount));
@@ -212,27 +210,23 @@ internal static class AttachCostRecord
             ModLog.Warn(
                 $"Could not refund attachment '{attachment.Prefab}': its cost was not stored (older save) and it is " +
                 $"no longer in the catalog.");
-            {
-                var owedMaterialsValue = new List<PaidMaterial>();
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCostRecord.OwedMaterials:240", RuleLog.StatusSeconds,
-                        $"AttachCostRecord.OwedMaterials: returns {owedMaterialsValue} (line 240)");
-                }
-
-                return owedMaterialsValue;
-            }
-        }
-
-        {
-            List<PaidMaterial> costOf = CostOf(entry);
+            var owedMaterialsValue = new List<PaidMaterial>();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCostRecord.OwedMaterials:242", RuleLog.StatusSeconds,
-                    $"AttachCostRecord.OwedMaterials: returns {costOf} (line 242)");
+                ModLog.Every("AttachCostRecord.OwedMaterials:240", RuleLog.StatusSeconds,
+                    $"AttachCostRecord.OwedMaterials: returns {owedMaterialsValue} (line 240)");
             }
 
-            return costOf;
+            return owedMaterialsValue;
         }
+
+        List<PaidMaterial> costOf = CostOf(entry);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachCostRecord.OwedMaterials:242", RuleLog.StatusSeconds,
+                $"AttachCostRecord.OwedMaterials: returns {costOf} (line 242)");
+        }
+
+        return costOf;
     }
 }

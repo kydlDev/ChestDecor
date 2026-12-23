@@ -115,18 +115,16 @@ internal static class CameraPlacement
                 $"CameraPlacement.Moved(yaw={yaw}, pitch={pitch}, zoom={zoom})");
         }
 
+        bool movedResult = !Mathf.Approximately(yaw, FreeCamera.ViewYaw) ||
+                           !Mathf.Approximately(pitch, FreeCamera.ViewPitch) ||
+                           !Mathf.Approximately(zoom, FreeCamera.ViewZoom);
+        if (RuleLog.IsOn())
         {
-            bool movedResult = !Mathf.Approximately(yaw, FreeCamera.ViewYaw) ||
-                               !Mathf.Approximately(pitch, FreeCamera.ViewPitch) ||
-                               !Mathf.Approximately(zoom, FreeCamera.ViewZoom);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("CameraPlacement.Moved:207", RuleLog.StatusSeconds,
-                    $"CameraPlacement.Moved: returns {movedResult} (line 207)");
-            }
-
-            return movedResult;
+            ModLog.Every("CameraPlacement.Moved:207", RuleLog.StatusSeconds,
+                $"CameraPlacement.Moved: returns {movedResult} (line 207)");
         }
+
+        return movedResult;
     }
 
     private static void Accept(float yaw, float pitch, float zoom)
@@ -204,29 +202,25 @@ internal static class CameraPlacement
                 FreeCamera.ViewYaw = yaw;
                 FreeCamera.ViewPitch = tryPitch;
                 FreeCamera.ViewZoom = z;
+                if (RuleLog.IsOn())
                 {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("CameraPlacement.FindFreeSpot:265", RuleLog.StatusSeconds,
-                            $"CameraPlacement.FindFreeSpot: returns true (line 265) - inputs (spot={spot}, " +
-                            $"yaw={yaw}, pitch={pitch}, zoom={zoom})");
-                    }
-
-                    return true;
+                    ModLog.Every("CameraPlacement.FindFreeSpot:265", RuleLog.StatusSeconds,
+                        $"CameraPlacement.FindFreeSpot: returns true (line 265) - inputs (spot={spot}, yaw={yaw}, " +
+                        $"pitch={pitch}, zoom={zoom})");
                 }
+
+                return true;
             }
         }
 
         pos = Vector3.zero;
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("CameraPlacement.FindFreeSpot:268", RuleLog.StatusSeconds,
-                    $"CameraPlacement.FindFreeSpot: returns false (line 268) - inputs (spot={spot}, yaw={yaw}, " +
-                    $"pitch={pitch}, zoom={zoom})");
-            }
-
-            return false;
+            ModLog.Every("CameraPlacement.FindFreeSpot:268", RuleLog.StatusSeconds,
+                $"CameraPlacement.FindFreeSpot: returns false (line 268) - inputs (spot={spot}, yaw={yaw}, " +
+                $"pitch={pitch}, zoom={zoom})");
         }
+
+        return false;
     }
 }

@@ -35,17 +35,15 @@ internal static class AttachFilters
             return false;
         }
 
+        bool contains = AttachCatalog.Contains(entry.Prefab, "test") ||
+                        AttachCatalog.Contains(entry.DisplayName, "test");
+        if (RuleLog.IsOn())
         {
-            bool contains = AttachCatalog.Contains(entry.Prefab, "test") ||
-                            AttachCatalog.Contains(entry.DisplayName, "test");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachFilters.IsTestEntry:130", RuleLog.StatusSeconds,
-                    $"AttachFilters.IsTestEntry: returns {contains} (line 130)");
-            }
-
-            return contains;
+            ModLog.Every("AttachFilters.IsTestEntry:130", RuleLog.StatusSeconds,
+                $"AttachFilters.IsTestEntry: returns {contains} (line 130)");
         }
+
+        return contains;
     }
 
     /// <summary>

@@ -116,14 +116,12 @@ internal static class AttachVisualWalk
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"AttachVisualWalk.SwitchedOn: returns true (line 231) - inputs (t={t}, root={root})");
-            }
-
-            return true;
+            ModLog.Verbose($"AttachVisualWalk.SwitchedOn: returns true (line 231) - inputs (t={t}, root={root})");
         }
+
+        return true;
     }
 
     internal static bool UnderAttach(Transform t, Transform root)
@@ -148,15 +146,13 @@ internal static class AttachVisualWalk
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachVisualWalk.UnderAttach:239", RuleLog.StatusSeconds,
-                    $"AttachVisualWalk.UnderAttach: returns false (line 239) - inputs (t={t}, root={root})");
-            }
-
-            return false;
+            ModLog.Every("AttachVisualWalk.UnderAttach:239", RuleLog.StatusSeconds,
+                $"AttachVisualWalk.UnderAttach: returns false (line 239) - inputs (t={t}, root={root})");
         }
+
+        return false;
     }
 
     private static Matrix4x4 RelativeMatrix(Transform t, Transform root)
@@ -172,15 +168,13 @@ internal static class AttachVisualWalk
             m = Matrix4x4.TRS(p.localPosition, p.localRotation, p.localScale) * m;
         }
 
+        Matrix4x4 relativeMatrix = m;
+        if (RuleLog.IsOn())
         {
-            Matrix4x4 relativeMatrix = m;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"AttachVisualWalk.RelativeMatrix: returns {relativeMatrix} (line 248)");
-            }
-
-            return relativeMatrix;
+            ModLog.Verbose($"AttachVisualWalk.RelativeMatrix: returns {relativeMatrix} (line 248)");
         }
+
+        return relativeMatrix;
     }
 
     /// <summary>
@@ -210,15 +204,13 @@ internal static class AttachVisualWalk
             // a flattened part has no usable axes: keep what the matrix can still say
             t.localRotation = m.rotation;
             t.localScale = m.lossyScale;
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachVisualWalk.ApplyMatrix:273", RuleLog.StatusSeconds,
-                        $"AttachVisualWalk.ApplyMatrix: returns (line 273) - inputs (t={t}, m={m})");
-                }
-
-                return;
+                ModLog.Every("AttachVisualWalk.ApplyMatrix:273", RuleLog.StatusSeconds,
+                    $"AttachVisualWalk.ApplyMatrix: returns (line 273) - inputs (t={t}, m={m})");
             }
+
+            return;
         }
 
         if (Vector3.Dot(Vector3.Cross(x, y), z) < 0f)

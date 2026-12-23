@@ -248,16 +248,14 @@ internal static class AttachPayment
             needed[name] = have + req.m_amount;
         }
 
+        Dictionary<string, int> neededValue = needed;
+        if (RuleLog.IsOn())
         {
-            Dictionary<string, int> neededValue = needed;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachPayment.Needed:95", RuleLog.StatusSeconds,
-                    $"AttachPayment.Needed: returns {neededValue} (line 95)");
-            }
-
-            return neededValue;
+            ModLog.Every("AttachPayment.Needed:95", RuleLog.StatusSeconds,
+                $"AttachPayment.Needed: returns {neededValue} (line 95)");
         }
+
+        return neededValue;
     }
 
     /// <summary>

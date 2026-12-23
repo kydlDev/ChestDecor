@@ -66,16 +66,14 @@ internal static class AttachVisuals
 
         AttachVisualModel model = Create(prefab);
         Cache[key] = model;
+        AttachVisualModel modelResult = model;
+        if (RuleLog.IsOn())
         {
-            AttachVisualModel modelResult = model;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachVisuals.GetModel:33", RuleLog.StatusSeconds,
-                    $"AttachVisuals.GetModel: returns {modelResult} (line 33)");
-            }
-
-            return modelResult;
+            ModLog.Every("AttachVisuals.GetModel:33", RuleLog.StatusSeconds,
+                $"AttachVisuals.GetModel: returns {modelResult} (line 33)");
         }
+
+        return modelResult;
     }
 
     /// <summary>A cached model whose meshes were unloaded (world change) must be read again.</summary>
@@ -101,15 +99,13 @@ internal static class AttachVisuals
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachVisuals.IsStillLoaded:42", RuleLog.StatusSeconds,
-                    $"AttachVisuals.IsStillLoaded: returns true (line 42) - inputs (model={model})");
-            }
-
-            return true;
+            ModLog.Every("AttachVisuals.IsStillLoaded:42", RuleLog.StatusSeconds,
+                $"AttachVisuals.IsStillLoaded: returns true (line 42) - inputs (model={model})");
         }
+
+        return true;
     }
 
     // ------------------------------------------------------------------------------------------------ Reading a prefab
@@ -305,15 +301,13 @@ internal static class AttachVisuals
             go.AddComponent<MeshRenderer>().sharedMaterials = part.Materials;
         }
 
+        Transform build = holder.transform;
+        if (RuleLog.IsOn())
         {
-            Transform build = holder.transform;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachVisuals.Build:314", RuleLog.StatusSeconds,
-                    $"AttachVisuals.Build: returns {build} (line 314)");
-            }
-
-            return build;
+            ModLog.Every("AttachVisuals.Build:314", RuleLog.StatusSeconds,
+                $"AttachVisuals.Build: returns {build} (line 314)");
         }
+
+        return build;
     }
 }

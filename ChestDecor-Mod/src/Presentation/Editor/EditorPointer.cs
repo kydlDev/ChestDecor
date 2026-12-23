@@ -20,16 +20,15 @@ internal static class EditorPointer
         }
 
         Vector3 m = Input.mousePosition;
+        // screen y is up, panel y is down
+        Vector2 screenToPanel = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(m.x, Screen.height - m.y));
+        if (RuleLog.IsOn())
         {
-            Vector2 screenToPanel = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(m.x, Screen.height - m.y));
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("EditorPointer.PanelPoint:50", RuleLog.StatusSeconds,
-                    $"EditorPointer.PanelPoint: returns {screenToPanel} (line 50)");
-            }
+            ModLog.Every("EditorPointer.PanelPoint:50", RuleLog.StatusSeconds,
+                $"EditorPointer.PanelPoint: returns {screenToPanel} (line 50)");
+        }
 
-            return screenToPanel;
-        } // screen y is up, panel y is down
+        return screenToPanel;
     }
 
     /// True while the mouse is over the decorate window (or one of its open drop-down lists): clicks and the wheel
@@ -56,16 +55,14 @@ internal static class EditorPointer
         }
 
         Vector2 p = PanelPoint(ChestDecorUI.WindowView.Window.panel);
+        bool contains = ChestDecorUI.WindowView.Window.worldBound.Contains(p);
+        if (RuleLog.IsOn())
         {
-            bool contains = ChestDecorUI.WindowView.Window.worldBound.Contains(p);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("EditorPointer.PointerOverWindow:59", RuleLog.StatusSeconds,
-                    $"EditorPointer.PointerOverWindow: returns {contains} (line 59)");
-            }
-
-            return contains;
+            ModLog.Every("EditorPointer.PointerOverWindow:59", RuleLog.StatusSeconds,
+                $"EditorPointer.PointerOverWindow: returns {contains} (line 59)");
         }
+
+        return contains;
     }
 
     internal static VisualElement Focused()
@@ -77,18 +74,16 @@ internal static class EditorPointer
         }
 
         IPanel panel = ChestDecorUI.WindowView != null ? ChestDecorUI.WindowView.Window.panel : null;
+        VisualElement focused = panel != null && panel.focusController != null
+            ? panel.focusController.focusedElement as VisualElement
+            : null;
+        if (RuleLog.IsOn())
         {
-            VisualElement focused = panel != null && panel.focusController != null
-                ? panel.focusController.focusedElement as VisualElement
-                : null;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("EditorPointer.Focused:66", RuleLog.StatusSeconds,
-                    $"EditorPointer.Focused: returns {focused} (line 66)");
-            }
-
-            return focused;
+            ModLog.Every("EditorPointer.Focused:66", RuleLog.StatusSeconds,
+                $"EditorPointer.Focused: returns {focused} (line 66)");
         }
+
+        return focused;
     }
 
     /// Takes the keyboard away from a text box, e.g. when the player clicks out in the world. Expected outcome: nothing
@@ -104,16 +99,14 @@ internal static class EditorPointer
                 $"now={ChestDecorUI.IsTyping}");
         }
 
+        bool released = !ChestDecorUI.IsTyping;
+        if (RuleLog.IsOn())
         {
-            bool released = !ChestDecorUI.IsTyping;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"EditorPointer.ReleaseTextFocus: returns {released} (line 85) - a text box had the " +
-                    $"keyboard={f != null}");
-            }
-
-            return released;
+            ModLog.Verbose(
+                $"EditorPointer.ReleaseTextFocus: returns {released} (line 85) - a text box had the " +
+                $"keyboard={f != null}");
         }
+
+        return released;
     }
 }

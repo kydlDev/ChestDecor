@@ -72,15 +72,13 @@ internal static class Functions
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Functions.FirstPage:24", RuleLog.StatusSeconds,
-                    $"Functions.FirstPage: returns -1 (line 24) - inputs (pages={pages})");
-            }
-
-            return -1;
+            ModLog.Every("Functions.FirstPage:24", RuleLog.StatusSeconds,
+                $"Functions.FirstPage: returns -1 (line 24) - inputs (pages={pages})");
         }
+
+        return -1;
     }
 
     /// True when `page` exists and is shown.

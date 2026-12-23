@@ -63,29 +63,25 @@ internal static class PatchInstaller
         }
         catch (HarmonyException e)
         {
+            int patchFailed = PatchFailed(patchClass, consequence, onFailure, e);
+            if (RuleLog.IsOn())
             {
-                int patchFailed = PatchFailed(patchClass, consequence, onFailure, e);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PatchInstaller.TryPatch:42", RuleLog.StatusSeconds,
-                        $"PatchInstaller.TryPatch: returns {patchFailed} (line 42)");
-                }
-
-                return patchFailed;
+                ModLog.Every("PatchInstaller.TryPatch:42", RuleLog.StatusSeconds,
+                    $"PatchInstaller.TryPatch: returns {patchFailed} (line 42)");
             }
+
+            return patchFailed;
         }
         catch (Exception e)
         {
+            int patchFailedResult = PatchFailed(patchClass, consequence, onFailure, e);
+            if (RuleLog.IsOn())
             {
-                int patchFailedResult = PatchFailed(patchClass, consequence, onFailure, e);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("PatchInstaller.TryPatch:43", RuleLog.StatusSeconds,
-                        $"PatchInstaller.TryPatch: returns {patchFailedResult} (line 43)");
-                }
-
-                return patchFailedResult;
+                ModLog.Every("PatchInstaller.TryPatch:43", RuleLog.StatusSeconds,
+                    $"PatchInstaller.TryPatch: returns {patchFailedResult} (line 43)");
             }
+
+            return patchFailedResult;
         }
     }
 

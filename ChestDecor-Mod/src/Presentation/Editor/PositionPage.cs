@@ -266,16 +266,14 @@ internal sealed class PositionPage : IPositionActions
         _page.ShowItems();
         _page.RefreshSliders();
         _page.ShowStatus();
+        bool hasSelection = HasSelection;
+        if (RuleLog.IsOn())
         {
-            bool hasSelection = HasSelection;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PositionPage.Refresh:45", RuleLog.StatusSeconds,
-                    $"PositionPage.Refresh: returns {hasSelection} (line 45)");
-            }
-
-            return hasSelection;
+            ModLog.Every("PositionPage.Refresh:45", RuleLog.StatusSeconds,
+                $"PositionPage.Refresh: returns {hasSelection} (line 45)");
         }
+
+        return hasSelection;
     }
 
     private void ShowItems()
@@ -313,17 +311,15 @@ internal sealed class PositionPage : IPositionActions
         }
 
         AttachEntry entry = AttachCatalog.Find(prefab);
+        string nameOf =
+            entry != null && !string.IsNullOrEmpty(entry.DisplayName) ? entry.DisplayName : prefab;
+        if (RuleLog.IsOn())
         {
-            string nameOf =
-                entry != null && !string.IsNullOrEmpty(entry.DisplayName) ? entry.DisplayName : prefab;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PositionPage.NameOf:62", RuleLog.StatusSeconds,
-                    $"PositionPage.NameOf: returns {nameOf} (line 62)");
-            }
-
-            return nameOf;
+            ModLog.Every("PositionPage.NameOf:62", RuleLog.StatusSeconds,
+                $"PositionPage.NameOf: returns {nameOf} (line 62)");
         }
+
+        return nameOf;
     }
 
     /// Puts the selected item's values on the sliders (and sets each slider's range).
@@ -407,16 +403,14 @@ internal sealed class PositionPage : IPositionActions
         ModLog.Verbose("PositionPage: '" + a.Prefab + "' moved inside the placement limits, " + was.ToString("F3") +
                        " -> " + a.Position.ToString("F3"));
         Decor.ShowAttachments(ChestDecorUI.WorkAtt);
+        bool keepInsideLimits = PlacementLimits.Allowed(a.Position, chest);
+        if (RuleLog.IsOn())
         {
-            bool keepInsideLimits = PlacementLimits.Allowed(a.Position, chest);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PositionPage.KeepInsideLimits:99", RuleLog.StatusSeconds,
-                    $"PositionPage.KeepInsideLimits: returns {keepInsideLimits} (line 99)");
-            }
-
-            return keepInsideLimits;
+            ModLog.Every("PositionPage.KeepInsideLimits:99", RuleLog.StatusSeconds,
+                $"PositionPage.KeepInsideLimits: returns {keepInsideLimits} (line 99)");
         }
+
+        return keepInsideLimits;
     }
 
     private static float ValueOf(ChestAttachment a, int axis)

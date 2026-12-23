@@ -111,16 +111,14 @@ internal static class LightSources
         bool gives = NameIsLight(piece.name, shownName) ||
                      piece.GetComponentInChildren<Fireplace>(true) != null ||
                      HasLight(piece);
+        bool isLightPiece = gives && !IsMachine(piece);
+        if (RuleLog.IsOn())
         {
-            bool isLightPiece = gives && !IsMachine(piece);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("LightSources.IsLightPiece:74", RuleLog.StatusSeconds,
-                    $"LightSources.IsLightPiece: returns {isLightPiece} (line 74)");
-            }
-
-            return isLightPiece;
+            ModLog.Every("LightSources.IsLightPiece:74", RuleLog.StatusSeconds,
+                $"LightSources.IsLightPiece: returns {isLightPiece} (line 74)");
         }
+
+        return isLightPiece;
     }
 
     /// <summary>True when the prefab (switched on or off) has a point or spot light that reaches somewhere.</summary>
@@ -155,15 +153,13 @@ internal static class LightSources
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("LightSources.HasLight:87", RuleLog.StatusSeconds,
-                    $"LightSources.HasLight: returns false (line 87) - inputs (go={go})");
-            }
-
-            return false;
+            ModLog.Every("LightSources.HasLight:87", RuleLog.StatusSeconds,
+                $"LightSources.HasLight: returns false (line 87) - inputs (go={go})");
         }
+
+        return false;
     }
 
     /// <summary>

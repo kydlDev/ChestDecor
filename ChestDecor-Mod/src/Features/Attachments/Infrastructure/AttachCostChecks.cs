@@ -26,58 +26,47 @@ internal static class AttachCostChecks
         if (piece == null)
         {
             reason = "Not available";
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCostChecks.CheckPiece:166", RuleLog.StatusSeconds,
-                        $"AttachCostChecks.CheckPiece: returns false (line 166) - inputs (player={player}, " +
-                        $"entry={entry})");
-                }
-
-                return false;
+                ModLog.Every("AttachCostChecks.CheckPiece:166", RuleLog.StatusSeconds,
+                    $"AttachCostChecks.CheckPiece: returns false (line 166) - inputs (player={player}, entry={entry})");
             }
+
+            return false;
         }
 
         if (ModSettings.RequireKnown.Value && !HavePiece(player, piece, "IsKnown"))
         {
             reason = "Not discovered yet";
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCostChecks.CheckPiece:171", RuleLog.StatusSeconds,
-                        $"AttachCostChecks.CheckPiece: returns false (line 171) - inputs (player={player}, " +
-                        $"entry={entry})");
-                }
-
-                return false;
+                ModLog.Every("AttachCostChecks.CheckPiece:171", RuleLog.StatusSeconds,
+                    $"AttachCostChecks.CheckPiece: returns false (line 171) - inputs (player={player}, entry={entry})");
             }
+
+            return false;
         }
 
         // No crafting station is needed: the piece is only an attachment that can't be taken off the chest again.
         if (!HavePiece(player, piece, AttachCost.CanBuildMode))
         {
             reason = "Missing materials";
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCostChecks.CheckPiece:178", RuleLog.StatusSeconds,
-                        $"AttachCostChecks.CheckPiece: returns false (line 178) - inputs (player={player}, " +
-                        $"entry={entry})");
-                }
-
-                return false;
-            }
-        }
-
-        {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCostChecks.CheckPiece:180", RuleLog.StatusSeconds,
-                    $"AttachCostChecks.CheckPiece: returns true (line 180) - inputs (player={player}, entry={entry})");
+                ModLog.Every("AttachCostChecks.CheckPiece:178", RuleLog.StatusSeconds,
+                    $"AttachCostChecks.CheckPiece: returns false (line 178) - inputs (player={player}, entry={entry})");
             }
 
-            return true;
+            return false;
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachCostChecks.CheckPiece:180", RuleLog.StatusSeconds,
+                $"AttachCostChecks.CheckPiece: returns true (line 180) - inputs (player={player}, entry={entry})");
+        }
+
+        return true;
     }
 
     internal static bool CheckRecipe(Player player, AttachEntry entry, out string reason)
@@ -93,58 +82,50 @@ internal static class AttachCostChecks
         if (recipe == null)
         {
             reason = "Not available";
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCostChecks.CheckRecipe:188", RuleLog.StatusSeconds,
-                        $"AttachCostChecks.CheckRecipe: returns false (line 188) - inputs (player={player}, " +
-                        $"entry={entry})");
-                }
-
-                return false;
+                ModLog.Every("AttachCostChecks.CheckRecipe:188", RuleLog.StatusSeconds,
+                    $"AttachCostChecks.CheckRecipe: returns false (line 188) - inputs (player={player}, " +
+                    $"entry={entry})");
             }
+
+            return false;
         }
 
         if (ModSettings.RequireKnown.Value && !IsRecipeKnown(player, entry.SharedName))
         {
             reason = "Recipe not known yet";
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCostChecks.CheckRecipe:193", RuleLog.StatusSeconds,
-                        $"AttachCostChecks.CheckRecipe: returns false (line 193) - inputs (player={player}, " +
-                        $"entry={entry})");
-                }
-
-                return false;
+                ModLog.Every("AttachCostChecks.CheckRecipe:193", RuleLog.StatusSeconds,
+                    $"AttachCostChecks.CheckRecipe: returns false (line 193) - inputs (player={player}, " +
+                    $"entry={entry})");
             }
+
+            return false;
         }
 
         // No crafting station is needed: the item is only an attachment that can't be taken off the chest again.
         if (!HaveRecipeItems(player, recipe))
         {
             reason = "Missing materials";
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCostChecks.CheckRecipe:200", RuleLog.StatusSeconds,
-                        $"AttachCostChecks.CheckRecipe: returns false (line 200) - inputs (player={player}, " +
-                        $"entry={entry})");
-                }
-
-                return false;
-            }
-        }
-
-        {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttachCostChecks.CheckRecipe:202", RuleLog.StatusSeconds,
-                    $"AttachCostChecks.CheckRecipe: returns true (line 202) - inputs (player={player}, entry={entry})");
+                ModLog.Every("AttachCostChecks.CheckRecipe:200", RuleLog.StatusSeconds,
+                    $"AttachCostChecks.CheckRecipe: returns false (line 200) - inputs (player={player}, " +
+                    $"entry={entry})");
             }
 
-            return true;
+            return false;
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AttachCostChecks.CheckRecipe:202", RuleLog.StatusSeconds,
+                $"AttachCostChecks.CheckRecipe: returns true (line 202) - inputs (player={player}, entry={entry})");
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -162,44 +143,38 @@ internal static class AttachCostChecks
         if (AttachCost.RecipeKnownM == null)
         {
             WarnOnce("Player.IsRecipeKnown was not found, so 'Require Known Recipe' treats every recipe as unknown.");
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCostChecks.IsRecipeKnown:215", RuleLog.StatusSeconds,
-                        $"AttachCostChecks.IsRecipeKnown: returns false (line 215) - inputs (player={player}, " +
-                        $"sharedName={sharedName})");
-                }
-
-                return false;
+                ModLog.Every("AttachCostChecks.IsRecipeKnown:215", RuleLog.StatusSeconds,
+                    $"AttachCostChecks.IsRecipeKnown: returns false (line 215) - inputs (player={player}, " +
+                    $"sharedName={sharedName})");
             }
+
+            return false;
         }
 
         try
         {
+            bool isRecipeKnown = (bool)AttachCost.RecipeKnownM.Invoke(player, new object[] { sharedName });
+            if (RuleLog.IsOn())
             {
-                bool isRecipeKnown = (bool)AttachCost.RecipeKnownM.Invoke(player, new object[] { sharedName });
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCostChecks.IsRecipeKnown:218", RuleLog.StatusSeconds,
-                        $"AttachCostChecks.IsRecipeKnown: returns {isRecipeKnown} (line 218)");
-                }
-
-                return isRecipeKnown;
+                ModLog.Every("AttachCostChecks.IsRecipeKnown:218", RuleLog.StatusSeconds,
+                    $"AttachCostChecks.IsRecipeKnown: returns {isRecipeKnown} (line 218)");
             }
+
+            return isRecipeKnown;
         }
         catch (Exception e)
         {
             WarnOnce($"Recipe known check failed, treating the recipe as unknown: {e.Message}");
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCostChecks.IsRecipeKnown:222", RuleLog.StatusSeconds,
-                        $"AttachCostChecks.IsRecipeKnown: returns false (line 222) - inputs (player={player}, " +
-                        $"sharedName={sharedName})");
-                }
-
-                return false;
+                ModLog.Every("AttachCostChecks.IsRecipeKnown:222", RuleLog.StatusSeconds,
+                    $"AttachCostChecks.IsRecipeKnown: returns false (line 222) - inputs (player={player}, " +
+                    $"sharedName={sharedName})");
             }
+
+            return false;
         }
     }
 
@@ -224,17 +199,15 @@ internal static class AttachCostChecks
 
             try
             {
+                bool haveRecipeItems = (bool)AttachCost.HaveRecipeItemsM.Invoke(player,
+                    AttachCostReflection.BuildArgs(AttachCost.HaveRecipeItemsM, recipe));
+                if (RuleLog.IsOn())
                 {
-                    bool haveRecipeItems = (bool)AttachCost.HaveRecipeItemsM.Invoke(player,
-                        AttachCostReflection.BuildArgs(AttachCost.HaveRecipeItemsM, recipe));
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("AttachCostChecks.HaveRecipeItems:239", RuleLog.StatusSeconds,
-                            $"AttachCostChecks.HaveRecipeItems: returns {haveRecipeItems} (line 239)");
-                    }
-
-                    return haveRecipeItems;
+                    ModLog.Every("AttachCostChecks.HaveRecipeItems:239", RuleLog.StatusSeconds,
+                        $"AttachCostChecks.HaveRecipeItems: returns {haveRecipeItems} (line 239)");
                 }
+
+                return haveRecipeItems;
             }
             catch (Exception e)
             {
@@ -246,16 +219,14 @@ internal static class AttachCostChecks
             }
         }
 
+        bool haveByHand = HaveByHand(player, recipe.m_resources, skipIgnored);
+        if (RuleLog.IsOn())
         {
-            bool haveByHand = HaveByHand(player, recipe.m_resources, skipIgnored);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCostChecks.HaveRecipeItems:243", RuleLog.StatusSeconds,
-                    $"AttachCostChecks.HaveRecipeItems: returns {haveByHand} (line 243)");
-            }
-
-            return haveByHand;
+            ModLog.Every("AttachCostChecks.HaveRecipeItems:243", RuleLog.StatusSeconds,
+                $"AttachCostChecks.HaveRecipeItems: returns {haveByHand} (line 243)");
         }
+
+        return haveByHand;
     }
 
     /// <summary>

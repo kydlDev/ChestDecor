@@ -354,16 +354,14 @@ internal sealed class ChestAttachmentView
 
         // the same rotation and size PlaceHolder gives the visible copy
         float scale = Mathf.Clamp(a.Scale, ChestAttachment.MinScale, ChestAttachment.MaxScale);
+        Bounds extentAround = model.ExtentAround(Quaternion.Euler(a.Euler), scale);
+        if (RuleLog.IsOn())
         {
-            Bounds extentAround = model.ExtentAround(Quaternion.Euler(a.Euler), scale);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestAttachmentView.ExtentOf:181", RuleLog.StatusSeconds,
-                    $"ChestAttachmentView.ExtentOf: returns {extentAround} (line 181)");
-            }
-
-            return extentAround;
+            ModLog.Every("ChestAttachmentView.ExtentOf:181", RuleLog.StatusSeconds,
+                $"ChestAttachmentView.ExtentOf: returns {extentAround} (line 181)");
         }
+
+        return extentAround;
     }
 
     /// <summary>
@@ -406,15 +404,13 @@ internal sealed class ChestAttachmentView
                        (attachment.Position == resting
                            ? ""
                            : " (lowered from " + resting.ToString("F3") + " by the placement limit)"));
+        ChestAttachment createDefault = attachment;
+        if (RuleLog.IsOn())
         {
-            ChestAttachment createDefault = attachment;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ChestAttachmentView.CreateDefault:217", RuleLog.StatusSeconds,
-                    $"ChestAttachmentView.CreateDefault: returns {createDefault} (line 217)");
-            }
-
-            return createDefault;
+            ModLog.Every("ChestAttachmentView.CreateDefault:217", RuleLog.StatusSeconds,
+                $"ChestAttachmentView.CreateDefault: returns {createDefault} (line 217)");
         }
+
+        return createDefault;
     }
 }

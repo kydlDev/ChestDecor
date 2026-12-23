@@ -36,32 +36,28 @@ internal static class AttachText
         try
         {
             string text = Localization.instance.Localize(key);
+            string localizeResult = string.IsNullOrEmpty(text) ? fallback : text;
+            if (RuleLog.IsOn())
             {
-                string localizeResult = string.IsNullOrEmpty(text) ? fallback : text;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachText.Localize:416", RuleLog.StatusSeconds,
-                        $"AttachText.Localize: returns {localizeResult} (line 416)");
-                }
-
-                return localizeResult;
+                ModLog.Every("AttachText.Localize:416", RuleLog.StatusSeconds,
+                    $"AttachText.Localize: returns {localizeResult} (line 416)");
             }
+
+            return localizeResult;
         }
         catch (Exception ex)
         {
             ModLog.Verbose(
                 $"AttachText.Localize: {ex.GetType().FullName}: {ex.Message} while localising {key} - using the " +
                 $"fallback text");
+            string fallbackResult = fallback;
+            if (RuleLog.IsOn())
             {
-                string fallbackResult = fallback;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachText.Localize:418", RuleLog.StatusSeconds,
-                        $"AttachText.Localize: returns {fallbackResult} (line 418)");
-                }
-
-                return fallbackResult;
+                ModLog.Every("AttachText.Localize:418", RuleLog.StatusSeconds,
+                    $"AttachText.Localize: returns {fallbackResult} (line 418)");
             }
+
+            return fallbackResult;
         }
     }
 
@@ -94,16 +90,14 @@ internal static class AttachText
             }
         }
 
+        string toString = sb.ToString();
+        if (RuleLog.IsOn())
         {
-            string toString = sb.ToString();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachText.RowSignature:437", RuleLog.StatusSeconds,
-                    $"AttachText.RowSignature: returns {toString} (line 437)");
-            }
-
-            return toString;
+            ModLog.Every("AttachText.RowSignature:437", RuleLog.StatusSeconds,
+                $"AttachText.RowSignature: returns {toString} (line 437)");
         }
+
+        return toString;
     }
 
     internal static string Normalize(string text)
@@ -133,16 +127,14 @@ internal static class AttachText
             }
         }
 
+        string toString = sb.ToString();
+        if (RuleLog.IsOn())
         {
-            string toString = sb.ToString();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachText.Normalize:448", RuleLog.StatusSeconds,
-                    $"AttachText.Normalize: returns {toString} (line 448)");
-            }
-
-            return toString;
+            ModLog.Every("AttachText.Normalize:448", RuleLog.StatusSeconds,
+                $"AttachText.Normalize: returns {toString} (line 448)");
         }
+
+        return toString;
     }
 
     internal static string Shorten(List<string> names, int max)
@@ -165,15 +157,13 @@ internal static class AttachText
             return join;
         }
 
+        string shorten = string.Join(", ", names.GetRange(0, max)) + $" +{names.Count - max} more";
+        if (RuleLog.IsOn())
         {
-            string shorten = string.Join(", ", names.GetRange(0, max)) + $" +{names.Count - max} more";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachText.Shorten:455", RuleLog.StatusSeconds,
-                    $"AttachText.Shorten: returns {shorten} (line 455)");
-            }
-
-            return shorten;
+            ModLog.Every("AttachText.Shorten:455", RuleLog.StatusSeconds,
+                $"AttachText.Shorten: returns {shorten} (line 455)");
         }
+
+        return shorten;
     }
 }

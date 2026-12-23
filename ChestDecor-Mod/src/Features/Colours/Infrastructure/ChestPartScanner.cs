@@ -232,15 +232,13 @@ internal static class ChestPartScanner
             path = p.name + "/" + path;
         }
 
+        string pathOfResult = path;
+        if (RuleLog.IsOn())
         {
-            string pathOfResult = path;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ChestPartScanner.PathOf: returns {pathOfResult} (line 129)");
-            }
-
-            return pathOfResult;
+            ModLog.Verbose($"ChestPartScanner.PathOf: returns {pathOfResult} (line 129)");
         }
+
+        return pathOfResult;
     }
 
     internal static string MeshNameOf(Renderer r)
@@ -265,15 +263,13 @@ internal static class ChestPartScanner
             }
         }
 
+        string meshNameOf = mesh != null ? mesh.name : "?";
+        if (RuleLog.IsOn())
         {
-            string meshNameOf = mesh != null ? mesh.name : "?";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ChestPartScanner.MeshNameOf: returns {meshNameOf} (line 143)");
-            }
-
-            return meshNameOf;
+            ModLog.Verbose($"ChestPartScanner.MeshNameOf: returns {meshNameOf} (line 143)");
         }
+
+        return meshNameOf;
     }
 
     internal static string ShaderNameOf(Material m)
@@ -307,16 +303,14 @@ internal static class ChestPartScanner
         }
 
         Texture tex = m.GetTexture(ChestDecorator.MainTexProperty);
+        string describeMainTex =
+            tex != null ? $"_MainTex '{tex.name}' {tex.width}x{tex.height}" : "(_MainTex empty)";
+        if (RuleLog.IsOn())
         {
-            string describeMainTex =
-                tex != null ? $"_MainTex '{tex.name}' {tex.width}x{tex.height}" : "(_MainTex empty)";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ChestPartScanner.DescribeMainTex: returns {describeMainTex} (line 153)");
-            }
-
-            return describeMainTex;
+            ModLog.Verbose($"ChestPartScanner.DescribeMainTex: returns {describeMainTex} (line 153)");
         }
+
+        return describeMainTex;
     }
 
     /// <summary>The colour with full alpha (a part's starting colour in the picker).</summary>
@@ -356,15 +350,13 @@ internal static class ChestPartScanner
             name = name.Substring(0, name.Length - suffix.Length);
         }
 
+        string stripInstance = name.Trim();
+        if (RuleLog.IsOn())
         {
-            string stripInstance = name.Trim();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ChestPartScanner.StripInstance: returns {stripInstance} (line 164)");
-            }
-
-            return stripInstance;
+            ModLog.Verbose($"ChestPartScanner.StripInstance: returns {stripInstance} (line 164)");
         }
+
+        return stripInstance;
     }
 
     internal static string KeyOf(Material m)
@@ -406,15 +398,13 @@ internal static class ChestPartScanner
             return "Part";
         }
 
+        string toUpperInvariant = char.ToUpperInvariant(n[0]) + n.Substring(1);
+        if (RuleLog.IsOn())
         {
-            string toUpperInvariant = char.ToUpperInvariant(n[0]) + n.Substring(1);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ChestPartScanner.PrettyName: returns {toUpperInvariant} (line 180)");
-            }
-
-            return toUpperInvariant;
+            ModLog.Verbose($"ChestPartScanner.PrettyName: returns {toUpperInvariant} (line 180)");
         }
+
+        return toUpperInvariant;
     }
 
     /// <summary>What one scan fills in, and its optional report.</summary>

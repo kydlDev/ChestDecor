@@ -50,28 +50,24 @@ internal sealed class CameraSpot
         if (zones != null && zones.GetGroundHeight(pos, out float ground) && pos.y < ground + CameraOrbit.Clearance)
         {
             why = "the terrain (" + (pos.y - ground).ToString("0.00") + " m above it)";
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Spot.TryPlace:300", RuleLog.StatusSeconds,
-                        $"Spot.TryPlace: returns false (line 300) - inputs (yaw={yaw}, pitch={pitch}, zoom={zoom})");
-                }
-
-                return false;
+                ModLog.Every("Spot.TryPlace:300", RuleLog.StatusSeconds,
+                    $"Spot.TryPlace: returns false (line 300) - inputs (yaw={yaw}, pitch={pitch}, zoom={zoom})");
             }
+
+            return false;
         }
 
         why = Blocker(Centre, pos) ?? Blocker(pos, Centre) ?? Crowded(pos);
+        bool tryPlace = why == null;
+        if (RuleLog.IsOn())
         {
-            bool tryPlace = why == null;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Spot.TryPlace:303", RuleLog.StatusSeconds,
-                    $"Spot.TryPlace: returns {tryPlace} (line 303)");
-            }
-
-            return tryPlace;
+            ModLog.Every("Spot.TryPlace:303", RuleLog.StatusSeconds,
+                $"Spot.TryPlace: returns {tryPlace} (line 303)");
         }
+
+        return tryPlace;
     }
 
     /// <summary>
@@ -114,15 +110,13 @@ internal sealed class CameraSpot
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Spot.Blocker:316", RuleLog.StatusSeconds,
-                    $"Spot.Blocker: returns null (line 316) - inputs (from={from}, to={to})");
-            }
-
-            return null;
+            ModLog.Every("Spot.Blocker:316", RuleLog.StatusSeconds,
+                $"Spot.Blocker: returns null (line 316) - inputs (from={from}, to={to})");
         }
+
+        return null;
     }
 
     /// <summary>
@@ -153,15 +147,13 @@ internal sealed class CameraSpot
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Spot.Crowded:326", RuleLog.StatusSeconds,
-                    $"Spot.Crowded: returns null (line 326) - inputs (pos={pos})");
-            }
-
-            return null;
+            ModLog.Every("Spot.Crowded:326", RuleLog.StatusSeconds,
+                $"Spot.Crowded: returns null (line 326) - inputs (pos={pos})");
         }
+
+        return null;
     }
 
     private bool Counts(Collider c)
@@ -187,15 +179,13 @@ internal sealed class CameraSpot
             _blockMask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "terrain", "vehicle");
         }
 
+        int maskResult = _blockMask;
+        if (RuleLog.IsOn())
         {
-            int maskResult = _blockMask;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Spot.Mask:336", RuleLog.StatusSeconds, $"Spot.Mask: returns {maskResult} (line 336)");
-            }
-
-            return maskResult;
+            ModLog.Every("Spot.Mask:336", RuleLog.StatusSeconds, $"Spot.Mask: returns {maskResult} (line 336)");
         }
+
+        return maskResult;
     }
 
     /// <summary>"'wood_floor' (layer piece)": the building piece (or root object) a collider belongs to.</summary>
@@ -208,16 +198,14 @@ internal sealed class CameraSpot
 
         Piece piece = c.GetComponentInParent<Piece>();
         string name = piece != null ? piece.name : c.transform.root.name;
+        string describe = "'" + name.Replace("(Clone)", "") + "' (layer " +
+                          LayerMask.LayerToName(c.gameObject.layer) + ")";
+        if (RuleLog.IsOn())
         {
-            string describe = "'" + name.Replace("(Clone)", "") + "' (layer " +
-                              LayerMask.LayerToName(c.gameObject.layer) + ")";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Spot.Describe:345", RuleLog.StatusSeconds,
-                    $"Spot.Describe: returns {describe} (line 345)");
-            }
-
-            return describe;
+            ModLog.Every("Spot.Describe:345", RuleLog.StatusSeconds,
+                $"Spot.Describe: returns {describe} (line 345)");
         }
+
+        return describe;
     }
 }

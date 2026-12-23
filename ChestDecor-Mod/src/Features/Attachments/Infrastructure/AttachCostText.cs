@@ -112,32 +112,28 @@ internal static class AttachCostText
 
         try
         {
+            string localize = Localization.instance.Localize(key);
+            if (RuleLog.IsOn())
             {
-                string localize = Localization.instance.Localize(key);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCostText.Loc:339", RuleLog.StatusSeconds,
-                        $"AttachCostText.Loc: returns {localize} (line 339)");
-                }
-
-                return localize;
+                ModLog.Every("AttachCostText.Loc:339", RuleLog.StatusSeconds,
+                    $"AttachCostText.Loc: returns {localize} (line 339)");
             }
+
+            return localize;
         }
         catch (Exception ex)
         {
             ModLog.Verbose(
                 $"AttachCostText.Loc: {ex.GetType().FullName}: {ex.Message} while localising {key} - using the key " +
                 $"as text");
+            string loc = key;
+            if (RuleLog.IsOn())
             {
-                string loc = key;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttachCostText.Loc:340", RuleLog.StatusSeconds,
-                        $"AttachCostText.Loc: returns {loc} (line 340)");
-                }
-
-                return loc;
+                ModLog.Every("AttachCostText.Loc:340", RuleLog.StatusSeconds,
+                    $"AttachCostText.Loc: returns {loc} (line 340)");
             }
+
+            return loc;
         }
     }
 }

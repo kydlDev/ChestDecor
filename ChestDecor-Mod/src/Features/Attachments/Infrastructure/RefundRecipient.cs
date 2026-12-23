@@ -33,14 +33,12 @@ internal static class RefundRecipient
         if (hit == null)
         {
             cause = "destroyed without an attacker (collapse, decay or another mod)";
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"RefundRecipient.FromHit: returns null (line 29) - inputs (hit={hit})");
-                }
-
-                return null;
+                ModLog.Verbose($"RefundRecipient.FromHit: returns null (line 29) - inputs (hit={hit})");
             }
+
+            return null;
         }
 
         Character attacker = hit.GetAttacker();
@@ -48,26 +46,22 @@ internal static class RefundRecipient
         if (player != null)
         {
             cause = "destroyed by " + player.GetPlayerName();
+            Player fromHit = player;
+            if (RuleLog.IsOn())
             {
-                Player fromHit = player;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"RefundRecipient.FromHit: returns {fromHit} (line 37)");
-                }
-
-                return fromHit;
+                ModLog.Verbose($"RefundRecipient.FromHit: returns {fromHit} (line 37)");
             }
+
+            return fromHit;
         }
 
         cause = attacker != null ? "destroyed by " + attacker.name : "destroyed by damage without an attacker";
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"RefundRecipient.FromHit: returns null (line 41) - inputs (hit={hit})");
-            }
-
-            return null;
+            ModLog.Verbose($"RefundRecipient.FromHit: returns null (line 41) - inputs (hit={hit})");
         }
+
+        return null;
     }
 
     /// <summary>
@@ -119,15 +113,13 @@ internal static class RefundRecipient
             cause = "removed by " + player.GetPlayerName();
         }
 
+        Player fromRpcSender = player;
+        if (RuleLog.IsOn())
         {
-            Player fromRpcSender = player;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"RefundRecipient.FromRpcSender: returns {fromRpcSender} (line 67)");
-            }
-
-            return fromRpcSender;
+            ModLog.Verbose($"RefundRecipient.FromRpcSender: returns {fromRpcSender} (line 67)");
         }
+
+        return fromRpcSender;
     }
 
     private static bool IsThisMachine(long peerId)
@@ -139,30 +131,26 @@ internal static class RefundRecipient
 
         try
         {
+            bool isThisMachine = peerId == ZNet.GetUID();
+            if (RuleLog.IsOn())
             {
-                bool isThisMachine = peerId == ZNet.GetUID();
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"RefundRecipient.IsThisMachine: returns {isThisMachine} (line 73)");
-                }
-
-                return isThisMachine;
+                ModLog.Verbose($"RefundRecipient.IsThisMachine: returns {isThisMachine} (line 73)");
             }
+
+            return isThisMachine;
         }
         catch (Exception ex)
         {
             ModLog.Verbose(
                 $"RefundRecipient.IsThisMachine: {ex.GetType().FullName}: {ex.Message} (peerId={peerId}) - not this " +
                 $"machine");
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"RefundRecipient.IsThisMachine: returns false (line 74) - inputs (peerId={peerId})");
-                }
-
-                return false;
+                ModLog.Verbose(
+                    $"RefundRecipient.IsThisMachine: returns false (line 74) - inputs (peerId={peerId})");
             }
+
+            return false;
         }
     }
 

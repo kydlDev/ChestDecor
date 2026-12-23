@@ -38,17 +38,15 @@ internal sealed class AttachVisualModel
                 $"AttachVisualModel.SameTurn(a={a}, b={b})");
         }
 
+        bool approximately = Mathf.Approximately(a.x, b.x) && Mathf.Approximately(a.y, b.y) &&
+                             Mathf.Approximately(a.z, b.z) && Mathf.Approximately(a.w, b.w);
+        if (RuleLog.IsOn())
         {
-            bool approximately = Mathf.Approximately(a.x, b.x) && Mathf.Approximately(a.y, b.y) &&
-                                 Mathf.Approximately(a.z, b.z) && Mathf.Approximately(a.w, b.w);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachVisualModel.SameTurn:34", RuleLog.StatusSeconds,
-                    $"AttachVisualModel.SameTurn: returns {approximately} (line 34)");
-            }
-
-            return approximately;
+            ModLog.Every("AttachVisualModel.SameTurn:34", RuleLog.StatusSeconds,
+                $"AttachVisualModel.SameTurn: returns {approximately} (line 34)");
         }
+
+        return approximately;
     }
 
     /// <summary>
@@ -112,16 +110,14 @@ internal sealed class AttachVisualModel
         _extentScale = scale;
         _extent = result;
         _hasExtent = true;
+        Bounds resultResult = result;
+        if (RuleLog.IsOn())
         {
-            Bounds resultResult = result;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachVisualModel.ExtentAround:79", RuleLog.StatusSeconds,
-                    $"AttachVisualModel.ExtentAround: returns {resultResult} (line 79)");
-            }
-
-            return resultResult;
+            ModLog.Every("AttachVisualModel.ExtentAround:79", RuleLog.StatusSeconds,
+                $"AttachVisualModel.ExtentAround: returns {resultResult} (line 79)");
         }
+
+        return resultResult;
     }
 
     /// <summary>True when the last measured extent was for this turn and size.</summary>
@@ -158,16 +154,14 @@ internal sealed class AttachVisualModel
             }
         }
 
+        Vector3[] toArray = list.ToArray();
+        if (RuleLog.IsOn())
         {
-            Vector3[] toArray = list.ToArray();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachVisualModel.BuildOutline:126", RuleLog.StatusSeconds,
-                    $"AttachVisualModel.BuildOutline: returns {toArray} (line 126)");
-            }
-
-            return toArray;
+            ModLog.Every("AttachVisualModel.BuildOutline:126", RuleLog.StatusSeconds,
+                $"AttachVisualModel.BuildOutline: returns {toArray} (line 126)");
         }
+
+        return toArray;
     }
 
     /// <summary>

@@ -132,26 +132,22 @@ internal static class ModSettings
         if (dict != null && dict.Contains(def) && float.TryParse((dict[def] as string ?? "").Trim(), NumberStyles.Float,
                 CultureInfo.InvariantCulture, out v))
         {
-            {
-                float oldFloat = v;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"ModSettings.OldFloat: returns {oldFloat} (line 83)");
-                }
-
-                return oldFloat;
-            }
-        }
-
-        {
-            float oldFloatResult = fallback;
+            float oldFloat = v;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ModSettings.OldFloat: returns {oldFloatResult} (line 86)");
+                ModLog.Verbose($"ModSettings.OldFloat: returns {oldFloat} (line 83)");
             }
 
-            return oldFloatResult;
+            return oldFloat;
         }
+
+        float oldFloatResult = fallback;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ModSettings.OldFloat: returns {oldFloatResult} (line 86)");
+        }
+
+        return oldFloatResult;
     }
 
     /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it):
@@ -173,26 +169,22 @@ internal static class ModSettings
             bool b;
             if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
             {
+                bool oldResult = b;
+                if (RuleLog.IsOn())
                 {
-                    bool oldResult = b;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose($"ModSettings.Old: returns {oldResult} (line 103)");
-                    }
-
-                    return oldResult;
+                    ModLog.Verbose($"ModSettings.Old: returns {oldResult} (line 103)");
                 }
+
+                return oldResult;
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModSettings.Old: returns true (line 107) - inputs (c={c})");
-            }
-
-            return true;
+            ModLog.Verbose($"ModSettings.Old: returns true (line 107) - inputs (c={c})");
         }
+
+        return true;
     }
 
     /// Expected outcome: every player entry is bound (returns that check).

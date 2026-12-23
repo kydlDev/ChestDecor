@@ -141,16 +141,14 @@ internal static class AttachCatalog
         }
 
         EnsureBuilt();
+        AttachEntry find = _byName.TryGetValue(prefab, out AttachEntry entry) ? entry : null;
+        if (RuleLog.IsOn())
         {
-            AttachEntry find = _byName.TryGetValue(prefab, out AttachEntry entry) ? entry : null;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.Find:96", RuleLog.StatusSeconds,
-                    $"AttachCatalog.Find: returns {find} (line 96)");
-            }
-
-            return find;
+            ModLog.Every("AttachCatalog.Find:96", RuleLog.StatusSeconds,
+                $"AttachCatalog.Find: returns {find} (line 96)");
         }
+
+        return find;
     }
 
     /// <summary>
@@ -175,15 +173,13 @@ internal static class AttachCatalog
             return null;
         }
 
+        AttachEntry findIfBuilt = _byName.TryGetValue(prefab, out AttachEntry entry) ? entry : null;
+        if (RuleLog.IsOn())
         {
-            AttachEntry findIfBuilt = _byName.TryGetValue(prefab, out AttachEntry entry) ? entry : null;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"AttachCatalog.FindIfBuilt: returns {findIfBuilt} (line 118)");
-            }
-
-            return findIfBuilt;
+            ModLog.Verbose($"AttachCatalog.FindIfBuilt: returns {findIfBuilt} (line 118)");
         }
+
+        return findIfBuilt;
     }
 
     internal static bool Contains(string text, string part)
@@ -194,17 +190,15 @@ internal static class AttachCatalog
                 $"AttachCatalog.Contains(text={text}, part={part})");
         }
 
+        bool containsResult = !string.IsNullOrEmpty(text) &&
+                              text.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0;
+        if (RuleLog.IsOn())
         {
-            bool containsResult = !string.IsNullOrEmpty(text) &&
-                                  text.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachCatalog.Contains:176", RuleLog.StatusSeconds,
-                    $"AttachCatalog.Contains: returns {containsResult} (line 176)");
-            }
-
-            return containsResult;
+            ModLog.Every("AttachCatalog.Contains:176", RuleLog.StatusSeconds,
+                $"AttachCatalog.Contains: returns {containsResult} (line 176)");
         }
+
+        return containsResult;
     }
 
     internal static void Invalidate()
@@ -308,15 +302,13 @@ internal static class AttachCatalog
         }
 
         ZNetScene scene = ZNetScene.instance;
+        bool sceneReady = scene != null && scene == _builtForScene;
+        if (RuleLog.IsOn())
         {
-            bool sceneReady = scene != null && scene == _builtForScene;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"AttachCatalog.SceneReady: returns {sceneReady} (line 229)");
-            }
-
-            return sceneReady;
+            ModLog.Verbose($"AttachCatalog.SceneReady: returns {sceneReady} (line 229)");
         }
+
+        return sceneReady;
     }
 
     internal static void EnsureBuilt()

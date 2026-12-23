@@ -105,17 +105,15 @@ internal static class IgnoredIngredients
         }
 
         string text = key.TrimStart('$');
+        string stripKey =
+            text.StartsWith("item_", StringComparison.OrdinalIgnoreCase) ? text.Substring(5) : text;
+        if (RuleLog.IsOn())
         {
-            string stripKey =
-                text.StartsWith("item_", StringComparison.OrdinalIgnoreCase) ? text.Substring(5) : text;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("IgnoredIngredients.StripKey:65", RuleLog.StatusSeconds,
-                    $"IgnoredIngredients.StripKey: returns {stripKey} (line 65)");
-            }
-
-            return stripKey;
+            ModLog.Every("IgnoredIngredients.StripKey:65", RuleLog.StatusSeconds,
+                $"IgnoredIngredients.StripKey: returns {stripKey} (line 65)");
         }
+
+        return stripKey;
     }
 
     /// <summary>The requirements without the ignored ones. Returns the same array when nothing is ignored.</summary>

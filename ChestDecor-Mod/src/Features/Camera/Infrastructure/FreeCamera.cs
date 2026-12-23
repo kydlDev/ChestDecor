@@ -328,15 +328,13 @@ internal static class FreeCamera
                 $"camera stays (zoom={zoom}, yaw={yaw}, pitch={pitch})");
             ChestDecorUI.Toast(ChestDecorUI.T("chestdecor_toast_no_camera_room"));
             IsEngaged = false;
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("FreeCamera.Engage:245", RuleLog.StatusSeconds,
-                        $"FreeCamera.Engage: returns false (line 245) - inputs (cam={cam}, spot={spot}, max={max})");
-                }
-
-                return false;
+                ModLog.Every("FreeCamera.Engage:245", RuleLog.StatusSeconds,
+                    $"FreeCamera.Engage: returns false (line 245) - inputs (cam={cam}, spot={spot}, max={max})");
             }
+
+            return false;
         }
 
         IsEngaged = true;

@@ -42,17 +42,15 @@ internal static class AttachHandOut
             return refund;
         }
 
+        List<PaidMaterial> give = Give(attachment.Prefab, AttachCostRecord.OwedMaterials(attachment),
+            player, position);
+        if (RuleLog.IsOn())
         {
-            List<PaidMaterial> give = Give(attachment.Prefab, AttachCostRecord.OwedMaterials(attachment),
-                player, position);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachHandOut.Refund:255", RuleLog.StatusSeconds,
-                    $"AttachHandOut.Refund: returns {give} (line 255)");
-            }
-
-            return give;
+            ModLog.Every("AttachHandOut.Refund:255", RuleLog.StatusSeconds,
+                $"AttachHandOut.Refund: returns {give} (line 255)");
         }
+
+        return give;
     }
 
     /// <summary>
@@ -75,16 +73,14 @@ internal static class AttachHandOut
             outstanding = HandOut(label, outstanding, player, position); // one more try for transient failures
         }
 
+        List<PaidMaterial> give = outstanding;
+        if (RuleLog.IsOn())
         {
-            List<PaidMaterial> give = outstanding;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachHandOut.Give:270", RuleLog.StatusSeconds,
-                    $"AttachHandOut.Give: returns {give} (line 270)");
-            }
-
-            return give;
+            ModLog.Every("AttachHandOut.Give:270", RuleLog.StatusSeconds,
+                $"AttachHandOut.Give: returns {give} (line 270)");
         }
+
+        return give;
     }
 
     internal static List<PaidMaterial> HandOut(string label, IList<PaidMaterial> materials, Player player,
@@ -138,16 +134,14 @@ internal static class AttachHandOut
             }
         }
 
+        List<PaidMaterial> outstandingValue = outstanding;
+        if (RuleLog.IsOn())
         {
-            List<PaidMaterial> outstandingValue = outstanding;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachHandOut.HandOut:303", RuleLog.StatusSeconds,
-                    $"AttachHandOut.HandOut: returns {outstandingValue} (line 303)");
-            }
-
-            return outstandingValue;
+            ModLog.Every("AttachHandOut.HandOut:303", RuleLog.StatusSeconds,
+                $"AttachHandOut.HandOut: returns {outstandingValue} (line 303)");
         }
+
+        return outstandingValue;
     }
 
     /// <summary>
@@ -167,16 +161,14 @@ internal static class AttachHandOut
             prefab = AttachCatalog.ResolvePrefab(name);
         }
 
+        GameObject resolveItemPrefab = prefab != null && prefab.GetComponent<ItemDrop>() != null ? prefab : null;
+        if (RuleLog.IsOn())
         {
-            GameObject resolveItemPrefab = prefab != null && prefab.GetComponent<ItemDrop>() != null ? prefab : null;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachHandOut.ResolveItemPrefab:312", RuleLog.StatusSeconds,
-                    $"AttachHandOut.ResolveItemPrefab: returns {resolveItemPrefab} (line 312)");
-            }
-
-            return resolveItemPrefab;
+            ModLog.Every("AttachHandOut.ResolveItemPrefab:312", RuleLog.StatusSeconds,
+                $"AttachHandOut.ResolveItemPrefab: returns {resolveItemPrefab} (line 312)");
         }
+
+        return resolveItemPrefab;
     }
 
     /// <summary>How many of the item fit in one stack (at least 1).</summary>
@@ -256,15 +248,13 @@ internal static class AttachHandOut
                         $"({e.GetType().FullName}: {e.Message}) in AttachHandOut.SpawnDrop - the rest stays owed.");
         }
 
+        int spawnDrop = spawned;
+        if (RuleLog.IsOn())
         {
-            int spawnDrop = spawned;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttachHandOut.SpawnDrop:354", RuleLog.StatusSeconds,
-                    $"AttachHandOut.SpawnDrop: returns {spawnDrop} (line 354)");
-            }
-
-            return spawnDrop;
+            ModLog.Every("AttachHandOut.SpawnDrop:354", RuleLog.StatusSeconds,
+                $"AttachHandOut.SpawnDrop: returns {spawnDrop} (line 354)");
         }
+
+        return spawnDrop;
     }
 }
