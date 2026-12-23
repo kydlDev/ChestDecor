@@ -72,7 +72,7 @@ internal static class AttachPayment
         catch (Exception e)
         {
             ModLog.Warn($"Paying for '{entry.Prefab}' failed ({e.GetType().FullName}: {e.Message}) in " +
-                        "AttachPayment.Pay - nothing is attached.");
+                        $"AttachPayment.Pay - nothing is attached.");
             return false;
         }
     }
@@ -345,8 +345,8 @@ internal static class AttachPayment
         {
             // can't tell: don't turn a payment the game made into a failure
             const bool assumed = true;
-            ModLog.Verbose($"Could not read the patches on ConsumeResources ({e.GetType().FullName}: {e.Message}) " +
-                           $"- assuming patched={assumed}.");
+            ModLog.Verbose($"Could not read the patches on ConsumeResources ({e.GetType().FullName}: {e.Message}) - " +
+                           $"assuming patched={assumed}.");
             return assumed;
         }
     }

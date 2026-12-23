@@ -127,8 +127,8 @@ internal static class AttachCost
         if (RuleLog.IsOn())
         {
             ModLog.Every("AttachCost.CheckLoose:result", RuleLog.StatusSeconds,
-                $"AttachCost.CheckLoose: returns {have} - reason {reason ?? "none"} - inputs " +
-                $"(player={player}, entry={entry})");
+                $"AttachCost.CheckLoose: returns {have} - reason {reason ?? "none"} - inputs (player={player}, " +
+                $"entry={entry})");
         }
 
         return have;
@@ -182,8 +182,8 @@ internal static class AttachCost
             Loose[entry.Prefab] = recipe;
         }
 
-        ModLog.Verbose($"AttachCost.LooseRecipe: returns {(recipe != null ? recipe.name : "null")} - entry=" +
-                       $"{entry.Prefab}, item {itemObject}, amount {amount}");
+        ModLog.Verbose($"AttachCost.LooseRecipe: returns {(recipe != null ? recipe.name : "null")} - " +
+                       $"entry={entry.Prefab}, item {itemObject}, amount {amount}");
         return recipe;
     }
 

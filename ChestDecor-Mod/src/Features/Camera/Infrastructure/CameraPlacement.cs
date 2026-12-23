@@ -209,8 +209,7 @@ internal static class CameraPlacement
                     {
                         ModLog.Every("CameraPlacement.FindFreeSpot:265", RuleLog.StatusSeconds,
                             $"CameraPlacement.FindFreeSpot: returns true (line 265) - inputs (spot={spot}, " +
-                            $"yaw={yaw}, " +
-                            $"pitch={pitch}, zoom={zoom})");
+                            $"yaw={yaw}, pitch={pitch}, zoom={zoom})");
                     }
 
                     return true;

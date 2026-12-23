@@ -117,8 +117,7 @@ internal static class ModSettings
     internal static bool AnyEditorPage => ColoursOn || AttachmentsOn;
 
     /// The float the player had in one entry that was renamed (still in the file as an orphan before DropRemoved
-    /// deletes it);
-    /// the default when there is none.
+    /// deletes it); the default when there is none.
     private static float OldFloat(ConfigFile c, string section, string key, float fallback)
     {
         if (RuleLog.IsOn())
@@ -212,8 +211,7 @@ internal static class ModSettings
         // the key-conflict window only counts clashes in this situation
         KyKey.DeclareContext(Hotkey, "looking at a chest");
         DecorPad = KyPadCombo.Bind(c, "General", "Customize Pad", "JoyLTrigger+JoyLBumper+JoyButtonY",
-            "Gamepad combo (hold LT + LB, press Y): look at a chest and open the decorate window (same as the " +
-            "Customize Hotkey).");
+            "Opens the decorate window of the chest you look at (same as the Customize Hotkey)");
         RequireAccess = c.Bind("General", "Require Chest Access", true,
             "Only allow decorating chests you could also open (private chests, wards).");
         OnlyPlayerBuilt = c.Bind("General", "Only Player Built Chests", true,
@@ -255,14 +253,13 @@ internal static class ModSettings
             "Apply colour changes to the chest immediately while editing, instead of only when pressing Preview.");
         DefaultMode = c.Bind("Colours", "Default Colour Mode", ColorMode.Tint,
             "Colour mode used for parts that have no colour yet. Tint multiplies the chest's existing texture (dark " +
-            "textures stay dark). " +
-            "Full repaints the texture so dark chests change colour too. You can still switch per part in the editor.");
+            "textures stay dark). Full repaints the texture so dark chests change colour too. You can still switch " +
+            "per part in the editor.");
         SplitParts = c.Bind("Colours", "Split Texture Into Parts", true,
             "Most chests use one material and one texture for both wood and metal. When enabled, the texture is " +
-            "analysed and split into two " +
-            "colour regions (base / trim) that can be coloured separately. Decorations that share the body's " +
-            "texture (the skulls of the Grausten chest) become their own part too. Disable to colour each material " +
-            "as a single part.");
+            "analysed and split into two colour regions (base / trim) that can be coloured separately. Decorations " +
+            "that share the body's texture (the skulls of the Grausten chest) become their own part too. Disable to " +
+            "colour each material as a single part.");
         ModLog.Verbose($"ModSettings.BindColours: enable={ColoursEnable.Value}, live={LivePreview.Value}, " +
                        $"mode={DefaultMode.Value}, split={SplitParts.Value}");
     }
@@ -271,38 +268,31 @@ internal static class ModSettings
     {
         AttachmentsEnable = c.Bind("General", "Enable Attachments", Old(c, "Attachments", "Enable"),
             "The Attach items and Position items pages of the decorate window (attach decorations to a chest). Off: " +
-            "the pages are hidden; " +
-            "attachments already on chests stay visible. Needs EnableMod to be on as well.");
+            "the pages are hidden; attachments already on chests stay visible. Needs EnableMod to be on as well.");
         MaxAttachments = c.Bind("Attachments", "Max Attachments Per Chest", DefaultMaxAttachments,
             new ConfigDescription("How many items can be attached to one chest.", new AcceptableValueRange<int>(1, 8)));
         FreeAttachments = c.Bind("Attachments", "Free Attachments", false,
             "Attaching costs nothing. Mostly useful for admins / testing. Items attached while this is on are " +
-            "remembered as free and are never " +
-            "refunded, even after you turn it off. Items that were paid for are still refunded (exactly what was " +
-            "paid) when removed.");
+            "remembered as free and are never refunded, even after you turn it off. Items that were paid for are " +
+            "still refunded (exactly what was paid) when removed.");
         RequireKnown = c.Bind("Attachments", "Require Known Recipe", true,
             "Only allow attaching things whose recipe / piece you have already unlocked.");
         RefundOnRemove = c.Bind("Attachments", "Refund On Remove", true,
             "Removing an attachment drops the materials it cost at your feet: crafted items and furniture are broken " +
-            "down into their ingredients, " +
-            "trader goods give back the coins. The finished item is never returned. Each attachment remembers " +
-            "exactly what was paid, so recipe or " +
-            "config changes made afterwards do not change the refund.");
+            "down into their ingredients, trader goods give back the coins. The finished item is never returned. " +
+            "Each attachment remembers exactly what was paid, so recipe or config changes made afterwards do not " +
+            "change the refund.");
         ExtraDecorPrefabs = c.Bind("Attachments", "Extra Decorative Prefabs", "",
             "Comma separated prefab names (items or pieces) to list under 'Decor' in addition to the hammer's " +
-            "Furniture category, " +
-            "e.g. 'Cloudberry,Pickable_Mushroom'. Takes effect immediately.");
+            "Furniture category, e.g. 'Cloudberry,Pickable_Mushroom'. Takes effect immediately.");
         IncludeTreeSaplings = c.Bind("Attachments", "Include Tree Saplings", true,
             "List the small saplings of trees (Beech, Birch, Oak, Fir, Pine, ...) under 'Produce', planted with the " +
-            "tree's seed, cone or acorn. " +
-            "Only the sapling is ever shown, never the grown tree. Off: no trees at all (the seeds, cones and acorns " +
-            "stay listed). Takes effect immediately.");
+            "tree's seed, cone or acorn. Only the sapling is ever shown, never the grown tree. Off: no trees at all " +
+            "(the seeds, cones and acorns stay listed). Takes effect immediately.");
         IgnoredIngredientsSetting = c.Bind("Attachments", "Ignored Ingredients", "BattleIdol,ProtectionIdol",
             "Comma separated ingredient names that are left out of every attachment cost, e.g. items some recipes " +
-            "list only for upgrading. " +
-            "The Battle / Protection Idols (Upgrader1..7Weapon / Armor) are always left out. Matches the prefab or " +
-            "item name, ignoring case, " +
-            "spaces and symbols. Takes effect immediately.");
+            "list only for upgrading. The Battle / Protection Idols (Upgrader1..7Weapon / Armor) are always left " +
+            "out. Matches the prefab or item name, ignoring case, spaces and symbols. Takes effect immediately.");
         ModLog.Verbose($"ModSettings.BindAttachments: enable={AttachmentsEnable.Value}, max={MaxAttachments.Value}, " +
                        $"free={FreeAttachments.Value}, refund={RefundOnRemove.Value}");
     }
@@ -311,8 +301,7 @@ internal static class ModSettings
     {
         FreeCameraEnabled = c.Bind("General", "Enable Camera", Old(c, "Camera", "Enable"),
             "While the decorate window is open, let the camera circle the chest (WASD / arrows or hold right mouse " +
-            "to circle, mouse wheel " +
-            "or E / Q to zoom, F to go back to the normal camera). Needs no admin rights.");
+            "to circle, mouse wheel or E / Q to zoom, F to go back to the normal camera). Needs no admin rights.");
         FreeCameraMaxDistance = c.Bind("Camera", "Camera Max Distance", DefaultCameraDistance,
             new ConfigDescription(
                 "Furthest the camera may zoom out from the chest, in metres (closest is always 1 m from it).",

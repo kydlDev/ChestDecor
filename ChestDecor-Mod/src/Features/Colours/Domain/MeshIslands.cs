@@ -60,8 +60,8 @@ internal static class MeshIslands
         }
 
         RuleLog.Verbose($"MeshIslands.SmallIslandTriangles: returns {smallCount} of {triangles} triangle(s) small - " +
-                        $"{boxes.Count} island(s), limit {limit:F3} m ({maxDiagonalShare:P0} " +
-                        $"of {whole.Diagonal():F3} m)");
+                        $"{boxes.Count} island(s), limit {limit:F3} m ({maxDiagonalShare:P0} of " +
+                        $"{whole.Diagonal():F3} m)");
         return small;
     }
 

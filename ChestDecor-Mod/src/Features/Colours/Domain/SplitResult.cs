@@ -6,8 +6,8 @@ using ChestDecor.Core;
 namespace ChestDecor.Features.Colours.Domain;
 
 /// <summary>
-///     The two cluster centres of a texture part split (A = base, the larger one after <see cref="TwoMeansSplit" />;
-///     B = trim) and the numbers that judge whether the split is clear.
+///     The two cluster centres of a texture part split (A = base, the larger one after <see cref="TwoMeansSplit" />; B
+///     = trim) and the numbers that judge whether the split is clear.
 /// </summary>
 internal sealed class SplitResult
 {

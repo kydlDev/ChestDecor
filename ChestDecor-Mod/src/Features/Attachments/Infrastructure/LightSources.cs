@@ -12,8 +12,8 @@ namespace ChestDecor.Features.Attachments.Infrastructure;
 /// <summary>
 ///     Decides what counts as a light source, for the Decor filter. A light source is found three ways, so vanilla and
 ///     modded light sources are both caught:
-///     * by name: the shown names on the Valheim Wiki's "Light source" page (matched completely), and any
-///     prefab / shown name that contains torch, lantern, brazier or sconce;
+///     * by name: the shown names on the Valheim Wiki's "Light source" page (matched completely), and any prefab /
+///     shown name that contains torch, lantern, brazier or sconce;
 ///     * by what it is made of: it has a Fireplace (campfire, fire pit, braziers, sconces, torches, ...) or a point /
 ///     spot Light somewhere in its prefab. Lights that only switch on with fuel are switched off in the prefab, so
 ///     switched-off ones count too;
@@ -175,8 +175,8 @@ internal static class LightSources
         if (RuleLog.IsOn())
         {
             ModLog.Every("LightSources.IsMachine", RuleLog.StatusSeconds,
-                $"LightSources.IsMachine: returns {machine != null} - {go.name} " +
-                $"has {machine?.Name ?? "no machine part"}");
+                $"LightSources.IsMachine: returns {machine != null} - {go.name} has " +
+                $"{machine?.Name ?? "no machine part"}");
         }
 
         return machine != null;

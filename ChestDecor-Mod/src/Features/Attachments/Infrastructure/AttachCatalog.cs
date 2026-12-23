@@ -14,8 +14,8 @@ namespace ChestDecor.Features.Attachments.Infrastructure;
 /// <summary>
 ///     Builds (once per world load) the list of prefabs that may be attached to a chest. Two kinds of entries are
 ///     listed:
-///     * things the player can craft or build by following a recipe: weapons, armor, decorative furniture (and
-///     anything else with a craftable recipe that falls in one of the categories below);
+///     * things the player can craft or build by following a recipe: weapons, armor, decorative furniture (and anything
+///     else with a craftable recipe that falls in one of the categories below);
 ///     * items that match an inclusion rule, whether or not they have a recipe (see <see cref="AttachCategory" />):
 ///     trophies, everything traders sell plus gems and trader valuables, craftable arrows and bolts, food (including
 ///     flour and the uncooked / food preparation items), everything mobs drop when they die, produce (fruits,

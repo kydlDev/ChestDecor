@@ -96,8 +96,8 @@ internal static class ChestPartScanner
         string[] keys = new string[mats.Length];
         bool any = false;
         run.Log?.AppendLine(
-            $"  {r.GetType().Name} '{PathOf(r.transform, run.Root)}' mesh '{MeshNameOf(r)}', {mats.Length} " +
-            $"material slot(s)");
+            $"  {r.GetType().Name} '{PathOf(r.transform, run.Root)}' mesh '{MeshNameOf(r)}', {mats.Length} material " +
+            $"slot(s)");
         for (int i = 0; i < mats.Length; i++)
         {
             keys[i] = ScanMaterial(run, i, mats[i]);
@@ -123,8 +123,8 @@ internal static class ChestPartScanner
         else if (!m.HasProperty(ChestDecorator.ColorProperty))
         {
             run.Log?.AppendLine(
-                $"    [{i}] '{m.name}' shader '{ShaderNameOf(m)}' -> SKIPPED " +
-                $"(no {ChestDecorator.ColorProperty} property)");
+                $"    [{i}] '{m.name}' shader '{ShaderNameOf(m)}' -> SKIPPED (no {ChestDecorator.ColorProperty} " +
+                $"property)");
         }
         else
         {

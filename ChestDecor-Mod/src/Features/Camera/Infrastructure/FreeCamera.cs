@@ -167,8 +167,8 @@ internal static class FreeCamera
         if (RuleLog.IsOn())
         {
             ModLog.Every("FreeCamera.Apply", RuleLog.StatusSeconds,
-                $"FreeCamera.Apply: camera {(pos.HasValue ? "placed at " + pos.Value : "left to the game")} " +
-                $"(idle: {idle ?? "no"}, engaged {IsEngaged})");
+                $"FreeCamera.Apply: camera {(pos.HasValue ? "placed at " + pos.Value : "left to the game")} (idle: " +
+                $"{idle ?? "no"}, engaged {IsEngaged})");
         }
     }
 
@@ -230,8 +230,8 @@ internal static class FreeCamera
         if (RuleLog.IsOn())
         {
             ModLog.Every("FreeCamera.ReadInput", RuleLog.StatusSeconds,
-                $"FreeCamera.ReadInput: look {input.Look}, keys {input.Keys}, scroll {input.Scroll}, " +
-                $"reset {input.Reset} (typing {typing}, over the window {overWindow})");
+                $"FreeCamera.ReadInput: look {input.Look}, keys {input.Keys}, scroll {input.Scroll}, reset " +
+                $"{input.Reset} (typing {typing}, over the window {overWindow})");
         }
     }
 
@@ -301,8 +301,8 @@ internal static class FreeCamera
         if (RuleLog.IsOn())
         {
             ModLog.Every("FreeCamera.Move", RuleLog.StatusSeconds,
-                $"FreeCamera.Move: returns {pos?.ToString() ?? "null"} for yaw {yaw:0}, pitch {pitch:0}, " +
-                $"zoom {zoom:0.0}");
+                $"FreeCamera.Move: returns {pos?.ToString() ?? "null"} for yaw {yaw:0}, pitch {pitch:0}, zoom " +
+                $"{zoom:0.0}");
         }
 
         return pos;

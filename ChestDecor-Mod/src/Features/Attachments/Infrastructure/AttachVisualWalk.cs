@@ -36,8 +36,8 @@ internal static class AttachVisualWalk
 
         bool found = model.Parts.Count > 0;
         ModLog.Verbose(
-            $"AttachVisualWalk.Collect: returns {found} - {model.Parts.Count} part(s), attach {allowAttach}, " +
-            $"skinned {allowSkinned}, active only {activeOnly}");
+            $"AttachVisualWalk.Collect: returns {found} - {model.Parts.Count} part(s), attach {allowAttach}, skinned " +
+            $"{allowSkinned}, active only {activeOnly}");
         return found;
     }
 

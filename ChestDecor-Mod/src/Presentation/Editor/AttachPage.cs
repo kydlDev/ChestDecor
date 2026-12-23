@@ -313,8 +313,8 @@ internal sealed class AttachPage : IAttachActions
         if (p._filter == KyFilterId && !ky)
         {
             ModLog.Verbose(
-                $"AttachPage: KY-Items filter gone (no KY-Items listed any more) - back to All (filter " +
-                $"was {p._filter})");
+                $"AttachPage: KY-Items filter gone (no KY-Items listed any more) - back to All (filter was " +
+                $"{p._filter})");
             p._filter = "all";
         }
 
@@ -414,8 +414,8 @@ internal sealed class AttachPage : IAttachActions
         if (RuleLog.IsOn())
         {
             ModLog.Every("AttachPage.RefreshRows", RuleLog.StatusSeconds,
-                $"AttachPage.RefreshRows: page open={_page != null}, refresh " +
-                $"every {ModSettings.AttachRefreshSeconds.Value} s");
+                $"AttachPage.RefreshRows: page open={_page != null}, refresh every " +
+                $"{ModSettings.AttachRefreshSeconds.Value} s");
         }
 
         if (_page == null || Decor == null || !_page._built)

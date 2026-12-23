@@ -340,8 +340,8 @@ internal static class CatalogRules
         if (RuleLog.IsOn())
         {
             ModLog.Every("CatalogRules.Feeds", RuleLog.StatusSeconds,
-                $"CatalogRules.Feeds: returns {feeds} (food {shared.m_food}, stamina {shared.m_foodStamina}, " +
-                $"eitr {shared.m_foodEitr})");
+                $"CatalogRules.Feeds: returns {feeds} (food {shared.m_food}, stamina {shared.m_foodStamina}, eitr " +
+                $"{shared.m_foodEitr})");
         }
 
         return feeds;

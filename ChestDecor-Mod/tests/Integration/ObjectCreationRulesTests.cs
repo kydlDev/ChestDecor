@@ -12,14 +12,12 @@ namespace ChestDecor.Tests.Integration;
 /// <summary>
 ///     Target-typed <c>new()</c> (user, 2026-12-07; D-023): a declaration that already names its type on the left
 ///     creates the object with <c>new(...)</c> / <c>new() { ... }</c>, not by writing the type a second time
-///     (<c>List&lt;Button&gt; _buttons = new();</c>, not <c>
-///         List&lt;Button&gt; _buttons = new
-///         List&lt;Button&gt;();
-///     </c>
-///     ). Checked in the mod's src and tests and in the Unity project's own scripts (the synced KydlCore UI kit copy
-///     Assets/Kydl.Ui is KydlCore's and is left out). Not flagged: arrays (new() cannot make one), <c>var</c>
-///     declarations, plain assignments (the type is not on the line) and a creation that is only part of an expression
-///     (<c>new Vector3(..) * height</c>). The Rider Full Cleanup and dotnet format keep this form: .editorconfig
+///     (<c>List&lt;Button&gt; _buttons = new();</c>, not
+///     <c>List&lt;Button&gt; _buttons = new List&lt;Button&gt;();</c>). Checked in the mod's src and tests and in the
+///     Unity project's own scripts (the synced KydlCore UI kit copy Assets/Kydl.Ui is KydlCore's and is left out). Not
+///     flagged: arrays (new() cannot make one), <c>var</c> declarations, plain assignments (the type is not on the
+///     line) and a creation that is only part of an expression (<c>new Vector3(..) * height</c>). The Rider Full
+///     Cleanup and dotnet format keep this form: .editorconfig
 ///     <c>csharp_style_implicit_object_creation_when_type_is_apparent</c> and
 ///     <c>resharper_object_creation_when_type_evident</c>.
 /// </summary>
@@ -41,11 +39,8 @@ public class ObjectCreationRulesTests
     }
 
     /// <summary>
-    ///     True when the line declares a variable or field of type T and creates it with <c>new T(...)</c> / <c>
-    ///         new T {
-    ///         }
-    ///     </c>
-    ///     as the whole value.
+    ///     True when the line declares a variable or field of type T and creates it with <c>new T(...)</c> /
+    ///     <c>new T { }</c> as the whole value.
     /// </summary>
     internal static bool RepeatsTheType(string line)
     {

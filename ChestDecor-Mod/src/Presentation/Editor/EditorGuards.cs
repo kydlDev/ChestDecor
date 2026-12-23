@@ -97,8 +97,8 @@ internal static class EditorGuards
         if (RuleLog.IsOn())
         {
             ModLog.Every("EditorGuards.KeepLock", RuleLog.StatusSeconds,
-                $"EditorGuards.KeepLock: returns {held} - next beat " +
-                $"in {ChestDecorUI.NextBeatAt - Time.unscaledTime:0.0} s");
+                $"EditorGuards.KeepLock: returns {held} - next beat in " +
+                $"{ChestDecorUI.NextBeatAt - Time.unscaledTime:0.0} s");
         }
 
         return held;

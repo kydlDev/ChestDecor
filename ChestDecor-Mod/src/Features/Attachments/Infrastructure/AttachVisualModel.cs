@@ -196,8 +196,8 @@ internal sealed class AttachVisualModel
             }
         }
 
-        ModLog.Verbose($"AttachVisualModel.AddOutline: {part.Mesh.name}, {vertices.Length} vertices, " +
-                       $"{list.Count} point(s) so far");
+        ModLog.Verbose($"AttachVisualModel.AddOutline: {part.Mesh.name}, {vertices.Length} vertices, {list.Count} " +
+                       $"point(s) so far");
     }
 
     /// <summary>The mesh's vertices, or none when Unity won't let us read them or there are too many.</summary>
@@ -214,8 +214,8 @@ internal sealed class AttachVisualModel
         catch (Exception ex)
         {
             ModLog.Verbose(
-                $"AttachVisualModel: {ex.GetType().FullName}: {ex.Message} while reading the mesh vertices - " +
-                $"using the bounding box instead");
+                $"AttachVisualModel: {ex.GetType().FullName}: {ex.Message} while reading the mesh vertices - using " +
+                $"the bounding box instead");
         }
 
         if (RuleLog.IsOn())

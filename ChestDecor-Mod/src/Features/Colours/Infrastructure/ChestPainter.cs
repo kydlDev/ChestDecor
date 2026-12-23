@@ -218,8 +218,8 @@ internal sealed class ChestPainter
         if (RuleLog.IsOn())
         {
             ModLog.Every("ChestPainter.ZoneReplacement", RuleLog.StatusSeconds,
-                $"ChestPainter.ZoneReplacement: returns {clone} - '{key}' base {zone0.HasValue}, " +
-                $"trim {zone1.HasValue}");
+                $"ChestPainter.ZoneReplacement: returns {clone} - '{key}' base {zone0.HasValue}, trim " +
+                $"{zone1.HasValue}");
         }
 
         return clone;

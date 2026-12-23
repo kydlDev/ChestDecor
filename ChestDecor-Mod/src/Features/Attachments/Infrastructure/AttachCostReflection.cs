@@ -30,8 +30,8 @@ internal static class AttachCostReflection
         }
 
         ModLog.Verbose(
-            $"AttachCostReflection.Find: returns {(found != null ? found.ToString() : "null")} - {type.Name}.{name}" +
-            $"({firstParam?.Name ?? "no parameters"})");
+            $"AttachCostReflection.Find: returns {(found != null ? found.ToString() : "null")} - " +
+            $"{type.Name}.{name}({firstParam?.Name ?? "no parameters"})");
         return found;
     }
 

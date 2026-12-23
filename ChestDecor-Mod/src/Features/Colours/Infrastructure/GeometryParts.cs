@@ -189,8 +189,8 @@ internal static class GeometryParts
         split.subMeshCount = DecorSubMesh + 1;
         split.SetTriangles(body, BodySubMesh);
         split.SetTriangles(decor, DecorSubMesh);
-        ModLog.Info($"Chest parts: mesh '{source.name}' split into body ({body.Count / TriangleCorners} " +
-                    $"triangles) and decoration ({decor.Count / TriangleCorners} triangles)");
+        ModLog.Info($"Chest parts: mesh '{source.name}' split into body ({body.Count / TriangleCorners} triangles) " +
+                    $"and decoration ({decor.Count / TriangleCorners} triangles)");
         return split;
     }
 

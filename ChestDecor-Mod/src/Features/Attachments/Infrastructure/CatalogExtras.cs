@@ -65,8 +65,8 @@ internal static class CatalogExtras
         }
 
         ModLog.Verbose(
-            $"CatalogEntries: KY-Items - {tagged} already listed entr(ies) tagged, {added} " +
-            $"added, {found.Count - tagged - added} left out");
+            $"CatalogEntries: KY-Items - {tagged} already listed entr(ies) tagged, {added} added, " +
+            $"{found.Count - tagged - added} left out");
         return tagged + added;
     }
 
@@ -196,8 +196,8 @@ internal static class CatalogExtras
         if (RuleLog.IsOn())
         {
             ModLog.Every("CatalogExtras.TagKyItem", RuleLog.StatusSeconds,
-                $"CatalogExtras.TagKyItem: {name} listed {existing.Listed} (piece {existing.IsPiece}, " +
-                $"buildable {buildable})");
+                $"CatalogExtras.TagKyItem: {name} listed {existing.Listed} (piece {existing.IsPiece}, buildable " +
+                $"{buildable})");
         }
     }
 

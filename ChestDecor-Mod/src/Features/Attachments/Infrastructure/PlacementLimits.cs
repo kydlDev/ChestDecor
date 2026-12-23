@@ -103,7 +103,7 @@ internal static class PlacementLimits
         }
     }
 
-    /// <summary>Only keeps every axis inside its range (<see cref="Low" /> .. <see cref="High" />).</summary>
+    /// <summary>Only keeps every axis inside its range (<see cref="Low" />.. <see cref="High" />).</summary>
     internal static Vector3 ClampToRange(Vector3 p, Bounds chest)
     {
         if (RuleLog.IsOn())
@@ -145,7 +145,7 @@ internal static class PlacementLimits
     /// <summary>
     ///     Limits a position after the slider of <paramref name="changedAxis" /> was moved. Every axis is kept inside
     ///     its range; if the move would sink the middle too deep, that axis stops at the allowed depth on the side it
-    ///     came from ( <paramref name="previous" /> is where the item was before the move).
+    ///     came from (<paramref name="previous" /> is where the item was before the move).
     /// </summary>
     internal static Vector3 Clamp(Vector3 p, Bounds chest, int changedAxis, Vector3 previous)
     {

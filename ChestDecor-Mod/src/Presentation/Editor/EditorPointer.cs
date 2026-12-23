@@ -48,8 +48,7 @@ internal static class EditorPointer
             {
                 ModLog.Every("EditorPointer.PointerOverWindow:57", RuleLog.StatusSeconds,
                     $"EditorPointer.PointerOverWindow: returns false (line 57) - when !IsOpen || WindowView == null " +
-                    $"|| " +
-                    $"WindowView.Window.panel == null: IsOpen={ChestDecorUI.IsOpen}, " +
+                    $"|| WindowView.Window.panel == null: IsOpen={ChestDecorUI.IsOpen}, " +
                     $"WindowView={ChestDecorUI.WindowView}");
             }
 

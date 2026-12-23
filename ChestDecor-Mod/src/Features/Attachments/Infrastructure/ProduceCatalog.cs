@@ -145,8 +145,8 @@ internal static class ProduceCatalog
         if (RuleLog.IsOn())
         {
             ModLog.Every("Sapling.ReadSapling", RuleLog.StatusSeconds,
-                $"Sapling.ReadSapling: returns {kept?.Prefab.name ?? "null"} (tree {sapling.Tree}, " +
-                $"left out: {leftOut ?? "no"})");
+                $"Sapling.ReadSapling: returns {kept?.Prefab.name ?? "null"} (tree {sapling.Tree}, left out: " +
+                $"{leftOut ?? "no"})");
         }
 
         return kept;

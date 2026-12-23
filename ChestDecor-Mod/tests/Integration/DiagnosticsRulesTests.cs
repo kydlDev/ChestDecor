@@ -11,8 +11,7 @@ namespace ChestDecor.Tests.Integration;
 /// <summary>
 ///     Diagnostics from the start (PROJECT_RULES 28, user 2026-11-06), checked on the sources:
 ///     * per-frame code in a feature or an integration has a throttled status line (ModLog.Every / IsDue), so a log -
-///     and KydlCore's flight
-///     recorder - shows what it was doing when something went wrong;
+///     and KydlCore's flight recorder - shows what it was doing when something went wrong;
 ///     * a mod whose features drive creatures (Character / MonsterAI / BaseAI / Humanoid) tracks them with KydlCore's
 ///     FlightRecorder. Origin: 2026-11-05 SteveTheTroll release runs, where a frozen far troll and a pinned guard
 ///     target were found only after lines were added. A file that only observes creatures (reads positions / names)

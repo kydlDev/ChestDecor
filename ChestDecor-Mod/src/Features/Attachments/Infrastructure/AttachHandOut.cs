@@ -126,8 +126,8 @@ internal static class AttachHandOut
             if (prefab == null)
             {
                 ModLog.Warn(
-                    $"Refunding '{label}': the paid material '{material.Prefab}' no longer " +
-                    $"exists, {material.Amount}x could not be returned.");
+                    $"Refunding '{label}': the paid material '{material.Prefab}' no longer exists, " +
+                    $"{material.Amount}x could not be returned.");
                 continue;
             }
 

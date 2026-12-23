@@ -209,8 +209,8 @@ internal sealed class ZoneMap
         int solidCount = split.SolidCount;
         Finish(map,
             $"split into 2 parts ({split}; base {stats[0].Weight / solidCount:P0} avg " +
-            $"#{ColorUtility.ToHtmlStringRGB(map.Average[0])}, " +
-            $"trim {stats[1].Weight / solidCount:P0} avg #{ColorUtility.ToHtmlStringRGB(map.Average[1])})", w1);
+            $"#{ColorUtility.ToHtmlStringRGB(map.Average[0])}, trim {stats[1].Weight / solidCount:P0} avg " +
+            $"#{ColorUtility.ToHtmlStringRGB(map.Average[1])})", w1);
         ModLog.Verbose($"ZoneMap.SplitZones: returns {map.Zones == ZoneCount} - {map.Zones} zones");
         return map.Zones == ZoneCount;
     }

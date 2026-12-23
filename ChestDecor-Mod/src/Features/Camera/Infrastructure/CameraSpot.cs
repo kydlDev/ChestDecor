@@ -54,8 +54,7 @@ internal sealed class CameraSpot
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("Spot.TryPlace:300", RuleLog.StatusSeconds,
-                        $"Spot.TryPlace: returns false (line 300) - inputs (yaw={yaw}, pitch={pitch}, " +
-                        $"zoom={zoom})");
+                        $"Spot.TryPlace: returns false (line 300) - inputs (yaw={yaw}, pitch={pitch}, zoom={zoom})");
                 }
 
                 return false;

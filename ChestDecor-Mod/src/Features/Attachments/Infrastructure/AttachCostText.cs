@@ -127,8 +127,7 @@ internal static class AttachCostText
         {
             ModLog.Verbose(
                 $"AttachCostText.Loc: {ex.GetType().FullName}: {ex.Message} while localising {key} - using the key " +
-                $"as " +
-                $"text");
+                $"as text");
             {
                 string loc = key;
                 if (RuleLog.IsOn())
