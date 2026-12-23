@@ -33,7 +33,7 @@ internal static class PatchInstaller
         if (failed > 0)
         {
             ModLog.Warn($"{failed} patch(es) could not be applied, probably because the game changed; the rest of " +
-                $"{Plugin.ModName} still works. Please report this with the game version.");
+                        $"{Plugin.ModName} still works. Please report this with the game version.");
         }
 
         ModLog.Verbose($"PatchInstaller.Apply: returns {failed} failed");

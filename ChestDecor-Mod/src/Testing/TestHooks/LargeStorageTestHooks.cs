@@ -18,16 +18,21 @@ namespace ChestDecor.Testing.TestHooks;
 /// </summary>
 internal static class LargeStorageTestHooks
 {
-
     private static readonly TestCrowd Crowd = new(20, 2f, 5f);
 
     /// Puts `count` pieces of the prefab on the ground in front of the player. Expected outcome: "built N".
     [TestHook("chestdecor.largeBuild")]
-    private static string Build(string prefab, int count) => Crowd.Build(prefab, count);
+    private static string Build(string prefab, int count)
+    {
+        return Crowd.Build(prefab, count);
+    }
 
     /// Takes every built piece away again. Expected outcome: "cleared N".
     [TestHook("chestdecor.largeClear")]
-    private static string Clear() => Crowd.Clear();
+    private static string Clear()
+    {
+        return Crowd.Clear();
+    }
 
     /// Colours every built chest and puts `items` copies of the item on it. Expected outcome: "decorated N".
     [TestHook("chestdecor.largeDecorate")]
@@ -67,9 +72,15 @@ internal static class LargeStorageTestHooks
 
     /// Measures the frame time for some seconds. Ask "chestdecor.largeFrame" afterwards. Expected outcome: "watching".
     [TestHook("chestdecor.largeWatch")]
-    private static string Watch(int seconds) => Crowd.Watch(seconds);
+    private static string Watch(int seconds)
+    {
+        return Crowd.Watch(seconds);
+    }
 
     /// The mean and the longest frame of the last watch, with the name of the phase for the log.
     [TestHook("chestdecor.largeFrame")]
-    private static string Frame(string phase) => Crowd.Frames(phase);
+    private static string Frame(string phase)
+    {
+        return Crowd.Frames(phase);
+    }
 }

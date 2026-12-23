@@ -1,7 +1,6 @@
 // InGameTests.cs - in-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds this ...
 
 using System;
-using BepInEx.Bootstrap;
 using ChestDecor.Configuration;
 using ChestDecor.Features.Attachments.Domain;
 using ChestDecor.Features.Attachments.Infrastructure;
@@ -21,10 +20,16 @@ internal static class InGameTests
 {
     /// KydlCore (hard dependency, 2.0.0) is loaded: it owns the KY hub (F6) with this mod's settings page, the one UI
     /// root and the input lock. The player config is bound and the mod is switched on.
-    internal static string Startup_ConfigBound() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
-        ModSettings.DebugLog);
+    internal static string Startup_ConfigBound()
+    {
+        return TestLabSupport.ConfigBound(ModSettings.EnableMod,
+            ModSettings.DebugLog);
+    }
 
-    internal static string Startup_CoreLoaded() => TestLabSupport.PluginLoaded("com.kydldev.KydlCore");
+    internal static string Startup_CoreLoaded()
+    {
+        return TestLabSupport.PluginLoaded("com.kydldev.KydlCore");
+    }
 
     /// The UI Toolkit panel of Core's UI root can be made (the decorate window is opened on it through KyUi).
     internal static string Startup_UiPanel()

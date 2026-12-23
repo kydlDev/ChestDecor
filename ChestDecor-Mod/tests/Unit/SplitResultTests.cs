@@ -12,10 +12,6 @@ namespace ChestDecor.Tests.Unit;
 [TestFixture]
 public class SplitResultTests
 {
-    private readonly List<string> _lines = new();
-    private Func<bool> _oldDebugOn;
-    private Action<string> _oldSink;
-
     [SetUp]
     public void Capture()
     {
@@ -35,6 +31,10 @@ public class SplitResultTests
         RuleLog.Sink = _oldSink;
         RuleLog.DebugOn = _oldDebugOn;
     }
+
+    private readonly List<string> _lines = new();
+    private Func<bool> _oldDebugOn;
+    private Action<string> _oldSink;
 
     [Test]
     public void ToString_NamesTheNumbers_AndLogsThemWithBothCounts()

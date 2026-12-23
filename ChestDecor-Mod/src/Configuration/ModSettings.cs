@@ -1,14 +1,10 @@
 // ModSettings.cs - all settings in one place (user rule, every mod): * PLAYER CONFIG (BepInEx entries below, bound ...
 
-using System.Collections;
-using System.Globalization;
-using System.Reflection;
 using BepInEx.Configuration;
 using ChestDecor.Bootstrap;
 using ChestDecor.Features.Attachments.Infrastructure;
 using ChestDecor.Features.Colours.Infrastructure;
 using ChestDecor.Presentation.Editor;
-using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -122,7 +118,7 @@ internal static class ModSettings
                 ConfigTools.Capture(c); // before the first Bind: every Bind saves the file with what BepInEx parsed
 
         EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
-            "EnableAll"),
+                "EnableAll"),
             ConfigOrder.First(
                 "Switches Chest Decor on / off while playing. Off: no hotkey, no hover hint and no window; decorated " +
                 "chests keep their look."));
@@ -187,7 +183,7 @@ internal static class ModSettings
     private static void BindAttachments(ConfigFile c)
     {
         AttachmentsEnable = c.Bind("General", "Enable Attachments", KyMovedSettings.Old(c, true, "Attachments",
-            "Enable"),
+                "Enable"),
             "The Attach items and Position items pages of the decorate window (attach decorations to a chest). Off: " +
             "the pages are hidden; attachments already on chests stay visible. Needs EnableMod to be on as well.");
         MaxAttachments = c.Bind("Attachments", "Max Attachments Per Chest", DefaultMaxAttachments,

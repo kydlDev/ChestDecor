@@ -27,7 +27,7 @@ internal sealed class ModInstaller : KyModInstaller
     /// <inheritdoc />
     protected override IEnumerable<IFeature> CreateFeatures()
     {
-        IFeature[] features = new IFeature[]
+        var features = new IFeature[]
         {
             new DecorationFeature(),
             new ColoursFeature(),
