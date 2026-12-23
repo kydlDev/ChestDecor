@@ -119,7 +119,7 @@ internal static class ContainerHoverPatch
         if (RuleLog.IsOn())
         {
             ModLog.Every("ContainerHoverPatch.Hint", RuleLog.StatusSeconds,
-                $"ContainerHoverPatch.Hint: hotkey={ModSettings.Hotkey.Value}");
+                $"ContainerHoverPatch.Hint: hotkey={ModSettings.Hotkey.Setting.Value}");
         }
 
         if (ZInput.IsGamepadActive())
@@ -135,7 +135,7 @@ internal static class ContainerHoverPatch
             return padHint;
         }
 
-        KeyboardShortcut key = ModSettings.Hotkey.Value;
+        KeyboardShortcut key = ModSettings.Hotkey.Setting.Value;
         if (_hint == null || !key.Equals(_hintKey))
         {
             _hintKey = key;

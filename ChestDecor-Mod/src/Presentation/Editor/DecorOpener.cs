@@ -78,10 +78,10 @@ internal static class DecorOpener
     {
         player = Player.m_localPlayer;
         bool bound = player != null && ModSettings.Hotkey != null;
-        bool pressed = bound && (ModSettings.Hotkey.Value.IsDown() || ModSettings.DecorPad.Down());
+        bool pressed = bound && (ModSettings.Hotkey.Pressed() || ModSettings.DecorPad.Down());
         if (pressed)
         {
-            ModLog.Verbose("DecorOpener: hotkey " + ModSettings.Hotkey.Value + " pressed");
+            ModLog.Verbose("DecorOpener: hotkey " + ModSettings.Hotkey.Shown + " pressed");
         }
 
         if (RuleLog.IsOn())

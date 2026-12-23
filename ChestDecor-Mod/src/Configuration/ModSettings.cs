@@ -58,7 +58,7 @@ internal static class ModSettings
 
     // [General]
     internal static ConfigEntry<bool> EnableMod { get; private set; }
-    internal static ConfigEntry<KeyboardShortcut> Hotkey { get; private set; }
+    internal static KyKey Hotkey { get; private set; }
 
     /// Gamepad combo (KydlCore D-177) for the same action as Hotkey. "None" = off.
     internal static KyPadCombo DecorPad { get; private set; }
@@ -122,10 +122,9 @@ internal static class ModSettings
             ConfigOrder.First(
                 "Switches Chest Decor on / off while playing. Off: no hotkey, no hover hint and no window; decorated " +
                 "chests keep their look."));
-        Hotkey = c.Bind("General", "Customize Hotkey", new KeyboardShortcut(KeyCode.K),
-            "Look at a chest and press this key to open the decorate window (colours, attachments, positions).");
-        // the key-conflict window only counts clashes in this situation
-        KyKey.DeclareContext(Hotkey, "looking at a chest");
+        Hotkey = KyKey.Bind(c, "General", "Customize Hotkey", new KeyboardShortcut(KeyCode.K),
+            "Look at a chest and press this key to open the decorate window (colours, attachments, positions)")
+            .Context("looking at a chest");
         DecorPad = KyPadCombo.Bind(c, "General", "Customize Pad", "JoyLTrigger+JoyLBumper+JoyButtonY",
             "Opens the decorate window of the chest you look at (same as the Customize Hotkey)");
         RequireAccess = c.Bind("General", "Require Chest Access", true,
@@ -151,7 +150,7 @@ internal static class ModSettings
         ConfigTools.DropRemoved(c);
         HookChanges();
 
-        ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", hotkey " + Hotkey.Value +
+        ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", hotkey " + Hotkey.Shown +
                        ", max attachments " + MaxAttachments.Value +
                        ", colours " + ColoursEnable.Value + ", attachments " + AttachmentsEnable.Value + ", camera " +
                        FreeCameraEnabled.Value + ", debug log " + DebugLog.Value + ")");

@@ -31,7 +31,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     internal const string ModName = "ChestDecor";
     internal const string ModVersion = "2.0.4";
 
-    private ConfigReloader _cfgWatcher;
     private Harmony _harmony;
     private ModInstaller _installer;
 
@@ -50,24 +49,16 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         int adminShared =
             KyNetwork.ShareAdminOnly(ModSync.Sync,
                 Config); // network check + server-decided settings (KydlCore KyNetwork)
-        _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En);
 
         _installer = new ModInstaller(Config);
         bool installed = _installer.Install();
         KyConfigText.Register(Config); // after the last Bind: F6 / F1 texts come from English.json (1.3.0)
-        Config.SettingChanged += (s, e) =>
-        {
-            if (_installer != null)
-            {
-                _installer.Refresh();
-            }
-        };
         ModLog.Verbose("Plugin: ModInstaller " + (installed ? "installed" : "reported a problem"));
 
         _harmony = new Harmony(ModGuid);
         int failed = PatchInstaller.Apply(_harmony);
-        ModLog.Info(ModName + " ready: customize hotkey " + ModSettings.Hotkey.Value +
+        ModLog.Info(ModName + " ready: customize hotkey " + ModSettings.Hotkey.Shown +
                     (failed > 0 ? ", " + failed + " patch(es) missing" : ""));
     }
 
@@ -75,13 +66,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Plugin.Update", RuleLog.StatusSeconds,
-                $"Plugin.Update: tick - cfgWatcher={_cfgWatcher != null}, mod on={ModSettings.On}");
-        }
-
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Tick();
+            ModLog.Every("Plugin.Update", RuleLog.StatusSeconds, $"Plugin.Update: installer={_installer != null}");
         }
 
         DecorOpener.WatchWorld();
@@ -103,18 +88,12 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     private void OnDestroy()
     {
         Dispose();
-        ModLog.Verbose($"Plugin.OnDestroy: done - cfgWatcher={_cfgWatcher != null}");
+        ModLog.Verbose($"Plugin: destroyed, installer gone={_installer == null}");
     }
 
     /// <summary>Stops the config watcher, removes the patches and clears every cache (safe to call twice).</summary>
     public void Dispose()
     {
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Dispose();
-            _cfgWatcher = null;
-        }
-
         if (_installer != null)
         {
             _installer.Uninstall();
@@ -129,7 +108,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         AttachCatalog.Invalidate();
         AttachVisuals.ClearCache();
         AttachCost.ClearCache();
-        ModLog.Verbose($"Plugin: destroyed (patches removed, caches cleared) - cfgWatcher={_cfgWatcher != null}");
+        ModLog.Verbose($"Plugin: destroyed, installer gone={_installer == null}");
     }
 
     /// A setting that decides what the Attach items tab lists changed: rebuild the list, also in an open window.
