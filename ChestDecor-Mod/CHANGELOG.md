@@ -2,20 +2,21 @@
 
 ## 2.0.4
 
+### New
+- **Play it in your language:** every text, the settings page included, can be translated. Copy `config/ChestDecor/translation/English.json` to `German.json`, `French.json` and so on and translate the right-hand side of each line.
+
 ### Changed
-- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
-- Needs KydlCore 1.3.0 or newer. KydlCore writes `config/ChestDecor/translation/English.json` when the game starts; copy it to `German.json`, `French.json` and so on to translate the mod.
-- The settings page (F6) shows every section name, setting name, description and the tab title in your language too.
-- The customize key (K) is now tagged "looking at a chest", so KydlCore's key-conflict window only warns about mods that use the same key in the same situation.
-- Internal clean-up: no code-analysis suppressions are left.
+- Needs KydlCore 1.3.0 or newer. It now does the start-up, the F6 page and the settings for every KydlDev mod; nothing changes while you play.
+- The key K only counts as a clash with another mod when that mod also uses it while you look at a chest.
+- README: much shorter. What each filter lists, the costs, the refunds and the camera keys are in the FAQ now.
 
 ### Testing
-- Unit tests: 132 passed.
-- Integration tests: 89 passed.
-- Mutation testing (Stryker): 92.3% of the mutants are caught by the tests.
-- Static analysis (SonarQube): no Medium or High issues.
-- TestLab tests (in game with DrakesTestLab): the full suite of 14 tests per run, run 3 times in a row on the release build, all green (the release requirement).
-- Visual tests: the F6 page photographed (f6-shots test).
+- Unit tests: 129 (15 of them check a rule with random values, FsCheck)
+- Integration tests: 86
+- Coverage of the testable code: 92%. Mutation testing (Stryker): 92.3% of the changes to the code are noticed by the tests, in every file at least 85%
+- Benchmarks: 7, all inside their time limits
+- TestLab tests: 15 in the suite; the runs in the game on this build are still to come
+- Visual tests: 1 (the F6 pages)
 
 ## 2.0.3
 
