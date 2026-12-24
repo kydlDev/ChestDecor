@@ -38,6 +38,8 @@ Press **F6** and pick ChestDecor, or edit `BepInEx/config/com.kydldev.chestdecor
 | Camera Max Distance, Camera Speed | 5, 3 | The camera around the chest |
 | DebugLog / Enable | false | Detailed log lines for bug reports |
 
+The FAQ on the mod page explains every setting and answers the how-to and troubleshooting questions.
+
 ## Multiplayer
 Players with the mod and KydlCore see the decorations and can edit chests, one player per chest at a time. Players without it can join and see normal chests. If the server has the mod, the versions must match.
 
