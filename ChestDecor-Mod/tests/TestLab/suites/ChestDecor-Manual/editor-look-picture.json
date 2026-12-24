@@ -1,0 +1,37 @@
+{
+  "name": "editor-look-picture",
+  "description": "The decorate hint on a chest, the editor on both tabs, and a coloured chest with an item on it, as pictures (user 2026-12-24: the agent looks at them). Runs by itself: lab-chain -Tests ChestDecor-Manual/editor-look-picture",
+  "timeout": 180,
+  "steps": [
+    {"do": "hook", "name": "chestdecor.arena", "contains": "arena at"},
+    {"do": "spawn", "prefab": "piece_chest_wood", "dx": 0, "dz": 3, "owner": "me", "as": "chest"},
+    {"do": "wait", "seconds": 1},
+    {"do": "lookAt", "target": "chest"},
+    {"do": "wait", "seconds": 1},
+    {"do": "check", "check": "screenText", "regex": "(?i)decorate", "label": "the hint is on the chest"},
+    {"do": "invoke", "method": "Kydl.GameProbe.ProbeApi.Screenshot", "label": "hint on the chest"},
+    {"do": "wait", "seconds": 1},
+    {"do": "hook", "name": "chestdecor.openEditor", "args": {"chest": "chest"}, "expect": true},
+    {"do": "wait", "seconds": 1},
+    {"do": "invoke", "method": "Kydl.GameProbe.ProbeApi.Screenshot", "label": "editor, first tab"},
+    {"do": "wait", "seconds": 1},
+    {"do": "click", "button": "Attach items"},
+    {"do": "wait", "seconds": 1},
+    {"do": "invoke", "method": "Kydl.GameProbe.ProbeApi.Screenshot", "label": "editor, items tab"},
+    {"do": "wait", "seconds": 1},
+    {"do": "hook", "name": "chestdecor.closeEditor"},
+    {"do": "wait", "seconds": 1},
+    {"do": "hook", "name": "chestdecor.paint", "args": {"chest": "chest", "hex": "#C02020"}},
+    {"do": "hook", "name": "chestdecor.attach", "args": {"chest": "chest", "prefab": "TrophyDeer"}},
+    {"do": "wait", "seconds": 1},
+    {"do": "lookAt", "target": "chest"},
+    {"do": "wait", "seconds": 1},
+    {"do": "invoke", "method": "Kydl.GameProbe.ProbeApi.Screenshot", "label": "red chest with a trophy"},
+    {"do": "wait", "seconds": 1},
+    {"do": "console", "command": "killall"}
+  ],
+  "asserts": [
+    {"check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0"},
+    {"check": "noErrors", "source": "ChestDecor"}
+  ]
+}
